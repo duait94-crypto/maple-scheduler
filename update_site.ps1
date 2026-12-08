@@ -32,3 +32,4 @@ git push origin main
 
 Write-Host ""
 Write-Host "[성공] GitHub 업로드가 완료되었습니다! 30초~1분 뒤 웹사이트에 자동 반영됩니다." -ForegroundColor Green
+Write-Host "  사이트 주소: https://duait94-crypto.github.io/maple-scheduler/" -ForegroundColor Cyan
