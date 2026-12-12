@@ -4271,15 +4271,15 @@ button, input, select {
 
 .finance-hero-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(252px, 1.18fr) repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .fin-card {
   background: rgba(9, 13, 22, 0.62);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 13px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -4314,7 +4314,7 @@ button, input, select {
 }
 
 .fin-meso-val {
-  font-size: 20px;
+  font-size: 18.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #fde68a;
@@ -4322,19 +4322,19 @@ button, input, select {
 }
 
 .fin-cash-val {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--accent-emerald);
   font-variant-numeric: tabular-nums;
 }
 
 .fin-card.featured-total .fin-meso-val {
-  font-size: 22px;
+  font-size: 19.5px;
   color: #fef08a;
 }
 
 .fin-card.featured-total .fin-cash-val {
-  font-size: 20px;
+  font-size: 17.5px;
   color: #34d399;
 }
 
@@ -4684,6 +4684,12 @@ button, input, select {
   gap: 6px;
 }
 
+@media (max-width: 1420px) {
+  .finance-hero-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1220px) {
   .finance-hero-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4703,6 +4709,12 @@ button, input, select {
   .cal-drawer-list {
     flex: none;
     max-height: 460px;
+  }
+}
+
+@media (max-width: 640px) {
+  .finance-hero-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -11589,21 +11601,25 @@ function renderRevenueDashboardPanel(okChars, onlyReg) {
   const remainCrystalCount = Math.max(0, acct.weeklyCrystalCount - acct.weeklyClearedCount);
   const monthlyRemainBossMeso = Math.max(0, acct.monthlyBossMeso - acct.monthlyBossClearedMeso);
 
-  // Hero combined totals requested by user:
-  // 1) 예상 월 수익 (calendar-accurate: thursdayCount * weekly + monthlyBoss + drops + daily notes)
-  const monthExpectedCash = calcMesoToKrw(cal.monthExpectedMeso, rate, fee);
-  // 2) 현재 보유 메소 + 예상 월 수익 합계
-  const combinedHoldAndMonthMeso = currentMesoRaw + cal.monthExpectedMeso;
-  const combinedHoldAndMonthCash = calcMesoToKrw(combinedHoldAndMonthMeso, rate, fee);
-  // 3) 현재 보유 메소 + 이번 달 남은 결정석 합계 (월말 예상 잔액)
-  const monthEndRemainTotalMeso = currentMesoRaw + cal.monthRemainCrystalMeso;
-  const monthEndRemainTotalCash = calcMesoToKrw(monthEndRemainTotalMeso, rate, fee);
-
+  // Hero 5 cards requested by user:
+  // 1) 현재 보유 메소
+  // 2) 현재 보유 메소 + 이번 주 미클리어 보스 수익
+  const holdPlusWeeklyRemainMeso = currentMesoRaw + acct.weeklyRemainMeso;
+  const holdPlusWeeklyRemainCash = calcMesoToKrw(holdPlusWeeklyRemainMeso, rate, fee);
+  // 3) 현재 보유 메소 + 이번 달 미클리어 보스 수익
+  const holdPlusMonthRemainMeso = currentMesoRaw + cal.monthRemainCrystalMeso;
+  const holdPlusMonthRemainCash = calcMesoToKrw(holdPlusMonthRemainMeso, rate, fee);
+  const monthRemainCash = calcMesoToKrw(cal.monthRemainCrystalMeso, rate, fee);
+  // 4) 주간 수익 (클리어 유무 상관없이) -> acct.weeklyMeso
   const weeklyCash = calcMesoToKrw(acct.weeklyMeso, rate, fee);
+  // 5) 선택한 달(12월, 1월, 2월 등) 한달 수익 (클리어 유무 상관없이: 목요일 횟수 × 주간 수익 + 월간 보스)
+  const monthFullBossMeso = acct.weeklyMeso * cal.thursdayCount + acct.monthlyBossMeso;
+  const monthFullBossCash = calcMesoToKrw(monthFullBossMeso, rate, fee);
+
+  const monthExpectedCash = calcMesoToKrw(cal.monthExpectedMeso, rate, fee);
   const monthlyCash = calcMesoToKrw(acct.monthlyTotalMeso, rate, fee);
   const clearedCash = calcMesoToKrw(acct.weeklyClearedMeso, rate, fee);
   const remainCash = calcMesoToKrw(acct.weeklyRemainMeso, rate, fee);
-  const yearlyCash = calcMesoToKrw(cal.monthExpectedMeso * 12, rate, fee);
   const clearedPct = pct(acct.weeklyClearedMeso, acct.weeklyMeso);
 
   const quickEok = Number(state.quickTradeEok ?? 100);
@@ -11849,9 +11865,9 @@ function renderRevenueDashboardPanel(okChars, onlyReg) {
         </div>
       </div>
 
-      <!-- 4 Hero Financial Cards (Including Current Meso + Expected Monthly Income Combined!) -->
-      <div class="finance-hero-grid" id="assetSummaryGrid" data-weekly-remain-meso="${acct.weeklyRemainMeso}" data-monthly-remain-meso="${cal.monthRemainCrystalMeso}" data-month-expected-meso="${cal.monthExpectedMeso}">
-        <!-- Card 1: Current Meso Holding -->
+      <!-- 5 Hero Financial Cards -->
+      <div class="finance-hero-grid" id="assetSummaryGrid" data-weekly-remain-meso="${acct.weeklyRemainMeso}" data-monthly-remain-meso="${cal.monthRemainCrystalMeso}" data-cal-month="${cal.month}">
+        <!-- Card 1: 현재 보유 메소 -->
         <div class="fin-card" style="--fin-accent: var(--maple-orange);">
           <div class="fin-card-head">
             <span>💰 현재 보유 메소</span>
@@ -11869,44 +11885,56 @@ function renderRevenueDashboardPanel(okChars, onlyReg) {
           <div class="fin-sub" id="assetCurrentKorean">현재 보유: ${currentMesoRaw > 0 ? formatMesoKorean(currentMesoRaw) : "0메소"} · ${rate.toLocaleString()}원/억${feeNote}</div>
         </div>
 
-        <!-- Card 2: Selected Month Expected Income -->
+        <!-- Card 2: 현재 보유 메소 + 이번 주 미클리어 보스 수익 -->
         <div class="fin-card" style="--fin-accent: var(--accent-sky);">
           <div class="fin-card-head">
-            <span>📆 ${cal.year}년 ${cal.month}월 예상 월 수익</span>
-            <span style="color:#c4b5fd;">목요일 ${cal.thursdayCount}회</span>
+            <span>⚔️ 보유 + 이번 주 미클리어</span>
+            <span style="color:${remainCrystalCount > 0 ? "#7dd3fc" : "var(--accent-emerald)"};">${remainCrystalCount > 0 ? `잔여 ${remainCrystalCount}개` : "주간 완료 ✓"}</span>
           </div>
-          <div class="fin-meso-val">${formatMesoEokDecimal(cal.monthExpectedMeso)} <small style="font-size:11.5px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(cal.monthExpectedMeso)})</small></div>
-          <div class="fin-cash-val" data-cash-meso="${cal.monthExpectedMeso}">${formatKrw(monthExpectedCash.net)}</div>
-          <div class="fin-sub">
-            실클리어 ${formatMesoEokDecimal(cal.monthClearedMeso)} (${cal.monthClearedCount}건) + 예정 ${formatMesoEokDecimal(cal.monthScheduledMeso)}${cal.monthDropsMeso > 0 ? ` + 득템 ${formatMesoEokDecimal(cal.monthDropsMeso)}` : ""}${cal.monthCustomNetMeso !== 0 ? ` + 일별 ${cal.monthCustomNetMeso > 0 ? "+" : ""}${formatMesoEokDecimal(cal.monthCustomNetMeso)}` : ""}
+          <div class="fin-meso-val" id="assetWeeklyCombinedMeso">${formatMesoEokDecimal(holdPlusWeeklyRemainMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(holdPlusWeeklyRemainMeso)})</small></div>
+          <div class="fin-cash-val" id="assetWeeklyCombinedCash">${formatKrw(holdPlusWeeklyRemainCash.net)}</div>
+          <div class="fin-sub" id="assetWeeklyCombinedSub">
+            보유 ${formatMesoEokDecimal(currentMesoRaw)} + 미클리어 ${formatMesoEokDecimal(acct.weeklyRemainMeso)} (${formatKrw(remainCash.net)})
           </div>
         </div>
 
-        <!-- Card 3: HERO FEATURED - Current Meso + Expected Monthly Income Combined! -->
+        <!-- Card 3: 현재 보유 메소 + 이번 달 미클리어 보스 수익 -->
         <div class="fin-card featured-total" style="--fin-accent: linear-gradient(90deg,#fbbf24,#34d399);">
           <div class="fin-card-head">
-            <span style="color:#fef08a;">✨ 보유 메소 + 예상 월 수익 합계</span>
-            <span style="color:var(--accent-emerald);">실시간 합산</span>
+            <span style="color:#fef08a;">✨ 보유 + ${cal.month}월 미클리어</span>
+            <span style="color:var(--accent-emerald);">잔여 +${formatMesoEokDecimal(cal.monthRemainCrystalMeso)}</span>
           </div>
-          <div class="fin-meso-val" id="assetMonthCombinedMeso">${formatMesoEokDecimal(combinedHoldAndMonthMeso)} <small style="font-size:12px;font-weight:600;color:var(--text-secondary);" id="assetMonthCombinedKor">(${formatMesoKorean(combinedHoldAndMonthMeso)})</small></div>
-          <div class="fin-cash-val" id="assetMonthCombinedCash">${formatKrw(combinedHoldAndMonthCash.net)}</div>
-          <div class="fin-sub-highlight">
-            <span id="assetMonthRemainSub">월말 예상 (보유+잔여 ${formatMesoEokDecimal(cal.monthRemainCrystalMeso)}):</span>
-            <strong style="color:#6ee7b7;" id="assetMonthRemainVal">${formatMesoEokDecimal(monthEndRemainTotalMeso)} (${formatKrw(monthEndRemainTotalCash.net)})</strong>
+          <div class="fin-meso-val" id="assetMonthRemainCombinedMeso">${formatMesoEokDecimal(holdPlusMonthRemainMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(holdPlusMonthRemainMeso)})</small></div>
+          <div class="fin-cash-val" id="assetMonthRemainCombinedCash">${formatKrw(holdPlusMonthRemainCash.net)}</div>
+          <div class="fin-sub" id="assetMonthRemainCombinedSub" style="color:var(--text-secondary);">
+            보유 ${formatMesoEokDecimal(currentMesoRaw)} + ${cal.month}월 미클리어 ${formatMesoEokDecimal(cal.monthRemainCrystalMeso)} (${formatKrw(monthRemainCash.net)})
           </div>
         </div>
 
-        <!-- Card 4: Weekly Boss Crystal Progress & World Limit -->
+        <!-- Card 4: 주간 수익 (클리어 유무 상관없이) -->
         <div class="fin-card" style="--fin-accent: var(--accent-violet);">
           <div class="fin-card-head">
-            <span>💎 주간 결정석 현황</span>
+            <span>💎 주간 수익 (전체)</span>
             <span style="color:${acct.weeklyCrystalCount > 180 ? "var(--accent-rose)" : "#c4b5fd"};">${acct.weeklyClearedCount}/${acct.weeklyCrystalCount}개 (${clearedPct}%)</span>
           </div>
-          <div class="fin-meso-val" style="color:var(--accent-sky);">${formatMesoEokDecimal(acct.weeklyMeso)} <small style="font-size:11.5px;color:var(--text-secondary);">/ 주</small></div>
-          <div class="fin-cash-val" style="font-size:15px;" data-cash-meso="${acct.weeklyMeso}">${formatKrw(weeklyCash.net)}</div>
+          <div class="fin-meso-val" style="color:#c4b5fd;">${formatMesoEokDecimal(acct.weeklyMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">/ 주</small></div>
+          <div class="fin-cash-val" data-cash-meso="${acct.weeklyMeso}">${formatKrw(weeklyCash.net)}</div>
           <div class="progress-bar" style="margin-top:2px;"><div class="progress-fill violet" style="width:${clearedPct}%"></div></div>
-          <div class="fin-sub" id="assetProjectedSub">
-            획득 ${formatMesoEokDecimal(acct.weeklyClearedMeso)} · 잔여 <strong style="color:#c4b5fd;">${formatMesoEokDecimal(acct.weeklyRemainMeso)}</strong> (<span data-cash-meso="${acct.weeklyRemainMeso}">${formatKrw(remainCash.net)}</span>)
+          <div class="fin-sub">
+            클리어 무관 주간 합계 · 완료 ${formatMesoEokDecimal(acct.weeklyClearedMeso)} / 미클리어 ${formatMesoEokDecimal(acct.weeklyRemainMeso)}
+          </div>
+        </div>
+
+        <!-- Card 5: 이번달(선택월) 한달 수익 (클리어 유무 상관없이) -->
+        <div class="fin-card" style="--fin-accent: var(--accent-emerald);">
+          <div class="fin-card-head">
+            <span>📆 ${cal.year}년 ${cal.month}월 한달 수익</span>
+            <span style="color:#6ee7b7;">목요일 ${cal.thursdayCount}회</span>
+          </div>
+          <div class="fin-meso-val">${formatMesoEokDecimal(monthFullBossMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(monthFullBossMeso)})</small></div>
+          <div class="fin-cash-val" data-cash-meso="${monthFullBossMeso}">${formatKrw(monthFullBossCash.net)}</div>
+          <div class="fin-sub">
+            클리어 무관 · 주간 ${formatMesoEokDecimal(acct.weeklyMeso)}×${cal.thursdayCount}${acct.monthlyBossMeso > 0 ? ` + 월간 ${formatMesoEokDecimal(acct.monthlyBossMeso)}` : ""}${cal.monthDropsMeso > 0 ? ` · 득템 +${formatMesoEokDecimal(cal.monthDropsMeso)}` : ""}
           </div>
         </div>
       </div>
@@ -12027,33 +12055,50 @@ function updateLiveCashDisplays() {
     el.textContent = `${meso > 0 ? "+" : ""}${formatKrwCompact(net)}`;
   });
 
-  // Update Current Meso, Combined (Current + Monthly Expected), and Month-End Balance in place!
+  // Update Current Meso, Hold + Weekly Un-cleared, and Hold + Monthly Un-cleared in place!
   const assetGrid = document.getElementById("assetSummaryGrid");
   if (assetGrid) {
-    const monthExpectedMeso = Number(assetGrid.dataset.monthExpectedMeso || 0);
+    const weeklyRemainMeso = Number(assetGrid.dataset.weeklyRemainMeso || 0);
     const monthRemainMeso = Number(assetGrid.dataset.monthlyRemainMeso || 0);
+    const calMonth = assetGrid.dataset.calMonth || "";
     const curRaw = getCurrentMesoRaw();
     const curCash = calcMesoToKrw(curRaw, rate, fee);
-    const combMeso = curRaw + monthExpectedMeso;
-    const combCash = calcMesoToKrw(combMeso, rate, fee);
-    const endMeso = curRaw + monthRemainMeso;
-    const endCash = calcMesoToKrw(endMeso, rate, fee);
+
+    const holdWeeklyMeso = curRaw + weeklyRemainMeso;
+    const holdWeeklyCash = calcMesoToKrw(holdWeeklyMeso, rate, fee);
+    const weeklyRemainCash = calcMesoToKrw(weeklyRemainMeso, rate, fee);
+
+    const holdMonthMeso = curRaw + monthRemainMeso;
+    const holdMonthCash = calcMesoToKrw(holdMonthMeso, rate, fee);
+    const monthRemainCash = calcMesoToKrw(monthRemainMeso, rate, fee);
 
     const curCashEl = document.getElementById("assetCurrentCash");
     const curKorEl = document.getElementById("assetCurrentKorean");
-    const combMesoEl = document.getElementById("assetMonthCombinedMeso");
-    const combCashEl = document.getElementById("assetMonthCombinedCash");
-    const remainValEl = document.getElementById("assetMonthRemainVal");
+    const weeklyMesoEl = document.getElementById("assetWeeklyCombinedMeso");
+    const weeklyCashEl = document.getElementById("assetWeeklyCombinedCash");
+    const weeklySubEl = document.getElementById("assetWeeklyCombinedSub");
+    const monthMesoEl = document.getElementById("assetMonthRemainCombinedMeso");
+    const monthCashEl = document.getElementById("assetMonthRemainCombinedCash");
+    const monthSubEl = document.getElementById("assetMonthRemainCombinedSub");
 
     if (curCashEl) curCashEl.textContent = formatKrw(curCash.net);
     if (curKorEl) {
       curKorEl.textContent = `현재 보유: ${curRaw > 0 ? formatMesoKorean(curRaw) : "0메소"} · ${rate.toLocaleString()}원/억${feeNote}`;
     }
-    if (combMesoEl) {
-      combMesoEl.innerHTML = `${formatMesoEokDecimal(combMeso)} <small style="font-size:12px;font-weight:600;color:var(--text-secondary);" id="assetMonthCombinedKor">(${formatMesoKorean(combMeso)})</small>`;
+    if (weeklyMesoEl) {
+      weeklyMesoEl.innerHTML = `${formatMesoEokDecimal(holdWeeklyMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(holdWeeklyMeso)})</small>`;
     }
-    if (combCashEl) combCashEl.textContent = formatKrw(combCash.net);
-    if (remainValEl) remainValEl.textContent = `${formatMesoEokDecimal(endMeso)} (${formatKrw(endCash.net)})`;
+    if (weeklyCashEl) weeklyCashEl.textContent = formatKrw(holdWeeklyCash.net);
+    if (weeklySubEl) {
+      weeklySubEl.textContent = `보유 ${formatMesoEokDecimal(curRaw)} + 미클리어 ${formatMesoEokDecimal(weeklyRemainMeso)} (${formatKrw(weeklyRemainCash.net)})`;
+    }
+    if (monthMesoEl) {
+      monthMesoEl.innerHTML = `${formatMesoEokDecimal(holdMonthMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(holdMonthMeso)})</small>`;
+    }
+    if (monthCashEl) monthCashEl.textContent = formatKrw(holdMonthCash.net);
+    if (monthSubEl) {
+      monthSubEl.textContent = `보유 ${formatMesoEokDecimal(curRaw)} + ${calMonth}월 미클리어 ${formatMesoEokDecimal(monthRemainMeso)} (${formatKrw(monthRemainCash.net)})`;
+    }
   }
 
   const qInput = document.getElementById("inputQuickTradeEok");
