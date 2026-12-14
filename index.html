@@ -4955,6 +4955,610 @@ button, input, select {
   text-decoration: underline;
 }
 
+/* ---------- 2026 Winter Challengers & Union Champion SSS Guide ---------- */
+.view-pill.winter-pill {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.18));
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
+.winter-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.winter-hero {
+  background:
+    radial-gradient(600px 260px at 95% 0%, rgba(56, 189, 248, 0.16), transparent 65%),
+    radial-gradient(500px 240px at 5% 100%, rgba(167, 139, 250, 0.12), transparent 65%),
+    var(--bg-card);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.winter-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.winter-hero-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.winter-hero-title h2 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.winter-season-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.winter-dday-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(251, 191, 36, 0.15);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.36);
+}
+
+.winter-progress-box {
+  background: rgba(9, 13, 22, 0.55);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.winter-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.winter-progress-pct {
+  font-size: 20px;
+  font-weight: 800;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+
+.winter-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.winter-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa 55%, #34d399);
+  transition: width 0.3s ease;
+}
+
+.winter-cat-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.winter-cat-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.winter-cat-stat-chip strong {
+  color: var(--text-primary);
+}
+
+.winter-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.winter-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.winter-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.winter-filter-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+}
+
+.winter-filter-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(167, 139, 250, 0.18));
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #f0f9ff;
+}
+
+.winter-filter-cnt {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.09);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section A: 4-Character SSS Goal Grid */
+.winter-char-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.winter-char-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.winter-char-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--wc-accent, var(--accent-sky));
+}
+
+.winter-char-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.winter-char-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 60%, #243352, #0f172a);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.winter-char-avatar img {
+  width: 82px;
+  height: 82px;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.winter-char-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.winter-char-name {
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.winter-char-job {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+.winter-role-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.winter-role-tag.main {
+  background: rgba(255, 138, 61, 0.16);
+  color: #fdba74;
+  border: 1px solid rgba(255, 138, 61, 0.35);
+}
+
+.winter-role-tag.sub1 {
+  background: rgba(167, 139, 250, 0.16);
+  color: #ddd6fe;
+  border: 1px solid rgba(167, 139, 250, 0.36);
+}
+
+.winter-role-tag.focus {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.38);
+}
+
+.winter-role-tag.challenger {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+
+.winter-spec-chips {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.winter-spec-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(9, 13, 22, 0.65);
+  border: 1px solid var(--border-subtle);
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.winter-char-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.winter-char-row {
+  background: rgba(9, 13, 22, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 8px;
+  padding: 7px 9px;
+  color: var(--text-secondary);
+}
+
+.winter-char-row strong {
+  color: var(--text-primary);
+}
+
+.winter-char-row.goal {
+  background: rgba(52, 211, 153, 0.06);
+  border-color: rgba(52, 211, 153, 0.22);
+  color: #d1fae5;
+}
+
+/* Section Panels & Interactive Checklists */
+.winter-section-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.winter-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: rgba(15, 23, 42, 0.7);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.winter-panel-head h3 {
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.winter-panel-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.winter-caution-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.14), rgba(251, 191, 36, 0.08));
+  border: 1.5px solid rgba(251, 113, 133, 0.45);
+  color: #ffe4e6;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.winter-caution-banner strong {
+  color: #fde68a;
+}
+
+.winter-subgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.winter-subgroup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 2px 2px 4px;
+}
+
+.winter-priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.winter-priority-badge.p0 { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+.winter-priority-badge.p1 { background: rgba(255, 138, 61, 0.14); border-color: rgba(255, 138, 61, 0.35); color: #fdba74; }
+.winter-priority-badge.p2 { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+.winter-priority-badge.p3 { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.35); color: #ddd6fe; }
+.winter-priority-badge.p4 { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+
+.winter-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.winter-check-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(9, 13, 22, 0.52);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.winter-check-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.winter-check-item.is-done {
+  background: rgba(52, 211, 153, 0.07);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+.winter-check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: rgba(15, 23, 42, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 900;
+  color: transparent;
+  transition: all 0.15s ease;
+}
+
+.winter-check-item.is-done .winter-check-box {
+  background: var(--accent-emerald);
+  border-color: var(--accent-emerald);
+  color: #052e16;
+}
+
+.winter-check-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.winter-check-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.winter-check-item.is-done .winter-check-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.winter-check-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.winter-check-item.is-done .winter-check-desc {
+  color: var(--text-muted);
+  opacity: 0.78;
+}
+
+.winter-scope-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 5px;
+  text-decoration: none !important;
+  display: inline-block;
+}
+
+.winter-scope-tag.challenger { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+.winter-scope-tag.main { background: rgba(255, 138, 61, 0.16); color: #fdba74; }
+.winter-scope-tag.common { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; }
+.winter-scope-tag.sunday { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
+
+/* Timeline Layout for Roadmap */
+.winter-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  padding-left: 18px;
+}
+
+.winter-timeline::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: linear-gradient(180deg, #38bdf8, #a78bfa, #34d399);
+  opacity: 0.45;
+}
+
+.winter-stage-card {
+  position: relative;
+  background: rgba(9, 13, 22, 0.44);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.winter-stage-card.is-current {
+  border-color: rgba(56, 189, 248, 0.48);
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.winter-stage-dot {
+  position: absolute;
+  left: -17px;
+  top: 17px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid var(--bg-card);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+}
+
+.winter-stage-card.is-complete .winter-stage-dot {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+}
+
+.winter-routine-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.winter-routine-col {
+  background: rgba(9, 13, 22, 0.45);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+@media (max-width: 1280px) {
+  .winter-char-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .winter-char-grid,
+  .winter-routine-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -5006,6 +5610,13 @@ button, input, select {
 
       <div class="nav-section nav-info-section">
         <div class="nav-label">성장 · 스펙 · 관리</div>
+        <button class="nav-item" id="navWinter" data-view="__winter__">
+          <span class="nav-icon" style="color:#38bdf8;">
+            <svg viewBox="0 0 20 20" fill="currentColor" style="color:#38bdf8;"><path d="M10 1a1 1 0 011 1v2.586l1.707-1.707a1 1 0 111.414 1.414L11 7.414V9h1.586l3.121-3.121a1 1 0 111.414 1.414L15.414 9H18a1 1 0 110 2h-2.586l1.707 1.707a1 1 0 01-1.414 1.414L12.586 11H11v1.586l3.121 3.121a1 1 0 01-1.414 1.414L11 15.414V18a1 1 0 11-2 0v-2.586l-1.707 1.707a1 1 0 01-1.414-1.414L9 12.586V11H7.414l-3.121 3.121a1 1 0 01-1.414-1.414L4.586 11H2a1 1 0 110-2h2.586L2.879 7.293a1 1 0 011.414-1.414L7.414 9H9V7.414L5.879 4.293a1 1 0 011.414-1.414L9 4.586V2a1 1 0 011-1z"/></svg>
+          </span>
+          <span class="nav-title">2026 겨울 챌섭 · 유챔</span>
+          <span class="nav-badge" id="winterGuideBadge" style="background:rgba(56,189,248,0.2);color:#7dd3fc;">0%</span>
+        </button>
         <button class="nav-item" id="navExp" data-view="__exp__">
           <span class="nav-icon">
             <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
@@ -5522,7 +6133,9 @@ const state = {
   },
   ratios: {}, // { [characterName]: { scouter_score, solo_image, party_image, pinned_bosses: [], entries: { [bossKey]: { solo, party } }, updated_at } }
   dashboard: null,
-  activeView: "overview", // 'overview' | '__exp__' | '__hunting__' | '__spec__' | '__planner__' | '__info__' | '__union__' | character_name
+  activeView: "overview", // 'overview' | '__winter__' | '__exp__' | '__hunting__' | '__spec__' | '__planner__' | '__info__' | '__union__' | character_name
+  winterFilter: "all", // 'all' | 'budget' | 'eunwol' | 'roadmap' | 'routine'
+  winterChecklist: {}, // { [itemId]: true }
   infoCharName: "", // 정보 탭에서 장비 추옵 채점할 캐릭터
   unionCharName: "", // 유니온 탭에서 조회할 캐릭터
   expCharName: "", // 성장 추이 탭에서 상세 차트 표시할 캐릭터
@@ -8006,6 +8619,7 @@ function loadExtraStore() {
     state.schedules = Array.isArray(parsed.schedules) ? parsed.schedules : [];
     state.liberation = parsed.liberation && typeof parsed.liberation === "object" ? parsed.liberation : {};
     state.calendarEntries = parsed.calendarEntries && typeof parsed.calendarEntries === "object" ? parsed.calendarEntries : {};
+    state.winterChecklist = parsed.winterChecklist && typeof parsed.winterChecklist === "object" ? parsed.winterChecklist : {};
     if (typeof parsed.calOpen === "boolean") state.calOpen = parsed.calOpen;
   } catch (_) {
     state.fragmentPriceMan = 1200;
@@ -8013,6 +8627,7 @@ function loadExtraStore() {
     state.schedules = [];
     state.liberation = {};
     state.calendarEntries = {};
+    state.winterChecklist = {};
   }
   const today = getKstDateString(0);
   const [ty, tm] = today.split("-").map(Number);
@@ -8031,6 +8646,7 @@ function saveExtraStore() {
         schedules: state.schedules,
         liberation: state.liberation,
         calendarEntries: state.calendarEntries,
+        winterChecklist: state.winterChecklist,
         calOpen: state.calOpen,
       })
     );
@@ -9728,6 +10344,7 @@ async function exportFullBackupJson() {
         schedules: state.schedules,
         liberation: state.liberation,
         calendarEntries: state.calendarEntries,
+        winterChecklist: state.winterChecklist,
       },
       hunting: {
         burning: state.huntBurning,
@@ -9780,6 +10397,7 @@ async function importFullBackupJson(file) {
       state.schedules = Array.isArray(data.extras.schedules) ? data.extras.schedules : [];
       state.liberation = data.extras.liberation && typeof data.extras.liberation === "object" ? data.extras.liberation : {};
       state.calendarEntries = data.extras.calendarEntries && typeof data.extras.calendarEntries === "object" ? data.extras.calendarEntries : {};
+      state.winterChecklist = data.extras.winterChecklist && typeof data.extras.winterChecklist === "object" ? data.extras.winterChecklist : {};
       saveExtraStore();
     }
     if (data.hunting && typeof data.hunting === "object") {
@@ -10130,6 +10748,7 @@ async function buildCloudPayloads(includeImages = true) {
       schedules: state.schedules,
       liberation: state.liberation,
       calendarEntries: state.calendarEntries,
+      winterChecklist: state.winterChecklist,
       calOpen: state.calOpen,
     },
     hunting_meta: {
@@ -10207,6 +10826,7 @@ async function applyCloudPayloadsLocally(dataPayload, capturesPayload) {
       state.schedules = Array.isArray(ex.schedules) ? ex.schedules : [];
       state.liberation = ex.liberation && typeof ex.liberation === "object" ? ex.liberation : {};
       state.calendarEntries = ex.calendarEntries && typeof ex.calendarEntries === "object" ? ex.calendarEntries : {};
+      state.winterChecklist = ex.winterChecklist && typeof ex.winterChecklist === "object" ? ex.winterChecklist : {};
       if (typeof ex.calOpen === "boolean") state.calOpen = ex.calOpen;
       try {
         localStorage.setItem(
@@ -10217,6 +10837,7 @@ async function applyCloudPayloadsLocally(dataPayload, capturesPayload) {
             schedules: state.schedules,
             liberation: state.liberation,
             calendarEntries: state.calendarEntries,
+            winterChecklist: state.winterChecklist,
             calOpen: state.calOpen,
           })
         );
@@ -11600,6 +12221,7 @@ async function loadDashboard(silent = false) {
 
     if (
       state.activeView !== "overview" &&
+      state.activeView !== "__winter__" &&
       state.activeView !== "__exp__" &&
       state.activeView !== "__hunting__" &&
       state.activeView !== "__spec__" &&
@@ -11677,6 +12299,8 @@ function renderAll() {
   renderTopbarHeader();
   if (state.activeView === "overview") {
     renderOverview();
+  } else if (state.activeView === "__winter__") {
+    renderWinterGuideView();
   } else if (state.activeView === "__exp__") {
     renderExpView();
   } else if (state.activeView === "__hunting__") {
@@ -11702,12 +12326,18 @@ function renderSidebar() {
 
   document.getElementById("overviewCountBadge").textContent = chars.length;
   document.getElementById("navOverview").classList.toggle("active", state.activeView === "overview");
+  document.getElementById("navWinter")?.classList.toggle("active", state.activeView === "__winter__");
   document.getElementById("navExp")?.classList.toggle("active", state.activeView === "__exp__");
   document.getElementById("navHunting")?.classList.toggle("active", state.activeView === "__hunting__");
   document.getElementById("navSpec")?.classList.toggle("active", state.activeView === "__spec__");
   document.getElementById("navPlanner")?.classList.toggle("active", state.activeView === "__planner__");
   document.getElementById("navInfo")?.classList.toggle("active", state.activeView === "__info__");
   document.getElementById("navUnion")?.classList.toggle("active", state.activeView === "__union__");
+  const wBadge = document.getElementById("winterGuideBadge");
+  if (wBadge && typeof getWinterChecklistStats === "function") {
+    const ws = getWinterChecklistStats();
+    wBadge.textContent = `${ws.totalPct}%`;
+  }
   const expBadge = document.getElementById("expDaysBadge");
   if (expBadge) expBadge.textContent = `${state.expDays || 7}일`;
   const huntBadge = document.getElementById("huntBuildBadge");
@@ -11784,10 +12414,14 @@ function renderSidebar() {
 function renderTopbarHeader() {
   const pill = document.getElementById("viewSectionPill");
   const title = document.getElementById("pageTitle");
-  pill.classList.remove("individual", "exp-pill", "hunt-pill", "spec-pill", "planner-pill", "info-pill", "union-pill");
+  pill.classList.remove("individual", "winter-pill", "exp-pill", "hunt-pill", "spec-pill", "planner-pill", "info-pill", "union-pill");
   if (state.activeView === "overview") {
     pill.textContent = "전체 대시보드";
     title.textContent = "계정 전체 스케줄러 현황";
+  } else if (state.activeView === "__winter__") {
+    pill.textContent = "2026 겨울 챌섭 · 유챔";
+    pill.classList.add("winter-pill");
+    title.textContent = "2026 겨울 챌섭 & 유챔 SSS 4캐릭 육성 가이드";
   } else if (state.activeView === "__exp__") {
     pill.textContent = "성장 추이";
     pill.classList.add("exp-pill");
@@ -11817,6 +12451,706 @@ function renderTopbarHeader() {
     pill.classList.add("individual");
     title.textContent = `${state.activeView} 스케줄러 상세`;
   }
+}
+
+// =========================================================================
+// 2026 Winter Challengers World & Union Champion SSS 4-Character Guide
+// =========================================================================
+
+const WINTER_GUIDE_CHARACTERS = [
+  {
+    name: "zI존효박",
+    matchName: "zl존효박",
+    job: "보우마스터",
+    roleLabel: "본캐 · 기준점",
+    roleCls: "main",
+    accent: "var(--maple-orange)",
+    icon: "🏹",
+    specs: ["Lv.292", "솔 야누스 Lv.30", "헥사 58,566", "일반 70,431"],
+    statusText: "노말 흉성(69.33%) · 익스트림 스우(79.68%) 2인격 주력, 유챔 SSS 기준점",
+    goalLabel: "역할",
+    goalText: "본캐 유지 (추가 직변/이주 없음), 주간 보스 수익 창출 및 본섭 3석펫 고정 운용",
+  },
+  {
+    name: "염박콩이",
+    matchName: "염박콩이",
+    job: "렌",
+    roleLabel: "부캐 1 · SSS 도전",
+    roleCls: "sub1",
+    accent: "var(--accent-violet)",
+    icon: "⚔️",
+    specs: ["헥사 57,951", "일반 66,698", "노칼 배율 109%"],
+    statusText: "노말 흉성(65.09%) · 익스트림 스우(76.9%) 2인격 주력, 노말 칼로스 솔격 배율 109%",
+    goalLabel: "목표",
+    goalText: "유챔 SSS 달성 — 우선 연습 모드로 2~3회 도전 후, 빡빡하면 1/21(목) 어셈블 스킬(신규 6차) 개방 직후 안정적으로 클리어",
+  },
+  {
+    name: "염박콩",
+    matchName: "염박콩",
+    job: "은월",
+    roleLabel: "부캐 2 · 집중 스펙업",
+    roleCls: "focus",
+    accent: "var(--maple-amber)",
+    icon: "🦊",
+    specs: ["Lv.285", "헥사 46,914", "일반 55,965", "어센틱 390", "조각 2,065개"],
+    statusText: "이지 카링(150.5%) · 하드 세렌(175.9%) 솔격 중",
+    goalLabel: "목표",
+    goalText: "보유 현금 0원 출발 → 주간 보스 결정석 저축 + 선데이 메이플 활용으로 헥사 5.8만 달성 후 유챔 SSS(노칼 20분) + 익스우·노흉 2인 합류",
+  },
+  {
+    name: "아란",
+    matchName: "아란",
+    job: "챌린저스 월드 시즌 5",
+    roleLabel: "4번째 유챔 신규",
+    roleCls: "challenger",
+    accent: "var(--accent-sky)",
+    icon: "❄️",
+    specs: ["12.17(목) 오픈", "하버 MAX(260)", "285 버닝", "아이템·HEXA 버닝"],
+    statusText: "원칙: 본섭 메소 투입 없이 챌섭 자체 지원 보상으로 자급자족",
+    goalLabel: "목표",
+    goalText: "시즌 내 스펙 완성 후 노말 칼로스 20분 이내 솔격(4번째 유챔 SSS 달성) 및 리프",
+  },
+];
+
+const WINTER_GUIDE_BUDGET_ITEMS = [
+  {
+    id: "wg_budget_pet",
+    category: "budget",
+    tag: { text: "150~170억", cls: "sunday" },
+    title: "자석펫 1기 추가 구매 (약 150~170억 메소)",
+    desc: "12/17 콜라보 자석펫 물량 풀릴 때 구매하여 6석펫(3석펫 × 2세트) 완성",
+  },
+  {
+    id: "wg_budget_pass",
+    category: "budget",
+    tag: { text: "130~150억", cls: "challenger" },
+    title: "잔여 메소 현금화 및 챌섭 패스 구매 (약 130~150억 메소)",
+    desc: "메소마켓 전환 후 챌린저스 패스(EXP 패스 2만 + 프리미엄 패스 2만 = 총 4만 캐시) 구매",
+  },
+  {
+    id: "wg_budget_route",
+    category: "budget",
+    tag: { text: "6석펫 동선", cls: "common" },
+    title: "6석펫 배치 동선 실행",
+    desc: "본섭 zI존효박(보마) 사냥용 3석펫 고정 / 나머지 3석펫은 자석펫 이동권으로 챌섭 아란 육성에 활용 후 리프 시 염박콩(은월)에 인계",
+  },
+];
+
+const WINTER_GUIDE_EUNWOL_GROUPS = [
+  {
+    key: "p0",
+    badge: "0순위: 보유 재화 즉시 투입 (메소 0원)",
+    items: [
+      {
+        id: "wg_ew_p0_frag",
+        category: "eunwol",
+        title: "인벤토리 보유 솔 에르다 조각 2,065개 즉시 소모",
+        desc: "보유 재화만으로 즉시 스펙 상승 구간 확보",
+      },
+      {
+        id: "wg_ew_p0_hecate",
+        category: "eunwol",
+        title: "공용 코어 솔 헤카테 Lv.1 개방 (125조각)",
+        desc: "공용 6차 코어 개방 우선 처리",
+      },
+      {
+        id: "wg_ew_p0_vcore",
+        category: "eunwol",
+        title: "Lv.1 상태인 5차 강화 코어 4종(귀문진·정령집속·진 귀참·파쇄연권) 우선 레벨업(Lv.9~14) 후 주력 마스터리 배분",
+        desc: "저레벨 5차 강화 코어 효율 구간부터 집중 투자",
+      },
+    ],
+  },
+  {
+    key: "p1",
+    badge: "1순위: 주흔 피버 / 주문의 흔적 반값 선데이",
+    items: [
+      {
+        id: "wg_ew_p1_eter",
+        category: "eunwol",
+        title: "에테르넬 모자(파이렛햇, 12성·주흔30%·에픽) 및 상의·하의(파이렛코트·파이렛팬츠, 12성·주흔70%·에픽) → 상·하의 아크 이노센트 적용 후 주흔 30%작 완료",
+        desc: "반드시 스타포스 강화 전에 아크 이노센트 + 30%작 선행",
+      },
+      {
+        id: "wg_ew_p1_domi",
+        category: "eunwol",
+        title: "도미네이터 펜던트(15성·0/5작) → 파편작(5/5작) 완료",
+        desc: "스타포스 강화 전 파편작(5/5작) 선행 완료",
+      },
+    ],
+  },
+  {
+    key: "p2",
+    badge: "2순위: 스타포스 30% 할인 / 샤이닝 스타포스 선데이",
+    items: [
+      {
+        id: "wg_ew_p2_eter_sf",
+        category: "eunwol",
+        title: "작이 완료된 에테르넬 3부위(모자·상의·하의) 17~18성 달성",
+        desc: "1순위 주문서작 완료 후 선데이 혜택에 맞춰 강화",
+      },
+      {
+        id: "wg_ew_p2_domi_sf",
+        category: "eunwol",
+        title: "파편작이 완료된 도미네이터 펜던트 17~18성 달성",
+        desc: "파편작 완료 후 17~18성 마무리",
+      },
+    ],
+  },
+  {
+    key: "p3",
+    badge: "3순위: 미라클 타임 / 큐브 선데이 + 겨울 코인샵 카르마 큐브",
+    items: [
+      {
+        id: "wg_ew_p3_eter_pot",
+        category: "eunwol",
+        title: "에테르넬 3부위(현재 에픽) → 유니크 이상 잠재 등업",
+        desc: "미라클 타임/큐브 선데이 및 겨울 코인샵 카르마 큐브 활용",
+      },
+      {
+        id: "wg_ew_p3_sub_adi",
+        category: "eunwol",
+        title: "보조무기(블랙 여우구슬, spec-order 1순위) 에디셔널(현재 에픽) → 공% 유효 옵션 확보",
+        desc: "보조무기 에디셔널 공% 유효 잠재 최우선 확보",
+      },
+    ],
+  },
+  {
+    key: "p4",
+    badge: "4순위: 내실 및 헥사 5.8만 마무리",
+    items: [
+      {
+        id: "wg_ew_p4_symbol",
+        category: "eunwol",
+        title: "어센틱 심볼 레벨업 (카르시온 Lv.3→4, 오디움·도원경·아르테리아 Lv.6→7)",
+        desc: "평일 어센틱 일퀘 누적으로 포스 및 주스탯 확보",
+      },
+      {
+        id: "wg_ew_p4_acc",
+        category: "eunwol",
+        title: "17성 장신구·방어구 18성 정리 및 이벤트 링(이터널 플레임 링) → 22성 마이스터링 등 교체",
+        desc: "보스380 헥사 5.8만 달성 및 노칼 20분·익스우·노흉 2인 합류 마무리",
+      },
+    ],
+  },
+];
+
+const WINTER_GUIDE_ROADMAP_STAGES = [
+  {
+    key: "stage1",
+    title: "1단계: 오픈 초기",
+    period: "2026.12.17(목) ~ 12월 말",
+    startDate: "2026-12-17",
+    endDate: "2026-12-31",
+    items: [
+      {
+        id: "wg_rm_s1_aran",
+        category: "roadmap",
+        tag: { text: "챌섭", cls: "challenger" },
+        title: "아란 생성, 하이퍼 버닝 MAX(260)·아이템 버닝 시작 및 HEXA 버닝 주간 한도 확보",
+      },
+      {
+        id: "wg_rm_s1_budget",
+        category: "roadmap",
+        tag: { text: "본섭", cls: "main" },
+        title: "300억 자금 집행(자석펫 구매 + 챌섭 패스 구매) 완료",
+      },
+      {
+        id: "wg_rm_s1_ew_frag",
+        category: "roadmap",
+        tag: { text: "본섭", cls: "main" },
+        title: "은월 보유 2,065조각 즉시 소모 완료",
+      },
+      {
+        id: "wg_rm_s1_ren_prac",
+        category: "roadmap",
+        tag: { text: "본섭", cls: "main" },
+        title: "렌(배율 109%) 유챔 SSS(노칼 20분) 연습 모드 2~3회 테스트",
+      },
+    ],
+  },
+  {
+    key: "stage2",
+    title: "2단계: 내실 · 선데이 구간",
+    period: "2027.01.01 ~ 01.20",
+    startDate: "2027-01-01",
+    endDate: "2027-01-20",
+    items: [
+      {
+        id: "wg_rm_s2_aran",
+        category: "roadmap",
+        tag: { text: "챌섭", cls: "challenger" },
+        title: "아란 270~280레벨 달성, 시즌 보스 '힐데' 및 주간 미션 누적",
+      },
+      {
+        id: "wg_rm_s2_ew",
+        category: "roadmap",
+        tag: { text: "본섭", cls: "main" },
+        title: "주보 결정석 저축 → 선데이 메이플 맞춰 은월 에테르넬 3부위 작·별·잠재 정리 (헥사 5.2만~5.4만 도달)",
+      },
+    ],
+  },
+  {
+    key: "stage3",
+    title: "3단계: 2차 업데이트",
+    period: "2027.01.21(목) ~ 02.17",
+    startDate: "2027-01-21",
+    endDate: "2027-02-17",
+    items: [
+      {
+        id: "wg_rm_s3_assemble",
+        category: "roadmap",
+        tag: { text: "공통", cls: "common" },
+        title: "1/21 어셈블 스킬(신규 6차) 및 HEXA 스탯 IV 개방",
+      },
+      {
+        id: "wg_rm_s3_ren_sss",
+        category: "roadmap",
+        tag: { text: "본섭", cls: "main" },
+        title: "렌 유챔 SSS 클리어 (1단계에서 미클리어 시 어셈블 스킬 버프로 마무리)",
+      },
+      {
+        id: "wg_rm_s3_ew_sss",
+        category: "roadmap",
+        tag: { text: "본섭", cls: "main" },
+        title: "은월 심볼·장비 마무리 후 은월 유챔 SSS 클리어 (본섭 3캐릭 완성)",
+      },
+    ],
+  },
+  {
+    key: "stage4",
+    title: "4단계: 시즌 마무리 및 리프",
+    period: "2027.02.18(목) ~ 03.18(목)",
+    startDate: "2027-02-18",
+    endDate: "2027-03-18",
+    items: [
+      {
+        id: "wg_rm_s4_aran_sss",
+        category: "roadmap",
+        tag: { text: "챌섭", cls: "challenger" },
+        title: "아란 스펙 마무리 후 노멀 칼로스 20분 이내 솔격 (4번째 유챔 SSS 최종 완성)",
+      },
+      {
+        id: "wg_rm_s4_leap",
+        category: "roadmap",
+        tag: { text: "공통", cls: "common" },
+        title: "챌린저스 월드 리프 준비 및 아란 본섭 정착 세팅",
+      },
+    ],
+  },
+];
+
+const WINTER_GUIDE_ROUTINES = {
+  weekday: {
+    title: "평일 루틴 (하루 20~30분 컷)",
+    items: [
+      {
+        id: "wg_rt_wd_aran",
+        category: "routine",
+        tag: { text: "챌섭 아란", cls: "challenger" },
+        title: "일일 퀘스트 + 몬스터파크 + 에픽던전 (EXP 패스 효과 활용)",
+      },
+      {
+        id: "wg_rt_wd_ew",
+        category: "routine",
+        tag: { text: "본섭 은월", cls: "main" },
+        title: "어센틱 심볼 일일 퀘스트 (카르시온·6레벨 심볼 중심)",
+      },
+    ],
+  },
+  weekend: {
+    title: "주말 루틴 (몰아치기)",
+    items: [
+      {
+        id: "wg_rt_we_duo",
+        category: "routine",
+        tag: { text: "보마 & 렌", cls: "common" },
+        title: "노말 흉성 · 익스트림 스우 2인격 및 주간 보스 클리어",
+      },
+      {
+        id: "wg_rt_we_ew_boss",
+        category: "routine",
+        tag: { text: "은월", cls: "main" },
+        title: "주간 보스 클리어 및 결정석 현금화",
+      },
+      {
+        id: "wg_rt_we_sunday",
+        category: "routine",
+        tag: { text: "일요일", cls: "sunday" },
+        title: "선데이 메이플 테마 확인 후 은월 단계별 강화 집행",
+      },
+      {
+        id: "wg_rt_we_aran",
+        category: "routine",
+        tag: { text: "챌섭 아란", cls: "challenger" },
+        title: "주간 보스 및 레범몬 주간 미션 마무리",
+      },
+    ],
+  },
+};
+
+function getAllWinterChecklistItems() {
+  return [
+    ...WINTER_GUIDE_BUDGET_ITEMS,
+    ...WINTER_GUIDE_EUNWOL_GROUPS.flatMap((g) => g.items),
+    ...WINTER_GUIDE_ROADMAP_STAGES.flatMap((s) => s.items),
+    ...WINTER_GUIDE_ROUTINES.weekday.items,
+    ...WINTER_GUIDE_ROUTINES.weekend.items,
+  ];
+}
+
+function getWinterChecklistStats() {
+  const checked = state.winterChecklist || {};
+  const all = getAllWinterChecklistItems();
+  const byCat = {
+    budget: { done: 0, total: 0 },
+    eunwol: { done: 0, total: 0 },
+    roadmap: { done: 0, total: 0 },
+    routine: { done: 0, total: 0 },
+  };
+  let totalDone = 0;
+  for (const item of all) {
+    if (!byCat[item.category]) byCat[item.category] = { done: 0, total: 0 };
+    byCat[item.category].total++;
+    if (checked[item.id]) {
+      totalDone++;
+      byCat[item.category].done++;
+    }
+  }
+  return {
+    totalDone,
+    totalCount: all.length,
+    totalPct: pct(totalDone, all.length),
+    byCat,
+  };
+}
+
+function renderWinterCheckItemHtml(item) {
+  const isDone = !!(state.winterChecklist && state.winterChecklist[item.id]);
+  const tagHtml = item.tag
+    ? `<span class="winter-scope-tag ${item.tag.cls}">${escapeHtml(item.tag.text)}</span>`
+    : "";
+  return `
+    <button type="button" class="winter-check-item ${isDone ? "is-done" : ""}" data-winter-check="${escapeHtml(item.id)}" aria-pressed="${isDone ? "true" : "false"}">
+      <span class="winter-check-box">${isDone ? "✓" : ""}</span>
+      <span class="winter-check-body">
+        <span class="winter-check-title">${tagHtml}<span>${escapeHtml(item.title)}</span></span>
+        ${item.desc ? `<span class="winter-check-desc">${escapeHtml(item.desc)}</span>` : ""}
+      </span>
+    </button>`;
+}
+
+function renderWinterGuideView() {
+  const root = document.getElementById("contentRoot");
+  const filter = state.winterFilter || "all";
+  const stats = getWinterChecklistStats();
+  const todayStr = getKstDateString(0);
+
+  // Compute live D-day relative to 2026-12-17 open and 2027-03-18 close
+  const diffDays = (targetStr) => {
+    const [y1, m1, d1] = todayStr.split("-").map(Number);
+    const [y2, m2, d2] = targetStr.split("-").map(Number);
+    const t1 = Date.UTC(y1, m1 - 1, d1);
+    const t2 = Date.UTC(y2, m2 - 1, d2);
+    return Math.round((t2 - t1) / 86400000);
+  };
+  const dOpen = diffDays("2026-12-17");
+  const dClose = diffDays("2027-03-18");
+  const ddayText =
+    dOpen > 0
+      ? `챌섭 오픈 D-${dOpen}`
+      : dClose >= 0
+      ? `시즌 진행 중 · 리프 종료 D-${dClose}`
+      : "시즌 종료";
+
+  const okChars = (state.dashboard?.characters || []).filter((c) => c.ok);
+  const charByName = new Map(okChars.map((c) => [c.character_name, c]));
+
+  const charCardsHtml = WINTER_GUIDE_CHARACTERS.map((ch) => {
+    const liveChar = charByName.get(ch.matchName) || charByName.get(ch.name);
+    const avatarHtml = liveChar?.profile?.character_image
+      ? `<img src="${escapeHtml(liveChar.profile.character_image)}" alt="${escapeHtml(ch.name)}" />`
+      : `<span>${ch.icon}</span>`;
+    return `
+      <article class="winter-char-card" style="--wc-accent: ${ch.accent};">
+        <div class="winter-char-head">
+          <div class="winter-char-avatar">${avatarHtml}</div>
+          <div class="winter-char-title-wrap">
+            <div class="winter-char-name">
+              <span>${escapeHtml(ch.name)}</span>
+              <span class="winter-role-tag ${ch.roleCls}">${escapeHtml(ch.roleLabel)}</span>
+            </div>
+            <div class="winter-char-job">${escapeHtml(ch.job)}${liveChar ? ` · Lv.${liveChar.profile.character_level}` : ""}</div>
+          </div>
+        </div>
+        <div class="winter-spec-chips">
+          ${ch.specs.map((sp) => `<span class="winter-spec-chip">${escapeHtml(sp)}</span>`).join("")}
+        </div>
+        <div class="winter-char-rows">
+          <div class="winter-char-row"><strong>현황:</strong> ${escapeHtml(ch.statusText)}</div>
+          <div class="winter-char-row goal"><strong>${escapeHtml(ch.goalLabel)}:</strong> ${escapeHtml(ch.goalText)}</div>
+        </div>
+      </article>`;
+  }).join("");
+
+  const showBudget = filter === "all" || filter === "budget";
+  const showEunwol = filter === "all" || filter === "eunwol";
+  const showRoadmap = filter === "all" || filter === "roadmap";
+  const showRoutine = filter === "all" || filter === "routine";
+
+  const budgetHtml = showBudget
+    ? `
+      <section class="winter-section-panel">
+        <div class="winter-panel-head">
+          <h3>💰 초기 자금(300억 메소) 집행 &amp; 6석펫 운영 체크리스트</h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="world-chip">총 예산 300억 · 6석펫(3×2)</span>
+            <span class="panel-count">${stats.byCat.budget.done} / ${stats.byCat.budget.total} 완료</span>
+          </div>
+        </div>
+        <div class="winter-panel-body">
+          <div class="winter-checklist">
+            ${WINTER_GUIDE_BUDGET_ITEMS.map(renderWinterCheckItemHtml).join("")}
+          </div>
+        </div>
+      </section>`
+    : "";
+
+  const eunwolHtml = showEunwol
+    ? `
+      <section class="winter-section-panel">
+        <div class="winter-panel-head">
+          <h3>🦊 은월(염박콩) 선데이 메이플 연계 스펙업 체크리스트</h3>
+          <span class="panel-count">${stats.byCat.eunwol.done} / ${stats.byCat.eunwol.total} 완료</span>
+        </div>
+        <div class="winter-panel-body">
+          <div class="winter-caution-banner" role="alert">
+            <span style="font-size:18px;line-height:1.2;">⚠️</span>
+            <div>
+              <strong>주의 (강화 순서 엄수):</strong> 에테르넬 3부위(12성·주흔70%작)와 도미네이터 펜던트(15성·0/5작)는 반드시 <strong>아크 이노센트·주문서작을 먼저 완료한 뒤 스타포스를 진행</strong>할 것 (별부터 달면 작 초기화 시 이중 지출 발생).
+            </div>
+          </div>
+          ${WINTER_GUIDE_EUNWOL_GROUPS.map((grp) => {
+            const gDone = grp.items.filter((i) => state.winterChecklist?.[i.id]).length;
+            return `
+              <div class="winter-subgroup">
+                <div class="winter-subgroup-head">
+                  <span class="winter-priority-badge ${grp.key}">${escapeHtml(grp.badge)}</span>
+                  <span class="section-sub">${gDone} / ${grp.items.length} 완료</span>
+                </div>
+                <div class="winter-checklist">
+                  ${grp.items.map(renderWinterCheckItemHtml).join("")}
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+      </section>`
+    : "";
+
+  const roadmapHtml = showRoadmap
+    ? `
+      <section class="winter-section-panel">
+        <div class="winter-panel-head">
+          <h3>🗓️ 겨울 시즌 통합 로드맵 타임라인 (2026.12.17 ~ 2027.03.18)</h3>
+          <span class="panel-count">${stats.byCat.roadmap.done} / ${stats.byCat.roadmap.total} 완료</span>
+        </div>
+        <div class="winter-panel-body">
+          <div class="winter-timeline">
+            ${WINTER_GUIDE_ROADMAP_STAGES.map((st) => {
+              const sDone = st.items.filter((i) => state.winterChecklist?.[i.id]).length;
+              const isComplete = sDone === st.items.length;
+              const isCurrent = todayStr >= st.startDate && todayStr <= st.endDate;
+              return `
+                <div class="winter-stage-card ${isCurrent ? "is-current" : ""} ${isComplete ? "is-complete" : ""}">
+                  <span class="winter-stage-dot"></span>
+                  <div class="winter-subgroup-head">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <strong style="font-size:13.5px;">${escapeHtml(st.title)}</strong>
+                      <span class="world-chip">${escapeHtml(st.period)}</span>
+                      ${isCurrent ? `<span class="winter-scope-tag challenger">현재 구간</span>` : ""}
+                      ${isComplete ? `<span class="culvert-status-pill done">✓ 완료</span>` : ""}
+                    </div>
+                    <span class="section-sub">${sDone} / ${st.items.length} 완료</span>
+                  </div>
+                  <div class="winter-checklist">
+                    ${st.items.map(renderWinterCheckItemHtml).join("")}
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>
+      </section>`
+    : "";
+
+  const routineHtml = showRoutine
+    ? `
+      <section class="winter-section-panel">
+        <div class="winter-panel-head">
+          <h3>🔄 피로도 최소화 주간 루틴 (목요일 초기화 기준)</h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="panel-count">${stats.byCat.routine.done} / ${stats.byCat.routine.total} 완료</span>
+            <button type="button" class="btn-ghost btn-xs" id="btnResetWinterRoutine" title="목요일 초기화 시 주간 루틴 체크만 초기화합니다">🔄 주간 루틴만 초기화</button>
+          </div>
+        </div>
+        <div class="winter-panel-body">
+          <div class="winter-routine-grid">
+            <div class="winter-routine-col">
+              <div class="winter-subgroup-head">
+                <strong style="font-size:13.5px;color:#7dd3fc;">🌙 ${escapeHtml(WINTER_GUIDE_ROUTINES.weekday.title)}</strong>
+                <span class="section-sub">${WINTER_GUIDE_ROUTINES.weekday.items.filter((i) => state.winterChecklist?.[i.id]).length}/${WINTER_GUIDE_ROUTINES.weekday.items.length}</span>
+              </div>
+              <div class="winter-checklist">
+                ${WINTER_GUIDE_ROUTINES.weekday.items.map(renderWinterCheckItemHtml).join("")}
+              </div>
+            </div>
+            <div class="winter-routine-col">
+              <div class="winter-subgroup-head">
+                <strong style="font-size:13.5px;color:#fde68a;">🔥 ${escapeHtml(WINTER_GUIDE_ROUTINES.weekend.title)}</strong>
+                <span class="section-sub">${WINTER_GUIDE_ROUTINES.weekend.items.filter((i) => state.winterChecklist?.[i.id]).length}/${WINTER_GUIDE_ROUTINES.weekend.items.length}</span>
+              </div>
+              <div class="winter-checklist">
+                ${WINTER_GUIDE_ROUTINES.weekend.items.map(renderWinterCheckItemHtml).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>`
+    : "";
+
+  root.innerHTML = `
+    <div class="winter-shell">
+      <!-- Top Hero + Overall Progress + Category Filters -->
+      <section class="winter-hero">
+        <div class="winter-hero-top">
+          <div>
+            <div class="winter-hero-title">
+              <h2>❄️ 2026 겨울 챌섭 &amp; 유챔 SSS 4캐릭 육성 가이드</h2>
+              <span class="winter-season-pill">2026.12.17(목) ~ 2027.03.18(목)</span>
+              <span class="winter-dday-pill">${escapeHtml(ddayText)}</span>
+            </div>
+            <p class="section-sub" style="margin-top:4px;">본섭 3캐릭(보마·렌·은월) + 챌섭 시즌5 아란 4캐릭 유챔 SSS 달성 로드맵 · 체크 상태 자동 저장 및 GitHub 클라우드 동기화 연동</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost btn-xs" id="btnResetWinterRoutineTop">🔄 주간 루틴 초기화</button>
+            <button type="button" class="btn-ghost btn-xs" id="btnResetWinterAll" style="color:var(--accent-rose);">전체 초기화</button>
+          </div>
+        </div>
+
+        <div class="winter-progress-box">
+          <div class="winter-progress-head">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong>전체 육성 가이드 진행률</strong>
+              <span class="section-sub">${stats.totalDone} / ${stats.totalCount}개 완료</span>
+            </div>
+            <span class="winter-progress-pct">${stats.totalPct}%</span>
+          </div>
+          <div class="winter-progress-track">
+            <div class="winter-progress-fill" style="width:${stats.totalPct}%"></div>
+          </div>
+          <div class="winter-cat-stats">
+            <span class="winter-cat-stat-chip">💰 자금·펫 <strong>${stats.byCat.budget.done}/${stats.byCat.budget.total}</strong></span>
+            <span class="winter-cat-stat-chip">🦊 은월 스펙업 <strong>${stats.byCat.eunwol.done}/${stats.byCat.eunwol.total}</strong></span>
+            <span class="winter-cat-stat-chip">🗓️ 시즌 로드맵 <strong>${stats.byCat.roadmap.done}/${stats.byCat.roadmap.total}</strong></span>
+            <span class="winter-cat-stat-chip">🔄 주간 루틴 <strong>${stats.byCat.routine.done}/${stats.byCat.routine.total}</strong></span>
+          </div>
+        </div>
+
+        <div class="winter-filter-bar">
+          <div class="winter-filter-pills" role="tablist" aria-label="카테고리 필터">
+            <button type="button" class="winter-filter-btn ${filter === "all" ? "active" : ""}" data-winter-filter="all">
+              전체 <span class="winter-filter-cnt">${stats.totalDone}/${stats.totalCount}</span>
+            </button>
+            <button type="button" class="winter-filter-btn ${filter === "budget" ? "active" : ""}" data-winter-filter="budget">
+              💰 자금·펫 세팅 <span class="winter-filter-cnt">${stats.byCat.budget.done}/${stats.byCat.budget.total}</span>
+            </button>
+            <button type="button" class="winter-filter-btn ${filter === "eunwol" ? "active" : ""}" data-winter-filter="eunwol">
+              🦊 은월 스펙업 <span class="winter-filter-cnt">${stats.byCat.eunwol.done}/${stats.byCat.eunwol.total}</span>
+            </button>
+            <button type="button" class="winter-filter-btn ${filter === "roadmap" ? "active" : ""}" data-winter-filter="roadmap">
+              🗓️ 시즌 로드맵 <span class="winter-filter-cnt">${stats.byCat.roadmap.done}/${stats.byCat.roadmap.total}</span>
+            </button>
+            <button type="button" class="winter-filter-btn ${filter === "routine" ? "active" : ""}" data-winter-filter="routine">
+              🔄 주간 루틴 <span class="winter-filter-cnt">${stats.byCat.routine.done}/${stats.byCat.routine.total}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section A: 4-Character SSS Goal Cards -->
+      <div>
+        <div class="section-header" style="margin-top:4px;">
+          <div>
+            <h3>🏆 유챔 SSS 4캐릭 목표 현황</h3>
+            <span class="section-sub">본섭 3캐릭(zI존효박 · 염박콩이 · 염박콩) + 챌린저스 월드 시즌 5 아란</span>
+          </div>
+        </div>
+        <section class="winter-char-grid">
+          ${charCardsHtml}
+        </section>
+      </div>
+
+      ${budgetHtml}
+      ${eunwolHtml}
+      ${roadmapHtml}
+      ${routineHtml}
+    </div>
+  `;
+
+  // Bind category filter buttons
+  root.querySelectorAll("[data-winter-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.winterFilter = btn.dataset.winterFilter || "all";
+      renderWinterGuideView();
+    });
+  });
+
+  // Bind checklist toggle items (preserve scroll position for smooth toggling)
+  root.querySelectorAll("[data-winter-check]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.winterCheck;
+      if (!id) return;
+      const prevScroll = root.scrollTop;
+      if (!state.winterChecklist || typeof state.winterChecklist !== "object") {
+        state.winterChecklist = {};
+      }
+      if (state.winterChecklist[id]) {
+        delete state.winterChecklist[id];
+      } else {
+        state.winterChecklist[id] = true;
+      }
+      saveExtraStore();
+      renderSidebar();
+      renderWinterGuideView();
+      root.scrollTop = prevScroll;
+    });
+  });
+
+  // Reset weekly routines only (Thursday reset helper)
+  const resetRoutineFn = () => {
+    const routineIds = [
+      ...WINTER_GUIDE_ROUTINES.weekday.items,
+      ...WINTER_GUIDE_ROUTINES.weekend.items,
+    ].map((i) => i.id);
+    for (const id of routineIds) {
+      delete state.winterChecklist[id];
+    }
+    saveExtraStore();
+    renderSidebar();
+    renderWinterGuideView();
+    showToast("주간 루틴 체크리스트를 초기화했습니다.", "info");
+  };
+  document.getElementById("btnResetWinterRoutine")?.addEventListener("click", resetRoutineFn);
+  document.getElementById("btnResetWinterRoutineTop")?.addEventListener("click", resetRoutineFn);
+
+  // Reset entire winter guide checklist
+  document.getElementById("btnResetWinterAll")?.addEventListener("click", () => {
+    if (!confirm("2026 겨울 챌섭 · 유챔 가이드의 모든 체크 상태를 초기화할까요?")) return;
+    state.winterChecklist = {};
+    saveExtraStore();
+    renderSidebar();
+    renderWinterGuideView();
+    showToast("겨울 가이드 전체 체크리스트를 초기화했습니다.", "info");
+  });
 }
 
 function renderInfoView() {
@@ -19585,6 +20919,11 @@ function bindRatioModalEvents() {
 function bindEvents() {
   document.getElementById("navOverview").addEventListener("click", () => {
     state.activeView = "overview";
+    renderAll();
+  });
+
+  document.getElementById("navWinter")?.addEventListener("click", () => {
+    state.activeView = "__winter__";
     renderAll();
   });
 
