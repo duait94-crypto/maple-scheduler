@@ -14691,8 +14691,15 @@ function detectCardStatusBadge(img, rect, specialMode = "normal") {
   let confidence = fracs[pillColor];
 
   if (confidence < 0.085) {
-    pillColor = "gray";
-    confidence = fracs.gray;
+    // MapleScouter '솔플 가능'/'솔플 최소컷' (100~140%) uses thin orange text on a dark pill (fracs.orange ~0.035..0.08)
+    if (pillColor === "orange" && fracs.orange >= 0.032 && fracs.orange >= fracs.gray * 0.55) {
+      // keep pillColor = "orange"
+    } else if (pillColor === "green" && fracs.green >= 0.035 && fracs.green >= fracs.gray * 0.55) {
+      // keep pillColor = "green"
+    } else {
+      pillColor = "gray";
+      confidence = fracs.gray;
+    }
   } else if (pillColor === "red" && fracs.gray >= 0.20) {
     // Destiny crimson card with gray/white "불가능" text
     pillColor = "gray";
@@ -14722,7 +14729,15 @@ function resolveCardStatusLabel(card) {
   if (card.korOcrLabel) {
     return normalizeStatusLabel(card.korOcrLabel);
   }
-  if (pill === "gray") return "불가능";
+  if (pill === "gray") {
+    // No boss on MapleScouter with ratio >= 100% is ever '불가능' (guards thin amber/green text pills)
+    if (ratio !== null && ratio >= 100) {
+      if (ratio >= 200) return "솔플 여유컷";
+      if (ratio >= 115) return "솔플 가능";
+      return "솔플 최소컷";
+    }
+    return "불가능";
+  }
   if (pill === "purple") return "파티 최소컷";
   if (pill === "blue") return "파티격 가능";
   if (pill === "red") {
@@ -16674,21 +16689,25 @@ function parseScouterLeftStatsText(rawText) {
     .filter(Boolean);
 
   const pairRows = [];
-  const eokManLines = [];
+  const unitLines = [];
   for (const line of lines) {
-    // Capture Korean unit big numbers like "1억 4394만 1729" or "8422억 234만"
-    const unitMatch = line.match(/(\d[\d,]*\s*(?:조\s*)?\d*[\d,]*\s*[억역](?:\s*\d[\d,]*\s*만)?(?:\s*\d{1,4})?)/);
+    // Capture Korean unit big numbers: both ">= 1억" ("1억 4394만 1729", "8422억 234만") and "< 1억" ("9778만 1666")
+    const unitMatch =
+      line.match(/(\d[\d,]*\s*(?:조\s*)?\d*[\d,]*\s*[억역](?:\s*\d[\d,]*\s*만)?(?:\s*\d{1,4})?)/) ||
+      line.match(/(\d[\d,]*\s*만(?:\s*\d{1,4})?)/);
     if (unitMatch) {
       const cleanedVal = normalizeKoreanUnitNumber(unitMatch[1]);
-      eokManLines.push({ line, val: cleanedVal });
-      if (!res.scouter_cp && /전투/.test(line)) {
+      const isDpsLine = /[do0]\s*p\s*[s5]/i.test(line);
+      const isCpLine = /전투/.test(line);
+      unitLines.push({ line, val: cleanedVal, isDpsLine, isCpLine });
+      if (!res.scouter_cp && isCpLine && !isDpsLine) {
         res.scouter_cp = cleanedVal;
-      } else if (!res.scouter_dps && /[do0]\s*p\s*[s5]/i.test(line)) {
+      } else if (!res.scouter_dps && isDpsLine) {
         res.scouter_dps = cleanedVal;
       }
     }
 
-    // Extract 5~6 digit stat numbers (e.g. "66,102", "66,698", "57,421", "57,951")
+    // Extract 5~6 digit stat numbers (e.g. "66,102", "66,698", "57,421", "57,951", "55,965")
     const nums = [...line.matchAll(/(\d{2,3}[,.]\d{3}|\b\d{5,6}\b)/g)]
       .map((m) => m[1].replace(".", ","))
       .filter((s) => {
@@ -16708,12 +16727,15 @@ function parseScouterLeftStatsText(rawText) {
   }
 
   // Fallback for 전투력 / DPS order when labels are garbled on low-res screenshots:
-  // Row 1 = 전투력 (usually ends with 4-digit remainder like "1억 4394만 1729"), Row 2 = DPS (ends with "만" or "억")
-  if (!res.scouter_cp && eokManLines.length >= 1) {
-    res.scouter_cp = eokManLines[0].val;
+  // Never assign an explicitly DPS-labeled line to scouter_cp!
+  if (!res.scouter_cp && unitLines.length >= 1 && !unitLines[0].isDpsLine) {
+    res.scouter_cp = unitLines[0].val;
   }
-  if (!res.scouter_dps && eokManLines.length >= 2) {
-    res.scouter_dps = eokManLines[1].val;
+  if (!res.scouter_dps) {
+    const dpsCand = unitLines.find((u) => u.isDpsLine) || (unitLines.length >= 2 ? unitLines[1] : null);
+    if (dpsCand && dpsCand.val !== res.scouter_cp) {
+      res.scouter_dps = dpsCand.val;
+    }
   }
 
   // Fallback if Korean labels '일반'/'헥사' were slightly garbled by OCR:
@@ -16725,7 +16747,7 @@ function parseScouterLeftStatsText(rawText) {
   return res;
 }
 
-function buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, upScale = 4) {
+function buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, upScale = 4, lumLo = 52, lumSpan = 130) {
   const c = document.createElement("canvas");
   c.width = sw;
   c.height = sh;
@@ -16738,7 +16760,7 @@ function buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, upScale = 4) {
     // Ignore pure red annotation boxes if user drew red borders
     const isRedAnnotation = r > 120 && r - g > 55 && r - b > 55;
     const lum = isRedAnnotation ? 24 : 0.299 * r + 0.587 * g + 0.114 * b;
-    const t = Math.max(0, Math.min(1, (lum - 52) / 130));
+    const t = Math.max(0, Math.min(1, (lum - lumLo) / lumSpan));
     const v = Math.round(255 * (1 - t));
     d[i] = v;
     d[i + 1] = v;
@@ -16831,48 +16853,84 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
     }
   }
 
-  // Pass 2: Focused single-line (PSM 7) digit-only OCR on Box 2's pure numeric column (보스380 일반 & 헥사)
+  // Pass 2: Multi-pass single-line (PSM 7) digit-only OCR on Box 2's pure numeric column (보스380 일반 & 헥사)
   if (b2w >= 30 && b2h >= 20) {
+    const row1Y = Math.round(b2y1 + b2h * 0.34);
+    const rowMidY = Math.round(b2y1 + b2h * 0.62);
+    const row2EndY = Math.round(b2y1 + b2h * 0.92);
+    const normCands = [];
+    const hexaCands = [];
+
     try {
-      const nx1 = Math.round(b2x1 + b2w * 0.40);
-      const nw = Math.max(18, b2x2 - nx1);
-      const row1Y = Math.round(b2y1 + b2h * 0.34);
-      const rowMidY = Math.round(b2y1 + b2h * 0.62);
-      const row2EndY = Math.round(b2y1 + b2h * 0.92);
       const engWorker = await getTesseractWorker("eng");
       await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789,." });
 
-      const readStatNum = async (yA, yB) => {
+      const readStatCands = async (yA, yB) => {
         const rh = Math.max(8, yB - yA);
-        const outRow = buildWhiteBgOcrCanvas(sourceImg, nx1, yA, nw, rh, up + 2);
-        const r = await engWorker.recognize(outRow);
-        const m = [...String(r?.data?.text || "").matchAll(/(\d{2,3}[,.]\d{3}|\d{5,6})/g)]
-          .map((x) => x[1].replace(".", ","))
-          .find((s) => {
-            const n = Number(s.replace(/,/g, ""));
-            return n >= 10000 && n <= 250000;
-          });
-        return m ? formatCommaIntStr(m) : "";
+        const found = [];
+        // Try two horizontal margins (0.34 avoids clipping the first digit '5'->'2', 0.38 avoids Korean label) & two contrast levels
+        for (const [xFrac, lumLo, lumSpan] of [
+          [0.34, 48, 132],
+          [0.37, 60, 122],
+        ]) {
+          const nx1 = Math.round(b2x1 + b2w * xFrac);
+          const nw = Math.max(18, b2x2 - nx1);
+          const outRow = buildWhiteBgOcrCanvas(sourceImg, nx1, yA, nw, rh, up + 2, lumLo, lumSpan);
+          const r = await engWorker.recognize(outRow);
+          const matches = [...String(r?.data?.text || "").matchAll(/(\d{2,3}[,.]\d{3}|\d{5,6})/g)]
+            .map((x) => x[1].replace(".", ","))
+            .filter((s) => {
+              const n = Number(s.replace(/,/g, ""));
+              return n >= 10000 && n <= 250000;
+            });
+          for (const m of matches) {
+            const fmt = formatCommaIntStr(m);
+            if (fmt) found.push(fmt);
+          }
+        }
+        return found;
       };
 
-      const vNorm = await readStatNum(row1Y, rowMidY + 2);
-      const vHexa = await readStatNum(rowMidY - 2, row2EndY);
+      normCands.push(...(await readStatCands(row1Y, rowMidY + 2)));
+      hexaCands.push(...(await readStatCands(rowMidY - 2, row2EndY)));
       await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.%" });
-      if (vNorm) parsed.boss380_normal = vNorm;
-      if (vHexa) parsed.boss380_hexa = vHexa;
     } catch (_) {}
 
-    // Fallback Korean+English pass on full Box 2 if digit-only missed either line
+    const toInt = (s) => Number(String(s || "").replace(/,/g, "")) || 0;
+    const pickBestVal = (arr, minAllowed = 0) => {
+      const valid = arr.filter((s) => toInt(s) >= minAllowed);
+      const pool = valid.length ? valid : arr;
+      if (!pool.length) return "";
+      const freq = new Map();
+      for (const v of pool) freq.set(v, (freq.get(v) || 0) + 1);
+      return [...freq.entries()].sort((a, b) => b[1] - a[1] || toInt(b[0]) - toInt(a[0]))[0][0];
+    };
+
+    const bestHexa = pickBestVal(hexaCands, 10000);
+    if (bestHexa) parsed.boss380_hexa = bestHexa;
+
+    // On MapleScouter, 보스380 일반 is always >= 보스380 헥사 * 0.90 (guards '55,965' misread as '25,965')
+    const minNorm = bestHexa ? Math.round(toInt(bestHexa) * 0.90) : 10000;
+    const bestNorm = pickBestVal(normCands, minNorm);
+    if (bestNorm && toInt(bestNorm) >= minNorm) {
+      parsed.boss380_normal = bestNorm;
+    }
+
+    // Fallback Korean+English pass on full Box 2 if either value is missing or failed consistency check
     if (!parsed.boss380_normal || !parsed.boss380_hexa) {
       try {
         const korWorker = await getTesseractWorker("kor+eng");
-        const out2k = buildWhiteBgOcrCanvas(sourceImg, b2x1, b2y1, b2w, b2h, up);
+        const out2k = buildWhiteBgOcrCanvas(sourceImg, b2x1, b2y1, b2w, b2h, up + 1, 48, 132);
         const r2k = await korWorker.recognize(out2k);
         const p2k = parseScouterLeftStatsText(r2k?.data?.text || "");
-        if (!parsed.boss380_normal && p2k.boss380_normal) parsed.boss380_normal = p2k.boss380_normal;
         if (!parsed.boss380_hexa && p2k.boss380_hexa) parsed.boss380_hexa = p2k.boss380_hexa;
+        const minN2 = parsed.boss380_hexa ? Math.round(toInt(parsed.boss380_hexa) * 0.90) : 10000;
+        if (!parsed.boss380_normal && p2k.boss380_normal && toInt(p2k.boss380_normal) >= minN2) {
+          parsed.boss380_normal = p2k.boss380_normal;
+        }
       } catch (_) {}
     }
+    if (!parsed.boss380_normal && bestNorm) parsed.boss380_normal = bestNorm;
   }
 
   if (parsed.scouter_cp || parsed.scouter_dps || parsed.boss380_normal || parsed.boss380_hexa) {
@@ -17105,7 +17163,9 @@ async function recognizeCaptureSlot(kind, opts = {}) {
 
       for (const card of cards) {
         card.statusLabel = resolveCardStatusLabel(card);
-        const isImp = isImpossibleStatusLabel(card.statusLabel) || card.statusInfo?.pillColor === "gray";
+        const isImp =
+          isImpossibleStatusLabel(card.statusLabel) ||
+          (card.statusInfo?.pillColor === "gray" && (card.ratio === null || card.ratio < 100));
         card.excludedImpossible = isImp;
         card.excludedUnregistered = !card.bossKey || !regKeySet.has(card.bossKey);
 
