@@ -18156,7 +18156,7 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
       }
     }
 
-    // --- Pass B: Surgical Single-Line Pure-Digit OCR for 보스380 일반 & 헥사 ---
+    // --- Pass B: Surgical Single-Line OCR for 보스380 일반 & 헥사 (kor+eng full-line/right-half + eng pure-digit) ---
     if (normBand || hexaBand) {
       const toInt = (s) => Number(String(s || "").replace(/,/g, "")) || 0;
       const pickBestVal = (arr, minAllowed = 0) => {
@@ -18168,69 +18168,93 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
         return [...freq.entries()].sort((a, b) => b[1] - a[1] || toInt(b[0]) - toInt(a[0]))[0][0];
       };
 
-      const readRightDigitCluster = async (engWorker, band) => {
+      const extractStatVals = (txt, takeLastOnly = false) => {
+        const s = String(txt || "").trim();
+        const outVals = [];
+        for (const m of s.matchAll(/(\d{2,3}\s*[,.]?\s*\d{3}|\d{5,6})/g)) {
+          const d = m[1].replace(/[^\d]/g, "");
+          const n = Number(d);
+          if (n >= 10000 && n <= 250000) {
+            const fmt = formatCommaIntStr(d);
+            if (fmt) outVals.push(fmt);
+          }
+        }
+        if (!outVals.length && !takeLastOnly) {
+          const digitsOnly = s.replace(/[^\d]/g, "");
+          if (digitsOnly.length === 5 || digitsOnly.length === 6) {
+            const n = Number(digitsOnly);
+            if (n >= 10000 && n <= 250000) {
+              const fmt = formatCommaIntStr(digitsOnly);
+              if (fmt) outVals.push(fmt);
+            }
+          }
+        }
+        if (takeLastOnly && outVals.length > 0) return [outVals[outVals.length - 1]];
+        return outVals;
+      };
+
+      const readBandBoss380 = async (korWorker, engWorker, band) => {
         if (!band || !band.rightClusters.length) return [];
-        // Rightmost cluster is the pure numeric value (e.g. "66,698" / "57,951") after "일반"/"헥사" label!
         const rc = band.rightClusters;
         let digX1, digX2;
         if (rc.length >= 2) {
           digX1 = rc[rc.length - 1].x1;
           digX2 = rc[rc.length - 1].x2;
-          // If the digit itself got split at the comma into two tiny adjacent clusters (width < 12), include previous cluster if it's not the Korean label
           if (rc.length >= 3 && digX2 - digX1 < 12) {
             digX1 = rc[rc.length - 2].x1;
           }
         } else {
-          // Single merged right cluster -> skip left 38% (Korean label)
           const singleW = rc[0].x2 - rc[0].x1 + 1;
           digX1 = Math.round(rc[0].x1 + singleW * 0.36);
           digX2 = rc[0].x2;
         }
 
-        const sx = Math.max(0, Math.round(panelRect.x + digX1 - 3));
-        const ex = Math.min(natW, Math.round(panelRect.x + digX2 + 4));
         const sy = Math.max(0, Math.round(panelRect.y + band.y1 - padY));
         const ey = Math.min(natH, Math.round(panelRect.y + band.y2 + padY + 1));
-        const sw = ex - sx;
         const sh = ey - sy;
-        if (sw < 10 || sh < 6) return [];
+        if (sh < 6) return [];
 
         const found = [];
-        const extractStatVals = (txt) => {
-          const s = String(txt || "").trim();
-          const outVals = [];
-          for (const m of s.matchAll(/(\d{2,3}\s*[,.]?\s*\d{3}|\d{5,6})/g)) {
-            const d = m[1].replace(/[^\d]/g, "");
-            const n = Number(d);
-            if (n >= 10000 && n <= 250000) {
-              const fmt = formatCommaIntStr(d);
-              if (fmt) outVals.push(fmt);
-            }
-          }
-          // Pure digit collapse on isolated numeric box (handles stray spaces/commas like "66, 698" or "57. 951")
-          if (!outVals.length) {
-            const digitsOnly = s.replace(/[^\d]/g, "");
-            if (digitsOnly.length === 5 || digitsOnly.length === 6) {
-              const n = Number(digitsOnly);
-              if (n >= 10000 && n <= 250000) {
-                const fmt = formatCommaIntStr(digitsOnly);
-                if (fmt) outVals.push(fmt);
-              }
-            }
-          }
-          return outVals;
-        };
 
-        for (const [psm, lumLo, lumSpan, scaleAdd] of [
-          ["7", 60, 122, 1],
-          ["7", 105, 80, 2],
-          ["8", 125, 65, 2],
-          ["6", 95, 85, 2],
-        ]) {
-          await engWorker.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: "0123456789,." });
-          const out = buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, up + scaleAdd, lumLo, lumSpan);
-          const r = await engWorker.recognize(out);
-          found.push(...extractStatVals(r?.data?.text || ""));
+        // 1) kor+eng PSM 7 on right-half ("일반 66,698" / "헥사 57,951") & full-line ("일반 66,102  일반 66,698")
+        // Gives Tesseract LSTM full sequence context (same worker that accurately reads DPS!)
+        if (korWorker) {
+          await korWorker.setParameters({ tessedit_pageseg_mode: "7" });
+          const rHalfX1 = Math.max(0, Math.round(panelRect.x + rc[0].x1 - padX));
+          const rHalfX2 = Math.min(natW, Math.round(panelRect.x + rc[rc.length - 1].x2 + padX + 1));
+          const fullX1 = Math.max(0, Math.round(panelRect.x + band.minX - padX));
+          const fullX2 = Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1));
+
+          for (const [bx1, bx2, lo, span, lastOnly] of [
+            [rHalfX1, rHalfX2, 58, 125, false],
+            [rHalfX1, rHalfX2, 102, 85, false],
+            [fullX1, fullX2, 58, 125, true],
+            [fullX1, fullX2, 102, 85, true],
+          ]) {
+            const bw = bx2 - bx1;
+            if (bw < 14) continue;
+            const out = buildWhiteBgOcrCanvas(sourceImg, bx1, sy, bw, sh, up, lo, span);
+            const r = await korWorker.recognize(out);
+            found.push(...extractStatVals(r?.data?.text || "", lastOnly));
+          }
+          await korWorker.setParameters({ tessedit_pageseg_mode: "6" });
+        }
+
+        // 2) engWorker on isolated pure-digit box ("66,698" / "57,951")
+        const sx = Math.max(0, Math.round(panelRect.x + digX1 - 3));
+        const ex = Math.min(natW, Math.round(panelRect.x + digX2 + 4));
+        const sw = ex - sx;
+        if (engWorker && sw >= 10) {
+          for (const [psm, wl, lumLo, lumSpan, scaleAdd] of [
+            ["7", "0123456789,.", 60, 122, 1],
+            ["7", "0123456789,.", 105, 80, 2],
+            ["7", "", 95, 85, 2],
+          ]) {
+            await engWorker.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: wl });
+            const out = buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, up + scaleAdd, lumLo, lumSpan);
+            const r = await engWorker.recognize(out);
+            found.push(...extractStatVals(r?.data?.text || "", false));
+          }
         }
         return found;
       };
@@ -18238,10 +18262,10 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
       const normCands = [];
       const hexaCands = [];
       try {
+        const korWorker = await getTesseractWorker("kor+eng");
         const engWorker = await getTesseractWorker("eng");
-        await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789,." });
-        if (normBand) normCands.push(...(await readRightDigitCluster(engWorker, normBand)));
-        if (hexaBand) hexaCands.push(...(await readRightDigitCluster(engWorker, hexaBand)));
+        if (normBand) normCands.push(...(await readBandBoss380(korWorker, engWorker, normBand)));
+        if (hexaBand) hexaCands.push(...(await readBandBoss380(korWorker, engWorker, hexaBand)));
         await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.%" });
       } catch (_) {}
 
@@ -18251,7 +18275,6 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
       const minNorm = bestHexa ? Math.round(toInt(bestHexa) * 0.90) : 10000;
       const bestNorm = pickBestVal(normCands, minNorm);
       if (bestNorm) parsed.boss380_normal = bestNorm;
-      console.info("[ScouterStats] panel:", panelRect, "bands:", bands.length, "dualRows:", dualRows.length, "normCands:", normCands, "hexaCands:", hexaCands, "parsed:", parsed);
     }
 
     // --- Pass C: Full-Panel Korean+English Fallback for any still-missing field ---
