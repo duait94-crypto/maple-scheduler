@@ -17780,16 +17780,24 @@ function parseScouterLeftStatsText(rawText) {
 }
 
 function buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, upScale = 4, lumLo = 52, lumSpan = 130) {
-  const c = document.createElement("canvas");
-  c.width = sw;
-  c.height = sh;
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
-  const imgData = ctx.getImageData(0, 0, sw, sh);
+  const dw = Math.max(1, Math.round(sw * upScale));
+  const dh = Math.max(1, Math.round(sh * upScale));
+  const pad = 28;
+  const out = document.createElement("canvas");
+  out.width = dw + pad * 2;
+  out.height = dh + pad * 2;
+  const oCtx = out.getContext("2d", { willReadFrequently: true });
+  oCtx.fillStyle = "#181c24";
+  oCtx.fillRect(0, 0, out.width, out.height);
+  oCtx.imageSmoothingEnabled = true;
+  oCtx.imageSmoothingQuality = "high";
+  // Upscale original anti-aliased pixels FIRST so sub-pixel gaps between digits stay separated!
+  oCtx.drawImage(sourceImg, sx, sy, sw, sh, pad, pad, dw, dh);
+
+  const imgData = oCtx.getImageData(0, 0, out.width, out.height);
   const d = imgData.data;
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2];
-    // Ignore pure red annotation boxes if user drew red borders
     const isRedAnnotation = r > 120 && r - g > 55 && r - b > 55;
     const lum = isRedAnnotation ? 24 : 0.299 * r + 0.587 * g + 0.114 * b;
     const t = Math.max(0, Math.min(1, (lum - lumLo) / lumSpan));
@@ -17799,17 +17807,7 @@ function buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, upScale = 4, lumLo = 5
     d[i + 2] = v;
     d[i + 3] = 255;
   }
-  ctx.putImageData(imgData, 0, 0);
-
-  const out = document.createElement("canvas");
-  out.width = sw * upScale + 48;
-  out.height = sh * upScale + 48;
-  const oCtx = out.getContext("2d");
-  oCtx.fillStyle = "#ffffff";
-  oCtx.fillRect(0, 0, out.width, out.height);
-  oCtx.imageSmoothingEnabled = true;
-  oCtx.imageSmoothingQuality = "high";
-  oCtx.drawImage(c, 0, 0, sw, sh, 24, 24, sw * upScale, sh * upScale);
+  oCtx.putImageData(imgData, 0, 0);
   return out;
 }
 
@@ -18110,19 +18108,25 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
           // Try full line first, then value-only right cluster
           const valStartX = band.clusters.length >= 2 ? band.clusters[1].x1 : band.minX;
           const tries = [
-            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)) },
-            { x1: Math.max(0, Math.round(panelRect.x + valStartX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)) },
+            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 55, span: 128 },
+            { x1: Math.max(0, Math.round(panelRect.x + valStartX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 95, span: 90 },
+            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 110, span: 80 },
           ];
+          let bestVal = "";
           for (const box of tries) {
             const sw = box.x2 - box.x1;
             if (sw < 16) continue;
-            const out = buildWhiteBgOcrCanvas(sourceImg, box.x1, sy, sw, sh, up, 52, 132);
+            const out = buildWhiteBgOcrCanvas(sourceImg, box.x1, sy, sw, sh, up, box.lo, box.span);
             const r = await korWorker.recognize(out);
             const p = parseScouterLeftStatsText(r?.data?.text || "");
             const val = kindKey === "dps" ? (p.scouter_dps || p.scouter_cp) : (p.scouter_cp || p.scouter_dps);
-            if (val) return val;
+            if (val) {
+              // Prefer values containing '조' or '억' over truncated '만'-only reads!
+              if (/[조억]/.test(val)) return val;
+              if (!bestVal || val.length > bestVal.length) bestVal = val;
+            }
           }
-          return "";
+          return bestVal;
         };
 
         if (cpBand) parsed.scouter_cp = await recognizeTopBand(cpBand, "cp");
@@ -18218,9 +18222,10 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
         };
 
         for (const [psm, lumLo, lumSpan, scaleAdd] of [
-          ["7", 48, 132, 1],
-          ["8", 62, 118, 2],
-          ["7", 80, 75, 2],
+          ["7", 60, 122, 1],
+          ["7", 105, 80, 2],
+          ["8", 125, 65, 2],
+          ["6", 95, 85, 2],
         ]) {
           await engWorker.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: "0123456789,." });
           const out = buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, up + scaleAdd, lumLo, lumSpan);
@@ -18246,6 +18251,7 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
       const minNorm = bestHexa ? Math.round(toInt(bestHexa) * 0.90) : 10000;
       const bestNorm = pickBestVal(normCands, minNorm);
       if (bestNorm) parsed.boss380_normal = bestNorm;
+      console.info("[ScouterStats] panel:", panelRect, "bands:", bands.length, "dualRows:", dualRows.length, "normCands:", normCands, "hexaCands:", hexaCands, "parsed:", parsed);
     }
 
     // --- Pass C: Full-Panel Korean+English Fallback for any still-missing field ---
