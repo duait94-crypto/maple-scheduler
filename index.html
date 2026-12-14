@@ -4828,6 +4828,108 @@ button, input, select {
   }
 }
 
+/* ---------- GitHub Cloud Auto-Sync ---------- */
+.cloud-sync-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.cloud-sync-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.cloud-sync-btn.synced {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+.cloud-sync-btn.syncing {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+}
+
+.cloud-sync-btn.error {
+  background: rgba(251, 113, 133, 0.14);
+  border-color: rgba(251, 113, 133, 0.4);
+  color: #fda4af;
+}
+
+.cloud-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.cloud-sync-btn.synced .cloud-sync-dot {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 8px var(--accent-emerald);
+}
+
+.cloud-sync-btn.syncing .cloud-sync-dot {
+  background: var(--accent-sky);
+  animation: cloudPulse 1s ease-in-out infinite;
+}
+
+.cloud-sync-btn.error .cloud-sync-dot {
+  background: var(--accent-rose);
+}
+
+@keyframes cloudPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.cloud-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+}
+
+.cloud-status-banner.connected {
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.32);
+}
+
+.cloud-guide-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.07);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.cloud-guide-box a {
+  color: var(--accent-sky);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 </style>
 </head>
 <body>
@@ -4973,6 +5075,11 @@ button, input, select {
             </select>
           </div>
 
+          <button type="button" class="cloud-sync-btn" id="btnCloudSyncTop" title="GitHub 비공개 저장소 자동 동기화 설정">
+            <span class="cloud-sync-dot"></span>
+            <span id="cloudSyncTopText">☁️ 클라우드 동기화</span>
+          </button>
+
           <button class="btn-primary" id="btnRefreshAll">
             <svg class="spin-icon" id="refreshIcon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
             <span>새로고침</span>
@@ -5052,6 +5159,16 @@ button, input, select {
           <p class="field-hint">키 없이도 캡처 시 무료 로컬 OCR + 보스 초상화 학습으로 자동 인식됩니다. Gemini API 키를 넣으면 첫 캡처부터 보스 초상화와 배율을 AI가 한 번에 매칭합니다.</p>
         </div>
         <hr style="border:none;border-top:1px solid var(--border-subtle);margin:4px 0;" />
+        <div class="backup-box" style="margin-bottom:10px;border-color:rgba(56,189,248,0.28);background:rgba(56,189,248,0.06);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13.5px;color:#bae6fd;">☁️ GitHub 자동 동기화 (집 ↔ 사무실 ↔ 모바일)</strong>
+            <span class="hint-text" id="settingsCloudStateBadge">미연결</span>
+          </div>
+          <p class="field-hint">비공개 GitHub 저장소에 보유 메소, 보스 배율·캡처, 득템 가계부, 캘린더 기록을 자동 저장/불러오기합니다.</p>
+          <div>
+            <button class="btn-secondary btn-sm" id="btnOpenCloudSyncFromSettings" type="button">☁️ GitHub 자동 동기화 설정 열기</button>
+          </div>
+        </div>
         <div class="backup-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <strong style="font-size:13.5px;">💾 전체 데이터 백업 / 복원 (다른 PC 동기화)</strong>
@@ -5080,6 +5197,68 @@ button, input, select {
       <div class="modal-footer">
         <button class="btn-ghost" data-close="settingsModal">취소</button>
         <button class="btn-primary" id="btnSaveSettings">저장 후 새로고침</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Cloud Auto-Sync Modal -->
+  <div class="modal-backdrop hidden" id="cloudSyncModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>☁️ GitHub 비공개 클라우드 자동 동기화</h3>
+          <p class="modal-desc">집·사무실·스마트폰 어디서 접속해도 보유 메소, 보스 배율·캡처, 가계부, 캘린더 기록을 자동으로 동기화합니다.</p>
+        </div>
+        <button class="btn-close" data-close="cloudSyncModal" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="cloud-status-banner" id="cloudStatusBanner">
+          <div>
+            <strong id="cloudStatusTitle">미연결</strong>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;" id="cloudStatusDesc">GitHub 토큰을 1회 입력하면 이후 자동으로 저장·불러오기됩니다.</div>
+          </div>
+          <span class="world-chip" id="cloudLastSyncBadge">-</span>
+        </div>
+
+        <div class="form-group">
+          <label for="inputCloudRepo">비공개 데이터 저장소 (소유자/저장소명)</label>
+          <input type="text" id="inputCloudRepo" class="text-input" placeholder="duait94-crypto/maple-scheduler-data" autocomplete="off" />
+          <p class="field-hint">비공개(Private) 저장소이므로 토큰이 없는 외부 사람은 데이터를 볼 수 없습니다.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="inputCloudToken">GitHub Personal Access Token (이 브라우저에만 저장)</label>
+          <div class="masked-key-box" id="maskedCloudTokenBox" style="color:var(--text-muted);">미등록</div>
+          <input type="password" id="inputCloudToken" class="text-input" placeholder="github_pat_... 또는 ghp_... 붙여넣기" autocomplete="off" />
+        </div>
+
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text-secondary);">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkCloudAutoPush" checked style="accent-color:var(--maple-orange);" />
+            수정 시 자동 업로드
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkCloudIncludeImages" checked style="accent-color:var(--maple-orange);" />
+            보스 배율 캡처 이미지 포함
+          </label>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary btn-sm" id="btnCloudConnect">☁️ 연결 및 자동 동기화 시작</button>
+          <button type="button" class="btn-secondary btn-sm" id="btnCloudPullNow">⬇️ GitHub에서 불러오기</button>
+          <button type="button" class="btn-ghost btn-sm" id="btnCloudPushNow">⬆️ 현재 데이터 저장</button>
+          <button type="button" class="btn-ghost btn-sm" id="btnCloudDisconnect" style="color:var(--accent-rose);">연결 해제</button>
+        </div>
+
+        <div class="cloud-guide-box">
+          <strong style="color:#bae6fd;">🔑 토큰 발급 방법 (1회만 발급, 집·사무실 동일 토큰 사용)</strong><br />
+          1. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub Fine-Grained Token 발급 페이지 열기 &#8599;</a><br />
+          2. <strong>Repository access</strong> → <code>Only select repositories</code> → <code>maple-scheduler-data</code> 선택<br />
+          3. <strong>Permissions → Repository permissions → Contents</strong>를 <code>Read and write</code>로 설정 후 <strong>Generate token</strong> 클릭 → 복사해서 위에 붙여넣기!
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" data-close="cloudSyncModal">닫기</button>
       </div>
     </div>
   </div>
@@ -6633,6 +6812,7 @@ function writeLocalCfg(cfg) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
   } catch (_) {}
+  if (typeof scheduleCloudPush === "function") scheduleCloudPush("config");
 }
 
 async function readLocalRatios() {
@@ -6692,6 +6872,7 @@ async function writeLocalRatioForChar(charName, patch) {
   try {
     localStorage.setItem(RATIOS_META_KEY, JSON.stringify(meta));
   } catch (_) {}
+  if (typeof scheduleCloudPush === "function") scheduleCloudPush("ratios", true);
   return await readLocalRatios();
 }
 
@@ -7829,6 +8010,7 @@ function saveExtraStore() {
       })
     );
   } catch (_) {}
+  if (typeof scheduleCloudPush === "function") scheduleCloudPush("extras");
 }
 
 // ---------- #4 Combat Power History ----------
@@ -9596,6 +9778,724 @@ async function importFullBackupJson(file) {
   }
 }
 
+// ---------- #9 GitHub Private Repo Cloud Auto-Sync (Home <-> Office <-> Mobile) ----------
+const CLOUD_SYNC_KEY = "maple_scheduler_gh_sync_v1";
+const CLOUD_DEFAULT_REPO = "duait94-crypto/maple-scheduler-data";
+const CLOUD_DATA_PATH = "sync_data.json";
+const CLOUD_CAPTURES_PATH = "sync_captures.json";
+
+let _cloudSyncSuppressPush = false;
+let _cloudInitialPullDone = false;
+let _cloudPushTimer = null;
+let _cloudPushInFlight = false;
+let _cloudPushQueued = false;
+let _cloudPendingIncludeImages = false;
+let _cloudLastVisCheckMs = 0;
+
+function readCloudSyncCfg() {
+  const defaults = {
+    token: "",
+    repo: CLOUD_DEFAULT_REPO,
+    branch: "main",
+    auto_push: true,
+    include_images: true,
+    last_synced_at: "",
+    last_data_sha: "",
+    last_img_sha: "",
+    last_img_sig: "",
+  };
+  try {
+    const raw = localStorage.getItem(CLOUD_SYNC_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return defaults;
+    return {
+      ...defaults,
+      ...parsed,
+      repo: String(parsed.repo || CLOUD_DEFAULT_REPO).trim() || CLOUD_DEFAULT_REPO,
+      branch: String(parsed.branch || "main").trim() || "main",
+      auto_push: parsed.auto_push !== false,
+      include_images: parsed.include_images !== false,
+    };
+  } catch (_) {
+    return defaults;
+  }
+}
+
+function writeCloudSyncCfg(patch) {
+  const next = { ...readCloudSyncCfg(), ...(patch || {}) };
+  try {
+    localStorage.setItem(CLOUD_SYNC_KEY, JSON.stringify(next));
+  } catch (_) {}
+  return next;
+}
+
+function parseCloudOwnerRepo(repoStr) {
+  const cleaned = String(repoStr || CLOUD_DEFAULT_REPO)
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, "")
+    .replace(/\.git$/i, "")
+    .replace(/^\/+|\/+$/g, "");
+  const parts = cleaned.split("/").filter(Boolean);
+  if (parts.length !== 2) {
+    throw new Error("저장소 형식이 올바르지 않습니다. (예: duait94-crypto/maple-scheduler-data)");
+  }
+  return { owner: parts[0], repo: parts[1], full: `${parts[0]}/${parts[1]}` };
+}
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(String(str || ""));
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToUtf8(b64) {
+  const clean = String(b64 || "").replace(/\s+/g, "");
+  if (!clean) return "";
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function computeCapturesSignature(ratioImages, huntingImages) {
+  const parts = [];
+  for (const [k, v] of Object.entries(ratioImages || {}).sort((a, b) => a[0].localeCompare(b[0]))) {
+    const s = v?.solo_image || "";
+    const p = v?.party_image || "";
+    parts.push(`r:${k}:${s.length}:${s.slice(-24)}:${p.length}:${p.slice(-24)}`);
+  }
+  for (const [k, v] of Object.entries(huntingImages || {}).sort((a, b) => a[0].localeCompare(b[0]))) {
+    const s = String(v || "");
+    parts.push(`h:${k}:${s.length}:${s.slice(-24)}`);
+  }
+  return parts.join("|");
+}
+
+function setCloudSyncUiState(mode, customText = "") {
+  const cfg = readCloudSyncCfg();
+  const topBtn = document.getElementById("btnCloudSyncTop");
+  const topText = document.getElementById("cloudSyncTopText");
+  const settingsBadge = document.getElementById("settingsCloudStateBadge");
+  const banner = document.getElementById("cloudStatusBanner");
+  const titleEl = document.getElementById("cloudStatusTitle");
+  const descEl = document.getElementById("cloudStatusDesc");
+  const lastBadge = document.getElementById("cloudLastSyncBadge");
+
+  const shortTime = cfg.last_synced_at ? formatSyncTime(cfg.last_synced_at) : "";
+  const hasToken = !!cfg.token;
+
+  if (topBtn) {
+    topBtn.classList.remove("synced", "syncing", "error");
+    if (mode === "synced") topBtn.classList.add("synced");
+    else if (mode === "syncing") topBtn.classList.add("syncing");
+    else if (mode === "error") topBtn.classList.add("error");
+  }
+
+  if (topText) {
+    if (mode === "syncing") {
+      topText.textContent = customText || "☁️ 동기화 중...";
+    } else if (mode === "synced") {
+      topText.textContent = customText || (shortTime ? `☁️ 동기화됨 · ${shortTime}` : "☁️ 동기화됨");
+    } else if (mode === "error") {
+      topText.textContent = customText || "☁️ 동기화 오류";
+    } else {
+      topText.textContent = "☁️ 클라우드 동기화";
+    }
+  }
+
+  if (settingsBadge) {
+    settingsBadge.textContent = !hasToken
+      ? "미연결"
+      : mode === "error"
+      ? "오류"
+      : shortTime
+      ? `연결됨 (${shortTime})`
+      : "연결됨";
+  }
+
+  if (banner) {
+    banner.classList.toggle("connected", hasToken && mode !== "error");
+  }
+  if (titleEl) {
+    if (!hasToken) titleEl.textContent = "미연결";
+    else if (mode === "syncing") titleEl.textContent = customText || "동기화 진행 중...";
+    else if (mode === "error") titleEl.textContent = customText || "동기화 오류 (토큰/저장소 확인 필요)";
+    else titleEl.textContent = `연결됨 · ${cfg.repo} (${cfg.auto_push ? "자동 저장 ON" : "수동 모드"})`;
+  }
+  if (descEl) {
+    if (!hasToken) {
+      descEl.textContent = "GitHub 토큰을 1회 입력하면 집·사무실·모바일 어디서든 자동 동기화됩니다.";
+    } else if (mode === "error") {
+      descEl.textContent = "토큰의 Contents(Read and write) 권한과 저장소 이름을 확인해주세요.";
+    } else {
+      descEl.textContent = "보유 메소·보스 배율·캡처·득템 가계부·캘린더·설정이 비공개 저장소에 안전하게 동기화됩니다.";
+    }
+  }
+  if (lastBadge) {
+    lastBadge.textContent = shortTime ? `최근 ${shortTime}` : hasToken ? "대기 중" : "-";
+  }
+}
+
+function populateCloudSyncModal() {
+  const cfg = readCloudSyncCfg();
+  const repoEl = document.getElementById("inputCloudRepo");
+  const tokenEl = document.getElementById("inputCloudToken");
+  const maskedEl = document.getElementById("maskedCloudTokenBox");
+  const autoPushEl = document.getElementById("chkCloudAutoPush");
+  const imgEl = document.getElementById("chkCloudIncludeImages");
+  const discBtn = document.getElementById("btnCloudDisconnect");
+  const pullBtn = document.getElementById("btnCloudPullNow");
+  const pushBtn = document.getElementById("btnCloudPushNow");
+
+  if (repoEl) repoEl.value = cfg.repo || CLOUD_DEFAULT_REPO;
+  if (tokenEl) tokenEl.value = "";
+  if (maskedEl) {
+    maskedEl.textContent = cfg.token ? `등록됨 (${maskKeyLocal(cfg.token)})` : "미등록";
+    maskedEl.style.color = cfg.token ? "var(--accent-emerald)" : "var(--text-muted)";
+  }
+  if (autoPushEl) autoPushEl.checked = cfg.auto_push !== false;
+  if (imgEl) imgEl.checked = cfg.include_images !== false;
+  if (discBtn) discBtn.style.display = cfg.token ? "" : "none";
+  if (pullBtn) pullBtn.disabled = !cfg.token;
+  if (pushBtn) pushBtn.disabled = !cfg.token;
+
+  setCloudSyncUiState(cfg.token ? "synced" : "idle");
+}
+
+async function ghApiFetch(url, token, options = {}) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${token}`,
+    "X-GitHub-Api-Version": "2022-11-28",
+    ...(options.headers || {}),
+  };
+  const res = await fetch(url, { ...options, headers, cache: "no-store" });
+  return res;
+}
+
+async function ghGetRepoFile(cfg, filePath, { metaOnly = false } = {}) {
+  const { owner, repo } = parseCloudOwnerRepo(cfg.repo);
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}?ref=${encodeURIComponent(cfg.branch || "main")}&_t=${Date.now()}`;
+  const res = await ghApiFetch(url, cfg.token);
+  if (res.status === 404) return null;
+  if (res.status === 401 || res.status === 403) {
+    throw new Error("GitHub 토큰 권한이 없거나 만료되었습니다. (Contents Read/Write 권한 확인)");
+  }
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`GitHub 조회 실패 (${res.status}): ${errText.slice(0, 120)}`);
+  }
+  const data = await res.json();
+  if (metaOnly) {
+    return { sha: data.sha || "", size: data.size || 0, text: null };
+  }
+  let rawB64 = data.content || "";
+  // GitHub Contents API omits content for files > 1MB -> fetch via Git Blob API!
+  if (!rawB64 && data.sha) {
+    const blobUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs/${data.sha}`;
+    const blobRes = await ghApiFetch(blobUrl, cfg.token);
+    if (!blobRes.ok) {
+      throw new Error(`GitHub 대용량 파일 조회 실패 (${blobRes.status})`);
+    }
+    const blobData = await blobRes.json();
+    rawB64 = blobData.content || "";
+  }
+  return {
+    sha: data.sha || "",
+    size: data.size || 0,
+    text: base64ToUtf8(rawB64),
+  };
+}
+
+async function ghPutRepoFile(cfg, filePath, jsonObj, knownSha, commitMsg) {
+  const { owner, repo } = parseCloudOwnerRepo(cfg.repo);
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
+  const contentB64 = utf8ToBase64(JSON.stringify(jsonObj));
+
+  const tryPut = async (shaVal) => {
+    const body = {
+      message: commitMsg,
+      content: contentB64,
+      branch: cfg.branch || "main",
+    };
+    if (shaVal) body.sha = shaVal;
+    return await ghApiFetch(url, cfg.token, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  };
+
+  let sha = knownSha || "";
+  if (!sha) {
+    const existing = await ghGetRepoFile(cfg, filePath, { metaOnly: true });
+    if (existing?.sha) sha = existing.sha;
+  }
+
+  let res = await tryPut(sha);
+  if (res.status === 409 || res.status === 422) {
+    // Stale SHA -> refresh SHA once and retry
+    const latest = await ghGetRepoFile(cfg, filePath, { metaOnly: true });
+    res = await tryPut(latest?.sha || "");
+  }
+  if (res.status === 401 || res.status === 403) {
+    throw new Error("GitHub 쓰기 권한이 없습니다. 토큰에 Contents: Read and write 권한을 확인하세요.");
+  }
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`GitHub 저장 실패 (${res.status}): ${errText.slice(0, 140)}`);
+  }
+  const out = await res.json();
+  return out?.content?.sha || "";
+}
+
+async function buildCloudPayloads(includeImages = true) {
+  const cfg = readLocalCfg();
+  const fullRatios = await readLocalRatios();
+  const ratiosMeta = {};
+  const ratioImages = {};
+  for (const [charName, rec] of Object.entries(fullRatios || {})) {
+    if (!rec || typeof rec !== "object") continue;
+    const { solo_image, party_image, ...metaRest } = rec;
+    ratiosMeta[charName] = {
+      ...metaRest,
+      has_solo_image: !!(solo_image && solo_image.startsWith("data:image/")),
+      has_party_image: !!(party_image && party_image.startsWith("data:image/")),
+    };
+    if (includeImages && (ratiosMeta[charName].has_solo_image || ratiosMeta[charName].has_party_image)) {
+      ratioImages[charName] = {
+        solo_image: ratiosMeta[charName].has_solo_image ? solo_image : "",
+        party_image: ratiosMeta[charName].has_party_image ? party_image : "",
+      };
+    }
+  }
+
+  const huntingBuildsMeta = [];
+  const huntingImages = {};
+  for (const b of state.huntingBuilds || []) {
+    if (!b || typeof b !== "object") continue;
+    const { image_url, ...bRest } = b;
+    const hasImg = typeof image_url === "string" && image_url.startsWith("data:image/");
+    huntingBuildsMeta.push({ ...bRest, has_image: hasImg });
+    if (includeImages && hasImg && b.id) {
+      huntingImages[b.id] = image_url;
+    }
+  }
+
+  const capturesSig = includeImages ? computeCapturesSignature(ratioImages, huntingImages) : "";
+  const nowIso = getKstIsoNow();
+
+  const dataPayload = {
+    app: "MapleScheduler",
+    version: 1,
+    updated_at: nowIso,
+    updated_ms: Date.now(),
+    config: cfg,
+    ratios_meta: ratiosMeta,
+    extras: {
+      fragmentPriceMan: state.fragmentPriceMan,
+      drops: state.drops,
+      schedules: state.schedules,
+      liberation: state.liberation,
+      calendarEntries: state.calendarEntries,
+      calOpen: state.calOpen,
+    },
+    hunting_meta: {
+      burning: state.huntBurning,
+      addExpByChar: state.huntAddExpByChar,
+      buffPreset: state.huntBuffPreset,
+      builds: huntingBuildsMeta,
+    },
+    captures_sig: capturesSig,
+  };
+
+  const capturesPayload = {
+    app: "MapleSchedulerCaptures",
+    updated_at: nowIso,
+    sig: capturesSig,
+    ratio_images: ratioImages,
+    hunting_images: huntingImages,
+  };
+
+  return { dataPayload, capturesPayload, capturesSig };
+}
+
+async function applyCloudPayloadsLocally(dataPayload, capturesPayload) {
+  _cloudSyncSuppressPush = true;
+  try {
+    if (dataPayload?.config && typeof dataPayload.config === "object") {
+      const curCfg = readLocalCfg();
+      const mergedCfg = { ...curCfg, ...dataPayload.config };
+      if (!mergedCfg.api_key && curCfg.api_key) mergedCfg.api_key = curCfg.api_key;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedCfg));
+      } catch (_) {}
+    }
+
+    if (dataPayload?.ratios_meta && typeof dataPayload.ratios_meta === "object") {
+      const existingRaw = localStorage.getItem(RATIOS_META_KEY);
+      let existingMeta = {};
+      try {
+        existingMeta = existingRaw ? JSON.parse(existingRaw) || {} : {};
+      } catch (_) {}
+
+      const nextMeta = {};
+      for (const [charName, rec] of Object.entries(dataPayload.ratios_meta)) {
+        if (!rec || typeof rec !== "object") continue;
+        const { has_solo_image, has_party_image, ...rest } = rec;
+        const nextRec = { ...rest };
+        const imgEntry = capturesPayload?.ratio_images?.[charName];
+
+        for (const kind of ["solo", "party"]) {
+          const field = `${kind}_image`;
+          const hasFlag = kind === "solo" ? has_solo_image : has_party_image;
+          if (imgEntry && typeof imgEntry[field] === "string" && imgEntry[field].startsWith("data:image/")) {
+            const stored = await idbSet(`${charName}::${kind}`, imgEntry[field]);
+            nextRec[field] = stored ? "__idb__" : imgEntry[field];
+          } else if (!hasFlag) {
+            await idbSet(`${charName}::${kind}`, "");
+            nextRec[field] = "";
+          } else if (existingMeta[charName]?.[field]) {
+            nextRec[field] = existingMeta[charName][field];
+          } else {
+            nextRec[field] = "";
+          }
+        }
+        nextMeta[charName] = nextRec;
+      }
+      try {
+        localStorage.setItem(RATIOS_META_KEY, JSON.stringify(nextMeta));
+      } catch (_) {}
+    }
+
+    if (dataPayload?.extras && typeof dataPayload.extras === "object") {
+      const ex = dataPayload.extras;
+      state.fragmentPriceMan = Number.isFinite(Number(ex.fragmentPriceMan)) ? Number(ex.fragmentPriceMan) : 1200;
+      state.drops = Array.isArray(ex.drops) ? ex.drops : [];
+      state.schedules = Array.isArray(ex.schedules) ? ex.schedules : [];
+      state.liberation = ex.liberation && typeof ex.liberation === "object" ? ex.liberation : {};
+      state.calendarEntries = ex.calendarEntries && typeof ex.calendarEntries === "object" ? ex.calendarEntries : {};
+      if (typeof ex.calOpen === "boolean") state.calOpen = ex.calOpen;
+      try {
+        localStorage.setItem(
+          EXTRA_STORE_KEY,
+          JSON.stringify({
+            fragmentPriceMan: state.fragmentPriceMan,
+            drops: state.drops,
+            schedules: state.schedules,
+            liberation: state.liberation,
+            calendarEntries: state.calendarEntries,
+            calOpen: state.calOpen,
+          })
+        );
+      } catch (_) {}
+    }
+
+    if (dataPayload?.hunting_meta && typeof dataPayload.hunting_meta === "object") {
+      const hm = dataPayload.hunting_meta;
+      const existingBuilds = new Map((state.huntingBuilds || []).map((b) => [b.id, b]));
+      const nextCompactBuilds = [];
+      for (const b of Array.isArray(hm.builds) ? hm.builds : []) {
+        if (!b || typeof b !== "object") continue;
+        const { has_image, ...bRest } = b;
+        const imgStr = capturesPayload?.hunting_images?.[b.id];
+        let imgRef = "";
+        if (typeof imgStr === "string" && imgStr.startsWith("data:image/")) {
+          const ok = await idbSet(`huntbuild::${b.id}`, imgStr);
+          imgRef = ok ? "__idb__" : imgStr;
+        } else if (has_image && existingBuilds.get(b.id)?.image_url) {
+          const prevImg = existingBuilds.get(b.id).image_url;
+          if (prevImg.startsWith("data:image/")) {
+            const ok = await idbSet(`huntbuild::${b.id}`, prevImg);
+            imgRef = ok ? "__idb__" : prevImg;
+          }
+        }
+        nextCompactBuilds.push({ ...bRest, image_url: imgRef });
+      }
+      try {
+        localStorage.setItem(
+          HUNTING_STORE_KEY,
+          JSON.stringify({
+            burning: hm.burning && typeof hm.burning === "object" ? hm.burning : {},
+            addExpByChar: hm.addExpByChar && typeof hm.addExpByChar === "object" ? hm.addExpByChar : {},
+            buffPreset: hm.buffPreset && typeof hm.buffPreset === "object" ? hm.buffPreset : state.huntBuffPreset,
+            builds: nextCompactBuilds,
+          })
+        );
+      } catch (_) {}
+    }
+  } finally {
+    _cloudSyncSuppressPush = false;
+  }
+}
+
+async function cloudPullNow({ force = false, silent = false, reloadDashboard = false } = {}) {
+  const cfg = readCloudSyncCfg();
+  if (!cfg.token) return false;
+  setCloudSyncUiState("syncing", "☁️ 불러오는 중...");
+  try {
+    if (!force && cfg.last_data_sha) {
+      const meta = await ghGetRepoFile(cfg, CLOUD_DATA_PATH, { metaOnly: true });
+      if (!meta) {
+        setCloudSyncUiState("synced");
+        return false;
+      }
+      if (meta.sha && meta.sha === cfg.last_data_sha) {
+        setCloudSyncUiState("synced");
+        return false;
+      }
+    }
+
+    const remoteDataFile = await ghGetRepoFile(cfg, CLOUD_DATA_PATH);
+    if (!remoteDataFile || !remoteDataFile.text) {
+      setCloudSyncUiState("synced");
+      if (!silent) showToast("GitHub 저장소에 아직 저장된 데이터가 없습니다.", "info");
+      return false;
+    }
+
+    const dataPayload = JSON.parse(remoteDataFile.text);
+    if (!dataPayload || dataPayload.app !== "MapleScheduler") {
+      throw new Error("클라우드 데이터 형식이 올바르지 않습니다.");
+    }
+
+    let capturesPayload = null;
+    let imgSha = cfg.last_img_sha || "";
+    const remoteSig = String(dataPayload.captures_sig || "");
+    if (cfg.include_images && remoteSig && (force || remoteSig !== cfg.last_img_sig)) {
+      const remoteCapFile = await ghGetRepoFile(cfg, CLOUD_CAPTURES_PATH);
+      if (remoteCapFile?.text) {
+        try {
+          capturesPayload = JSON.parse(remoteCapFile.text);
+          imgSha = remoteCapFile.sha || imgSha;
+        } catch (_) {}
+      }
+    }
+
+    await applyCloudPayloadsLocally(dataPayload, capturesPayload);
+
+    writeCloudSyncCfg({
+      last_synced_at: getKstIsoNow(),
+      last_data_sha: remoteDataFile.sha || "",
+      last_img_sha: imgSha,
+      last_img_sig: capturesPayload ? remoteSig : cfg.last_img_sig,
+    });
+
+    await loadConfig();
+    if (reloadDashboard) {
+      await loadDashboard(true);
+    } else if (state.dashboard) {
+      renderAll();
+    }
+
+    setCloudSyncUiState("synced");
+    if (!silent) showToast("☁️ GitHub 클라우드에서 최신 데이터를 불러왔습니다.", "success");
+    return true;
+  } catch (err) {
+    setCloudSyncUiState("error");
+    if (!silent) showToast("클라우드 불러오기 실패: " + err.message, "error");
+    return false;
+  }
+}
+
+async function cloudPushNow({ forceImages = false, silent = false, reason = "manual" } = {}) {
+  const cfg = readCloudSyncCfg();
+  if (!cfg.token) return false;
+  if (_cloudPushInFlight) {
+    _cloudPushQueued = true;
+    if (forceImages) _cloudPendingIncludeImages = true;
+    return false;
+  }
+  _cloudPushInFlight = true;
+  setCloudSyncUiState("syncing", "☁️ 저장 중...");
+  try {
+    const { dataPayload, capturesPayload, capturesSig } = await buildCloudPayloads(cfg.include_images);
+    let nextImgSha = cfg.last_img_sha || "";
+    let nextImgSig = cfg.last_img_sig || "";
+
+    if (cfg.include_images && (forceImages || capturesSig !== cfg.last_img_sig)) {
+      const hasAnyImages =
+        Object.keys(capturesPayload.ratio_images).length > 0 ||
+        Object.keys(capturesPayload.hunting_images).length > 0;
+      if (hasAnyImages || cfg.last_img_sha) {
+        nextImgSha = await ghPutRepoFile(
+          cfg,
+          CLOUD_CAPTURES_PATH,
+          capturesPayload,
+          cfg.last_img_sha,
+          `Sync captures (${getKstIsoNow()})`
+        );
+        nextImgSig = capturesSig;
+      }
+    }
+
+    const nextDataSha = await ghPutRepoFile(
+      cfg,
+      CLOUD_DATA_PATH,
+      dataPayload,
+      cfg.last_data_sha,
+      `Sync MapleScheduler data [${reason}] (${getKstIsoNow()})`
+    );
+
+    writeCloudSyncCfg({
+      last_synced_at: getKstIsoNow(),
+      last_data_sha: nextDataSha,
+      last_img_sha: nextImgSha,
+      last_img_sig: nextImgSig,
+    });
+    setCloudSyncUiState("synced");
+    if (!silent) showToast("☁️ GitHub 비공개 저장소에 저장했습니다.", "success");
+    return true;
+  } catch (err) {
+    setCloudSyncUiState("error");
+    if (!silent) showToast("클라우드 저장 실패: " + err.message, "error");
+    return false;
+  } finally {
+    _cloudPushInFlight = false;
+    if (_cloudPushQueued) {
+      _cloudPushQueued = false;
+      const pushImgs = _cloudPendingIncludeImages;
+      _cloudPendingIncludeImages = false;
+      scheduleCloudPush("queued", pushImgs);
+    }
+  }
+}
+
+function scheduleCloudPush(reason = "edit", maybeImages = false) {
+  if (_cloudSyncSuppressPush || !_cloudInitialPullDone) return;
+  const cfg = readCloudSyncCfg();
+  if (!cfg.token || !cfg.auto_push) return;
+  if (maybeImages) _cloudPendingIncludeImages = true;
+  clearTimeout(_cloudPushTimer);
+  _cloudPushTimer = setTimeout(() => {
+    const forceImgs = _cloudPendingIncludeImages;
+    _cloudPendingIncludeImages = false;
+    cloudPushNow({ forceImages: forceImgs, silent: true, reason });
+  }, 1800);
+}
+
+async function connectAndSyncCloud() {
+  const repoInput = document.getElementById("inputCloudRepo")?.value?.trim() || CLOUD_DEFAULT_REPO;
+  const tokenInput = document.getElementById("inputCloudToken")?.value?.trim() || "";
+  const autoPush = document.getElementById("chkCloudAutoPush")?.checked !== false;
+  const includeImages = document.getElementById("chkCloudIncludeImages")?.checked !== false;
+
+  const prev = readCloudSyncCfg();
+  const finalToken = tokenInput || prev.token;
+  if (!finalToken) {
+    showToast("GitHub Personal Access Token을 입력해주세요.", "error");
+    return;
+  }
+
+  let parsedRepo;
+  try {
+    parsedRepo = parseCloudOwnerRepo(repoInput);
+  } catch (err) {
+    showToast(err.message, "error");
+    return;
+  }
+
+  const testCfg = {
+    ...prev,
+    token: finalToken,
+    repo: parsedRepo.full,
+    auto_push: autoPush,
+    include_images: includeImages,
+  };
+
+  setCloudSyncUiState("syncing", "☁️ 연결 확인 중...");
+  try {
+    const repoCheckUrl = `https://api.github.com/repos/${encodeURIComponent(parsedRepo.owner)}/${encodeURIComponent(parsedRepo.repo)}`;
+    const repoRes = await ghApiFetch(repoCheckUrl, finalToken);
+    if (repoRes.status === 401 || repoRes.status === 403) {
+      throw new Error("토큰 인증 실패: GitHub 토큰과 권한(Contents Read/Write)을 확인하세요.");
+    }
+    if (repoRes.status === 404) {
+      throw new Error(`저장소(${parsedRepo.full})를 찾을 수 없거나 토큰에 접근 권한이 없습니다.`);
+    }
+    if (!repoRes.ok) {
+      throw new Error(`저장소 확인 실패 (${repoRes.status})`);
+    }
+    const repoInfo = await repoRes.json().catch(() => ({}));
+    const defaultBranch = String(repoInfo?.default_branch || "main").trim() || "main";
+    testCfg.branch = defaultBranch;
+
+    writeCloudSyncCfg({
+      token: finalToken,
+      repo: parsedRepo.full,
+      branch: defaultBranch,
+      auto_push: autoPush,
+      include_images: includeImages,
+      last_data_sha: "",
+      last_img_sha: "",
+      last_img_sig: "",
+    });
+    _cloudInitialPullDone = true;
+
+    const existingRemote = await ghGetRepoFile(testCfg, CLOUD_DATA_PATH, { metaOnly: true });
+    if (existingRemote) {
+      // Cloud already has data (e.g. connecting Office/Mobile) -> pull latest cloud data safely!
+      await cloudPullNow({ force: true, silent: true, reloadDashboard: true });
+      showToast("☁️ 연결 완료! GitHub에서 기존 데이터를 불러왔으며 이후 자동 동기화됩니다.", "success");
+    } else {
+      // First device connecting to empty repo -> upload current PC data!
+      await cloudPushNow({ forceImages: true, silent: true, reason: "initial-upload" });
+      showToast("☁️ 연결 완료! 현재 기기 데이터를 GitHub에 업로드했고 이후 자동 동기화됩니다.", "success");
+    }
+    populateCloudSyncModal();
+  } catch (err) {
+    setCloudSyncUiState("error");
+    showToast(err.message, "error");
+  }
+}
+
+function disconnectCloudSync() {
+  clearTimeout(_cloudPushTimer);
+  writeCloudSyncCfg({
+    token: "",
+    last_synced_at: "",
+    last_data_sha: "",
+    last_img_sha: "",
+    last_img_sig: "",
+  });
+  populateCloudSyncModal();
+  showToast("이 브라우저의 클라우드 동기화 연결을 해제했습니다.", "info");
+}
+
+async function initCloudSyncOnLoad() {
+  const cfg = readCloudSyncCfg();
+  if (!cfg.token) {
+    _cloudInitialPullDone = true;
+    setCloudSyncUiState("idle");
+    return;
+  }
+  const pulled = await cloudPullNow({ force: false, silent: true, reloadDashboard: false });
+  _cloudInitialPullDone = true;
+  if (pulled) {
+    showToast("☁️ GitHub 클라우드에서 최신 데이터를 동기화했습니다.", "success");
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  const cfg = readCloudSyncCfg();
+  if (!cfg.token || _cloudPushInFlight || _cloudPushTimer) return;
+  const now = Date.now();
+  if (now - _cloudLastVisCheckMs < 30000) return;
+  _cloudLastVisCheckMs = now;
+  cloudPullNow({ force: false, silent: true, reloadDashboard: false }).then((changed) => {
+    if (changed) {
+      showToast("☁️ 다른 기기에서 수정된 최신 데이터를 자동 반영했습니다.", "info");
+    }
+  });
+});
+
 // =========================================================================
 // Hunting Field Efficiency Calculator (MapleRoad 408-Map DB) & Build Gallery
 // =========================================================================
@@ -9770,7 +10670,7 @@ async function loadHuntingStore() {
     state.huntBurning = {};
     state.huntAddExpByChar = {};
     state.huntingBuilds = seedBuild.image_url ? [seedBuild] : [];
-    await saveHuntingStore();
+    await saveHuntingStore(true);
     return;
   }
 
@@ -9792,7 +10692,7 @@ async function loadHuntingStore() {
   state.huntingBuilds = hydrated;
 }
 
-async function saveHuntingStore() {
+async function saveHuntingStore(skipCloud = false) {
   const compactBuilds = [];
   for (const b of state.huntingBuilds || []) {
     const copy = { ...b };
@@ -9813,6 +10713,7 @@ async function saveHuntingStore() {
       })
     );
   } catch (_) {}
+  if (!skipCloud && typeof scheduleCloudPush === "function") scheduleCloudPush("hunting", true);
 }
 
 function evaluateFieldList(charData, regionCode, addExpPct) {
@@ -18137,7 +19038,37 @@ function bindEvents() {
 
   document.getElementById("btnOpenCharModalSide").addEventListener("click", () => openModal("charModal"));
   document.getElementById("btnManageChars").addEventListener("click", () => openModal("charModal"));
-  document.getElementById("btnOpenSettings").addEventListener("click", () => openModal("settingsModal"));
+  document.getElementById("btnOpenSettings").addEventListener("click", () => {
+    setCloudSyncUiState(readCloudSyncCfg().token ? "synced" : "idle");
+    openModal("settingsModal");
+  });
+
+  document.getElementById("btnCloudSyncTop")?.addEventListener("click", () => {
+    populateCloudSyncModal();
+    openModal("cloudSyncModal");
+  });
+  document.getElementById("btnOpenCloudSyncFromSettings")?.addEventListener("click", () => {
+    closeModal("settingsModal");
+    populateCloudSyncModal();
+    openModal("cloudSyncModal");
+  });
+  document.getElementById("btnCloudConnect")?.addEventListener("click", connectAndSyncCloud);
+  document.getElementById("btnCloudPullNow")?.addEventListener("click", async () => {
+    await cloudPullNow({ force: true, silent: false, reloadDashboard: true });
+    populateCloudSyncModal();
+  });
+  document.getElementById("btnCloudPushNow")?.addEventListener("click", async () => {
+    await cloudPushNow({ forceImages: true, silent: false, reason: "manual-push" });
+    populateCloudSyncModal();
+  });
+  document.getElementById("btnCloudDisconnect")?.addEventListener("click", disconnectCloudSync);
+  document.getElementById("chkCloudAutoPush")?.addEventListener("change", (e) => {
+    writeCloudSyncCfg({ auto_push: e.target.checked });
+    setCloudSyncUiState(readCloudSyncCfg().token ? "synced" : "idle");
+  });
+  document.getElementById("chkCloudIncludeImages")?.addEventListener("change", (e) => {
+    writeCloudSyncCfg({ include_images: e.target.checked });
+  });
 
   document.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", () => closeModal(btn.dataset.close));
@@ -18190,6 +19121,7 @@ async function init() {
   updateResetTimers();
   setInterval(updateResetTimers, 1000);
   await loadConfig();
+  await initCloudSyncOnLoad();
   await loadDashboard();
 }
 
