@@ -14778,7 +14778,9 @@ function parseQuickRatioText(textOverride, defaultField = "solo") {
   }
 
   // Also extract 전투력 / DPS / 보스380 일반 / 보스380 헥사 if present in pasted/OCR text
-  const statRes = typeof parseScouterLeftStatsText === "function" ? parseScouterLeftStatsText(raw) : null;
+  const curCharObj = (state.dashboard?.characters || []).find((c) => c.character_name === ratioModalState.charName);
+  const curApiCp = Number(curCharObj?.profile?.combat_power || 0);
+  const statRes = typeof parseScouterLeftStatsText === "function" ? parseScouterLeftStatsText(raw, curApiCp) : null;
   const statLabels = typeof applyExtractedScouterStats === "function" ? applyExtractedScouterStats(statRes) : [];
 
   if (matchedCount > 0 || statLabels.length > 0) {
@@ -17664,6 +17666,59 @@ function normalizeKoreanUnitNumber(raw) {
     .trim();
 }
 
+function parseKoreanUnitToNum(str) {
+  const s = normalizeKoreanUnitNumber(str).replace(/,/g, "");
+  if (!s) return 0;
+  let total = 0;
+  const joM = s.match(/(\d+(?:\.\d+)?)\s*조/);
+  const eokM = s.match(/(\d+(?:\.\d+)?)\s*억/);
+  const manM = s.match(/(\d+(?:\.\d+)?)\s*만/);
+  if (joM) total += Number(joM[1]) * 1e12;
+  if (eokM) total += Number(eokM[1]) * 1e8;
+  if (manM) total += Number(manM[1]) * 1e4;
+  const tailM = s.match(/만\s*(\d{1,4})\b/);
+  if (tailM) total += Number(tailM[1]);
+  return total;
+}
+
+function isLikelyDpsValue(val, apiCp = 0) {
+  const n = parseKoreanUnitToNum(val);
+  if (!n) return false;
+  if (/조/.test(val)) return true;
+  if (n >= 30e8) return true;
+  if (apiCp > 0 && n >= apiCp * 6) return true;
+  return false;
+}
+
+function isLikelyCpValue(val, apiCp = 0) {
+  const n = parseKoreanUnitToNum(val);
+  if (!n) return false;
+  if (isLikelyDpsValue(val, apiCp)) return false;
+  if (apiCp > 0) {
+    if (n >= apiCp * 0.2 && n <= apiCp * 3.5) return true;
+    const eokPrefix = Math.floor(apiCp / 1e8);
+    if (eokPrefix >= 1 && n < 1e8) {
+      const recovered = eokPrefix * 1e8 + n;
+      if (recovered >= apiCp * 0.72 && recovered <= apiCp * 1.35) return true;
+    }
+    return false;
+  }
+  return n >= 1e5 && n < 30e8;
+}
+
+function repairDroppedEokForCp(val, apiCp = 0) {
+  if (!val || !apiCp || apiCp < 1e8) return val;
+  if (/[조억]/.test(val)) return val;
+  const n = parseKoreanUnitToNum(val);
+  if (!n || n >= 1e8) return val;
+  const eokPrefix = Math.floor(apiCp / 1e8);
+  const recovered = eokPrefix * 1e8 + n;
+  if (recovered >= apiCp * 0.72 && recovered <= apiCp * 1.35) {
+    return `${eokPrefix}억 ${val}`;
+  }
+  return val;
+}
+
 function applyExtractedScouterStats(stats) {
   if (!stats || !ratioModalState.draft) return [];
   const applied = [];
@@ -17694,7 +17749,7 @@ function applyExtractedScouterStats(stats) {
   return applied;
 }
 
-function parseScouterLeftStatsText(rawText) {
+function parseScouterLeftStatsText(rawText, apiCp = 0) {
   const res = { scouter_cp: "", scouter_dps: "", boss380_normal: "", boss380_hexa: "" };
   const lines = String(rawText || "")
     .split(/\r?\n/)
@@ -17719,11 +17774,15 @@ function parseScouterLeftStatsText(rawText) {
 
     if (unitMatch) {
       const cleanedVal = normalizeKoreanUnitNumber(unitMatch[1]);
-      unitLines.push({ line, val: cleanedVal, isDpsLine: isDpsLine || pendingLabel === "dps", isCpLine: isCpLine || pendingLabel === "cp" });
-      if (!res.scouter_cp && (isCpLine || pendingLabel === "cp") && !isDpsLine) {
-        res.scouter_cp = cleanedVal;
+      const effDps = isDpsLine || pendingLabel === "dps";
+      const effCp = (isCpLine || pendingLabel === "cp") && !isDpsLine;
+      const valIsDps = isLikelyDpsValue(cleanedVal, apiCp);
+      const valIsCp = isLikelyCpValue(cleanedVal, apiCp);
+      unitLines.push({ line, val: cleanedVal, isDpsLine: effDps, isCpLine: effCp, valIsDps, valIsCp });
+      if (!res.scouter_cp && (effCp || valIsCp) && !effDps && !valIsDps) {
+        res.scouter_cp = repairDroppedEokForCp(cleanedVal, apiCp);
         pendingLabel = "";
-      } else if (!res.scouter_dps && (isDpsLine || pendingLabel === "dps")) {
+      } else if (!res.scouter_dps && (effDps || valIsDps) && !effCp) {
         res.scouter_dps = cleanedVal;
         pendingLabel = "";
       }
@@ -17759,15 +17818,32 @@ function parseScouterLeftStatsText(rawText) {
   }
 
   // Fallback for 전투력 / DPS order when labels are garbled on low-res screenshots:
-  // Never assign an explicitly DPS-labeled line to scouter_cp!
-  if (!res.scouter_cp && unitLines.length >= 1 && !unitLines[0].isDpsLine) {
-    res.scouter_cp = unitLines[0].val;
+  // Strictly separate CP vs DPS by both explicit labels AND magnitude (never put DPS >= 30억 into CP, or CP into DPS!)
+  if (!res.scouter_cp) {
+    const cpCand =
+      unitLines.find((u) => !u.isDpsLine && !u.valIsDps && u.valIsCp) ||
+      unitLines.find((u) => !u.isDpsLine && !u.valIsDps);
+    if (cpCand) {
+      res.scouter_cp = repairDroppedEokForCp(cpCand.val, apiCp);
+    }
   }
   if (!res.scouter_dps) {
-    const dpsCand = unitLines.find((u) => u.isDpsLine) || (unitLines.length >= 2 ? unitLines[1] : null);
+    const dpsCand =
+      unitLines.find((u) => u.isDpsLine && !u.isCpLine) ||
+      unitLines.find((u) => u.valIsDps && !u.isCpLine) ||
+      unitLines.find((u) => !u.isCpLine && !u.valIsCp && u.val !== res.scouter_cp);
     if (dpsCand && dpsCand.val !== res.scouter_cp) {
       res.scouter_dps = dpsCand.val;
     }
+  }
+  // Final cross-guard: if somehow CP got a DPS-sized value, move it to DPS!
+  if (res.scouter_cp && isLikelyDpsValue(res.scouter_cp, apiCp)) {
+    if (!res.scouter_dps) res.scouter_dps = res.scouter_cp;
+    res.scouter_cp = "";
+  }
+  if (res.scouter_dps && isLikelyCpValue(res.scouter_dps, apiCp) && !isLikelyDpsValue(res.scouter_dps, apiCp)) {
+    if (!res.scouter_cp) res.scouter_cp = repairDroppedEokForCp(res.scouter_dps, apiCp);
+    res.scouter_dps = "";
   }
 
   // Fallback if Korean labels '일반'/'헥사' were slightly garbled by OCR:
@@ -18028,7 +18104,7 @@ function findTextBandsInPanel(sourceImg, rect) {
     });
 }
 
-async function extractScouterLeftStats(sourceImg, cropRect) {
+async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
   if (!sourceImg) return null;
   const natW = sourceImg.naturalWidth || sourceImg.width;
   const natH = sourceImg.naturalHeight || sourceImg.height;
@@ -18083,54 +18159,86 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
       hexaBand = dualRows[dualRows.length - 1];
     }
 
-    // Identify top 2 rows (전투력 & DPS): sit above the 보스300/380 section and span >= 35% of panel width
+    // Identify top rows above the 보스300/380 section (전투력 & DPS are always the LAST 2 wide rows right above 보스300/380!)
     const topCutoffY = normBand ? normBand.y1 - Math.max(8, Math.round(panelRect.h * 0.12)) : panelRect.h * 0.52;
     const topRows = bands.filter(
       (b) => b.y2 < topCutoffY && b.spanW >= panelRect.w * 0.34 && b.clusters.length >= 2
     );
-    const cpBand = topRows.length >= 1 ? topRows[0] : null;
-    const dpsBand = topRows.length >= 2 ? topRows[1] : null;
+    // Take up to the last 3 candidate top rows so stray header/bookmark lines at the top never shift CP/DPS indices!
+    const topCands = topRows.slice(-3);
+    const cpBand = topCands.length >= 2 ? topCands[topCands.length - 2] : topCands[0] || null;
+    const dpsBand = topCands.length >= 2 ? topCands[topCands.length - 1] : null;
 
     const padY = Math.max(3, Math.round(panelRect.h * 0.035));
     const padX = Math.max(4, Math.round(panelRect.w * 0.025));
 
-    // --- Pass A: Surgical Single-Line OCR for 전투력 & DPS ---
-    if (cpBand || dpsBand) {
+    // --- Pass A: Surgical Single-Line OCR for ALL top candidate rows (strictly classified by label + magnitude!) ---
+    if (topCands.length > 0) {
       try {
         const korWorker = await getTesseractWorker("kor+eng");
         await korWorker.setParameters({ tessedit_pageseg_mode: "7" });
 
-        const recognizeTopBand = async (band, kindKey) => {
-          if (!band) return "";
+        const recognizeSingleTopRow = async (band, rowIdx, totalRows) => {
+          if (!band) return null;
           const sy = Math.max(0, Math.round(panelRect.y + band.y1 - padY));
           const ey = Math.min(natH, Math.round(panelRect.y + band.y2 + padY + 1));
           const sh = Math.max(10, ey - sy);
-          // Try full line first, then value-only right cluster
           const valStartX = band.clusters.length >= 2 ? band.clusters[1].x1 : band.minX;
           const tries = [
-            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 55, span: 128 },
-            { x1: Math.max(0, Math.round(panelRect.x + valStartX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 95, span: 90 },
-            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 110, span: 80 },
+            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 55, span: 128, full: true },
+            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 105, span: 85, full: true },
+            { x1: Math.max(0, Math.round(panelRect.x + valStartX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 95, span: 90, full: false },
           ];
+          let detectedRole = ""; // 'cp' | 'dps'
           let bestVal = "";
           for (const box of tries) {
             const sw = box.x2 - box.x1;
             if (sw < 16) continue;
             const out = buildWhiteBgOcrCanvas(sourceImg, box.x1, sy, sw, sh, up, box.lo, box.span);
             const r = await korWorker.recognize(out);
-            const p = parseScouterLeftStatsText(r?.data?.text || "");
-            const val = kindKey === "dps" ? (p.scouter_dps || p.scouter_cp) : (p.scouter_cp || p.scouter_dps);
-            if (val) {
-              // Prefer values containing '조' or '억' over truncated '만'-only reads!
-              if (/[조억]/.test(val)) return val;
-              if (!bestVal || val.length > bestVal.length) bestVal = val;
+            const txt = String(r?.data?.text || "");
+            if (box.full) {
+              if (/[do0]\s*p\s*[s5]/i.test(txt)) detectedRole = "dps";
+              else if (/전투/.test(txt) && !detectedRole) detectedRole = "cp";
+            }
+            const p = parseScouterLeftStatsText(txt, apiCp);
+            const rawVal =
+              detectedRole === "dps"
+                ? p.scouter_dps || p.scouter_cp
+                : detectedRole === "cp"
+                ? p.scouter_cp || p.scouter_dps
+                : p.scouter_dps || p.scouter_cp;
+            if (rawVal) {
+              // Magnitude overrides ambiguous role!
+              if (isLikelyDpsValue(rawVal, apiCp)) detectedRole = "dps";
+              else if (isLikelyCpValue(rawVal, apiCp) && !detectedRole) detectedRole = "cp";
+
+              if (/[조억]/.test(rawVal)) {
+                bestVal = rawVal;
+                break;
+              }
+              if (!bestVal || rawVal.length > bestVal.length) bestVal = rawVal;
             }
           }
-          return bestVal;
+          if (!bestVal) return null;
+          // Tiebreaker by row position ONLY if neither label nor magnitude decided
+          if (!detectedRole) {
+            if (isLikelyDpsValue(bestVal, apiCp)) detectedRole = "dps";
+            else if (isLikelyCpValue(bestVal, apiCp)) detectedRole = "cp";
+            else if (totalRows >= 2) detectedRole = rowIdx === totalRows - 1 ? "dps" : "cp";
+          }
+          return { role: detectedRole, val: bestVal };
         };
 
-        if (cpBand) parsed.scouter_cp = await recognizeTopBand(cpBand, "cp");
-        if (dpsBand) parsed.scouter_dps = await recognizeTopBand(dpsBand, "dps");
+        for (let idx = 0; idx < topCands.length; idx++) {
+          const out = await recognizeSingleTopRow(topCands[idx], idx, topCands.length);
+          if (!out || !out.val) continue;
+          if (out.role === "dps" && !parsed.scouter_dps) {
+            parsed.scouter_dps = out.val;
+          } else if (out.role === "cp" && !parsed.scouter_cp && !isLikelyDpsValue(out.val, apiCp)) {
+            parsed.scouter_cp = repairDroppedEokForCp(out.val, apiCp);
+          }
+        }
         await korWorker.setParameters({ tessedit_pageseg_mode: "6" });
       } catch (_) {}
 
@@ -18143,14 +18251,16 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
           const sy = Math.max(0, Math.round(panelRect.y + dpsBand.y1 - padY));
           const ey = Math.min(natH, Math.round(panelRect.y + dpsBand.y2 + padY + 1));
           if (ex - sx >= 16 && ey - sy >= 8) {
-            const outDpsEng = buildWhiteBgOcrCanvas(sourceImg, sx, sy, ex - sx, ey - sy, up + 1, 50, 132);
+            const outDpsEng = buildWhiteBgOcrCanvas(sourceImg, sx, sy, ex - sx, ey - sy, up + 1, 55, 128);
             const engWorker = await getTesseractWorker("eng");
             await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789 " });
             const rDpsEng = await engWorker.recognize(outDpsEng);
             await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.%" });
             const parts = [...String(rDpsEng?.data?.text || "").matchAll(/\d{2,5}/g)].map((m) => m[0]);
-            if (parts.length >= 2) parsed.scouter_dps = `${parts[0]}억 ${parts[1]}만`;
-            else if (parts.length === 1 && parts[0].length >= 3) parsed.scouter_dps = `${parts[0]}억`;
+            let candDps = "";
+            if (parts.length >= 2) candDps = `${parts[0]}억 ${parts[1]}만`;
+            else if (parts.length === 1 && parts[0].length >= 3) candDps = `${parts[0]}억`;
+            if (candDps && isLikelyDpsValue(candDps, apiCp)) parsed.scouter_dps = candDps;
           }
         } catch (_) {}
       }
@@ -18285,7 +18395,7 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
         const fbScale = panelRect.w < 260 ? 4 : panelRect.w < 480 ? 3 : 2;
         const outPanel = buildWhiteBgOcrCanvas(sourceImg, panelRect.x, panelRect.y, panelRect.w, panelRect.h, fbScale, 50, 134);
         const rPanel = await korWorker.recognize(outPanel);
-        const pp = parseScouterLeftStatsText(rPanel?.data?.text || "");
+        const pp = parseScouterLeftStatsText(rPanel?.data?.text || "", apiCp);
         if (!parsed.scouter_cp && pp.scouter_cp) parsed.scouter_cp = pp.scouter_cp;
         if (!parsed.scouter_dps && pp.scouter_dps) parsed.scouter_dps = pp.scouter_dps;
         if (!parsed.boss380_normal && pp.boss380_normal) parsed.boss380_normal = pp.boss380_normal;
@@ -18305,13 +18415,26 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
         const fallbackScale = wx2 < 450 ? 3 : 2;
         const outWide = buildWhiteBgOcrCanvas(sourceImg, 0, 0, wx2, wy2, fallbackScale, 50, 135);
         const rWide = await korWorker.recognize(outWide);
-        const pw = parseScouterLeftStatsText(rWide?.data?.text || "");
+        const pw = parseScouterLeftStatsText(rWide?.data?.text || "", apiCp);
         if (!parsed.scouter_cp && pw.scouter_cp) parsed.scouter_cp = pw.scouter_cp;
         if (!parsed.scouter_dps && pw.scouter_dps) parsed.scouter_dps = pw.scouter_dps;
         if (!parsed.boss380_normal && pw.boss380_normal) parsed.boss380_normal = pw.boss380_normal;
         if (!parsed.boss380_hexa && pw.boss380_hexa) parsed.boss380_hexa = pw.boss380_hexa;
       }
     } catch (_) {}
+  }
+
+  // Final CP vs DPS cross-validation guard (never swap or mix CP and DPS!)
+  if (parsed.scouter_cp && isLikelyDpsValue(parsed.scouter_cp, apiCp)) {
+    if (!parsed.scouter_dps) parsed.scouter_dps = parsed.scouter_cp;
+    parsed.scouter_cp = "";
+  }
+  if (parsed.scouter_dps && isLikelyCpValue(parsed.scouter_dps, apiCp) && !isLikelyDpsValue(parsed.scouter_dps, apiCp)) {
+    if (!parsed.scouter_cp) parsed.scouter_cp = repairDroppedEokForCp(parsed.scouter_dps, apiCp);
+    parsed.scouter_dps = "";
+  }
+  if (parsed.scouter_cp) {
+    parsed.scouter_cp = repairDroppedEokForCp(parsed.scouter_cp, apiCp);
   }
 
   if (parsed.scouter_cp || parsed.scouter_dps || parsed.boss380_normal || parsed.boss380_hexa) {
@@ -18359,9 +18482,11 @@ async function recognizeCaptureSlot(kind, opts = {}) {
     let extractedStatLabels = [];
     const statsImgTarget = fullSourceForStats?.img || img;
     const statsRectTarget = fullSourceForStats?.rect || null;
+    const activeCharObj = (state.dashboard?.characters || []).find((c) => c.character_name === ratioModalState.charName);
+    const activeApiCp = Number(activeCharObj?.profile?.combat_power || 0);
     if (statsImgTarget) {
       setOcrStatusBar(kind, "스카우터 스펙(전투력·DPS·보스380 일반/헥사) 추출 중...", { loading: true });
-      const leftStats = await extractScouterLeftStats(statsImgTarget, statsRectTarget);
+      const leftStats = await extractScouterLeftStats(statsImgTarget, statsRectTarget, activeApiCp);
       if (leftStats) {
         extractedStatLabels = applyExtractedScouterStats(leftStats);
       }
