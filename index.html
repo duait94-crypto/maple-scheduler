@@ -2012,6 +2012,110 @@ button, input, select {
   font-size: 12.5px;
 }
 
+.scouter-metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  flex-shrink: 0;
+}
+
+.scouter-metric-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.scouter-metric-field label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.scouter-metric-field input {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.char-scouter-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.char-scouter-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 10.8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.char-scouter-stat .cs-lbl {
+  color: var(--text-muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.char-scouter-stat .cs-val {
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.char-scouter-stat.is-cp .cs-val { color: #fde68a; }
+.char-scouter-stat.is-dps .cs-val { color: #7dd3fc; }
+.char-scouter-stat.is-b380n .cs-val { color: #c4b5fd; }
+.char-scouter-stat.is-b380h .cs-val { color: #6ee7b7; }
+.char-scouter-stat .cs-val.is-empty { color: var(--text-muted); font-weight: 600; }
+
+.scouter-mini-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 12px 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scouter-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: var(--text-secondary);
+}
+
+.scouter-mini-chip strong {
+  font-weight: 800;
+}
+
+@media (max-width: 780px) {
+  .scouter-metrics-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .capture-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -5011,6 +5115,25 @@ button, input, select {
           </div>
         </div>
 
+        <div class="scouter-metrics-bar" title="전체 스카우터 화면 캡처 시 좌상단 수치가 자동 추출되며, 직접 수정도 가능합니다">
+          <div class="scouter-metric-field">
+            <label for="inputScouterCp">⚔️ 전투력 (스카우터 · 선택)</label>
+            <input type="text" id="inputScouterCp" class="text-input" placeholder="미입력 시 API 전투력 표시" />
+          </div>
+          <div class="scouter-metric-field">
+            <label for="inputScouterDps">🔥 DPS</label>
+            <input type="text" id="inputScouterDps" class="text-input" placeholder="예: 8422억 234만" />
+          </div>
+          <div class="scouter-metric-field">
+            <label for="inputBoss380Normal">📊 보스380 일반</label>
+            <input type="text" id="inputBoss380Normal" class="text-input" placeholder="예: 66,698" />
+          </div>
+          <div class="scouter-metric-field">
+            <label for="inputBoss380Hexa">💎 보스380 헥사</label>
+            <input type="text" id="inputBoss380Hexa" class="text-input" placeholder="예: 57,951" />
+          </div>
+        </div>
+
         <div class="ratio-workspace-grid">
           <div class="ratio-left-pane">
             <!-- Boss Ratio Capture Section -->
@@ -6194,7 +6317,18 @@ function renderRatioBadge(prefix, val, customLabel = "") {
 function getCharacterRatioRecord(charName) {
   const r = state.ratios?.[charName];
   if (!r || typeof r !== "object") {
-    return { scouter_score: "", solo_image: "", party_image: "", pinned_bosses: [], entries: {}, updated_at: "" };
+    return {
+      scouter_score: "",
+      scouter_cp: "",
+      scouter_dps: "",
+      boss380_normal: "",
+      boss380_hexa: "",
+      solo_image: "",
+      party_image: "",
+      pinned_bosses: [],
+      entries: {},
+      updated_at: "",
+    };
   }
   const rawEntries = r.entries && typeof r.entries === "object" ? r.entries : {};
   const cleanEntries = {};
@@ -6212,6 +6346,10 @@ function getCharacterRatioRecord(charName) {
   );
   return {
     scouter_score: r.scouter_score || "",
+    scouter_cp: r.scouter_cp || "",
+    scouter_dps: r.scouter_dps || "",
+    boss380_normal: r.boss380_normal || "",
+    boss380_hexa: r.boss380_hexa || "",
     solo_image: r.solo_image || "",
     party_image: r.party_image || "",
     pinned_bosses: cleanPinned,
@@ -6529,6 +6667,10 @@ async function writeLocalRatioForChar(charName, patch) {
   }
   const prev = meta[charName] && typeof meta[charName] === "object" ? { ...meta[charName] } : {};
   if ("scouter_score" in patch) prev.scouter_score = String(patch.scouter_score || "").trim();
+  if ("scouter_cp" in patch) prev.scouter_cp = String(patch.scouter_cp || "").trim();
+  if ("scouter_dps" in patch) prev.scouter_dps = String(patch.scouter_dps || "").trim();
+  if ("boss380_normal" in patch) prev.boss380_normal = String(patch.boss380_normal || "").trim();
+  if ("boss380_hexa" in patch) prev.boss380_hexa = String(patch.boss380_hexa || "").trim();
   if (Array.isArray(patch.pinned_bosses)) prev.pinned_bosses = patch.pinned_bosses.slice(0, 5);
   if (patch.entries && typeof patch.entries === "object") prev.entries = patch.entries;
 
@@ -12588,6 +12730,25 @@ function renderOverviewCharCard(c, onlyReg) {
         </div>
       </div>
 
+      <div class="char-scouter-stats-grid" title="스카우터 핵심 스펙 요약 (전투력 · DPS · 보스380 일반/헥사)">
+        <div class="char-scouter-stat is-cp">
+          <span class="cs-lbl">전투력</span>
+          <span class="cs-val">${escapeHtml(rec.scouter_cp || formatCombatPower(p.combat_power))}</span>
+        </div>
+        <div class="char-scouter-stat is-dps">
+          <span class="cs-lbl">DPS</span>
+          <span class="cs-val ${rec.scouter_dps ? "" : "is-empty"}">${escapeHtml(rec.scouter_dps || "미입력")}</span>
+        </div>
+        <div class="char-scouter-stat is-b380n">
+          <span class="cs-lbl">보스380 일반</span>
+          <span class="cs-val ${rec.boss380_normal ? "" : "is-empty"}">${escapeHtml(rec.boss380_normal || "미입력")}</span>
+        </div>
+        <div class="char-scouter-stat is-b380h">
+          <span class="cs-lbl">보스380 헥사</span>
+          <span class="cs-val ${rec.boss380_hexa ? "" : "is-empty"}">${escapeHtml(rec.boss380_hexa || "미입력")}</span>
+        </div>
+      </div>
+
       <div class="char-metrics">
         <div class="metric-box">
           <div class="metric-head"><span>일일 숙제</span><span>${dPct}%</span></div>
@@ -12694,6 +12855,17 @@ function renderBossRatioStatusCard(c, mode) {
           <button class="btn-secondary btn-xs" type="button" data-open-ratio="${escapeHtml(name)}">캡처·설정</button>
         </div>
       </div>
+
+      ${
+        rec.scouter_dps || rec.boss380_normal || rec.boss380_hexa
+          ? `<div class="scouter-mini-strip">
+              <span class="scouter-mini-chip">전투력 <strong style="color:#fde68a;">${escapeHtml(rec.scouter_cp || formatCombatPower(p.combat_power))}</strong></span>
+              ${rec.scouter_dps ? `<span class="scouter-mini-chip">DPS <strong style="color:#7dd3fc;">${escapeHtml(rec.scouter_dps)}</strong></span>` : ""}
+              ${rec.boss380_normal ? `<span class="scouter-mini-chip">보스380 일반 <strong style="color:#c4b5fd;">${escapeHtml(rec.boss380_normal)}</strong></span>` : ""}
+              ${rec.boss380_hexa ? `<span class="scouter-mini-chip">보스380 헥사 <strong style="color:#6ee7b7;">${escapeHtml(rec.boss380_hexa)}</strong></span>` : ""}
+            </div>`
+          : ""
+      }
 
       <div class="ratio-boss-list">${rowsHtml}</div>
       ${thumbsHtml}
@@ -12963,6 +13135,9 @@ function renderIndividual(charName) {
             ${renderCombatPowerBadgeHtml(p, true)}
             ${p.boss_cp_info?.is_estimated ? `<span class="stat-chip" title="현재 인게임 접속 프리셋 전투력">현재 접속 ${formatCombatPower(p.active_combat_power)}</span>` : ""}
             ${rec.scouter_score ? `<span class="stat-chip cp">환산 ${escapeHtml(rec.scouter_score)}</span>` : ""}
+            ${rec.scouter_dps ? `<span class="stat-chip" style="border-color:rgba(56,189,248,0.4);color:#7dd3fc;">DPS ${escapeHtml(rec.scouter_dps)}</span>` : ""}
+            ${rec.boss380_normal ? `<span class="stat-chip" style="border-color:rgba(167,139,250,0.4);color:#c4b5fd;">보스380 일반 ${escapeHtml(rec.boss380_normal)}</span>` : ""}
+            ${rec.boss380_hexa ? `<span class="stat-chip" style="border-color:rgba(52,211,153,0.4);color:#6ee7b7;">보스380 헥사 ${escapeHtml(rec.boss380_hexa)}</span>` : ""}
             ${p.authentic_force ? `<span class="stat-chip">어센틱포스 ${p.authentic_force}</span>` : ""}
             ${p.arcane_force ? `<span class="stat-chip">아케인포스 ${p.arcane_force}</span>` : ""}
             ${p.star_force ? `<span class="stat-chip">스타포스 ${p.star_force}</span>` : ""}
@@ -13299,6 +13474,10 @@ function openRatioModal(charName) {
   ratioModalState.rawOcrSource = null;
   ratioModalState.draft = {
     scouter_score: existing.scouter_score,
+    scouter_cp: existing.scouter_cp,
+    scouter_dps: existing.scouter_dps,
+    boss380_normal: existing.boss380_normal,
+    boss380_hexa: existing.boss380_hexa,
     solo_image: existing.solo_image,
     party_image: existing.party_image,
     pinned_bosses: [...existing.pinned_bosses],
@@ -13309,6 +13488,14 @@ function openRatioModal(charName) {
   document.getElementById("ratioModalTitle").textContent = `${charName} · 보스 배율 & 캡처 관리`;
   document.getElementById("ratioScouterLink").href = getMapleScouterUrl(charName);
   document.getElementById("inputScouterScore").value = ratioModalState.draft.scouter_score;
+  const elCp = document.getElementById("inputScouterCp");
+  const elDps = document.getElementById("inputScouterDps");
+  const elB380N = document.getElementById("inputBoss380Normal");
+  const elB380H = document.getElementById("inputBoss380Hexa");
+  if (elCp) elCp.value = ratioModalState.draft.scouter_cp || "";
+  if (elDps) elDps.value = ratioModalState.draft.scouter_dps || "";
+  if (elB380N) elB380N.value = ratioModalState.draft.boss380_normal || "";
+  if (elB380H) elB380H.value = ratioModalState.draft.boss380_hexa || "";
   document.getElementById("inputQuickRatioText").value = "";
   document.getElementById("toggleRatioAllBosses").checked = false;
   document.getElementById("ratioSavedAtText").textContent = existing.updated_at
@@ -13643,6 +13830,10 @@ async function saveRatioModal() {
   if (!charName || !draft) return;
 
   draft.scouter_score = document.getElementById("inputScouterScore").value.trim();
+  draft.scouter_cp = (document.getElementById("inputScouterCp")?.value || "").trim();
+  draft.scouter_dps = (document.getElementById("inputScouterDps")?.value || "").trim();
+  draft.boss380_normal = (document.getElementById("inputBoss380Normal")?.value || "").trim();
+  draft.boss380_hexa = (document.getElementById("inputBoss380Hexa")?.value || "").trim();
 
   // Keep solo ratio and recognized status label per boss (strictly exclude '불가능')
   const cleanedEntries = {};
@@ -13670,6 +13861,10 @@ async function saveRatioModal() {
       method: "POST",
       body: JSON.stringify({
         scouter_score: draft.scouter_score,
+        scouter_cp: draft.scouter_cp,
+        scouter_dps: draft.scouter_dps,
+        boss380_normal: draft.boss380_normal,
+        boss380_hexa: draft.boss380_hexa,
         pinned_bosses: draft.pinned_bosses,
         entries: cleanedEntries,
         solo_image: draft.solo_image,
@@ -13855,8 +14050,10 @@ function confirmCropSelection() {
     if (autoRes && autoRes.cropped) {
       dataUrl = autoRes.dataUrl;
       ocrDataUrl = autoRes.ocrDataUrl || autoRes.dataUrl;
+      ratioModalState.pendingFullSource = { img, rect: autoRes.rect, cols: autoRes.cols, rows: autoRes.rows };
       autoCroppedMsg = ` (보스 영역 ${autoRes.cardCount}개 자동 크롭 완료)`;
     } else {
+      ratioModalState.pendingFullSource = null;
       dataUrl = compressImageCanvas(img, sx, sy, sw, sh, 1400, true);
       ocrDataUrl = compressImageCanvas(img, sx, sy, sw, sh, 2400, true);
     }
@@ -13906,8 +14103,10 @@ async function applyImageFileToSlot(file, kind = "solo", openCropper = false) {
         if (autoRes && autoRes.cropped) {
           finalUrl = autoRes.dataUrl;
           ocrUrl = autoRes.ocrDataUrl || autoRes.dataUrl;
+          ratioModalState.pendingFullSource = { img, rect: autoRes.rect, cols: autoRes.cols, rows: autoRes.rows };
           cropNote = ` · 전체 화면에서 보스 영역(${autoRes.cardCount}개) 자동 크롭 완료`;
         } else {
+          ratioModalState.pendingFullSource = null;
           finalUrl = compressImageCanvas(img, 0, 0, img.naturalWidth, img.naturalHeight, 1400, true);
           ocrUrl = compressImageCanvas(img, 0, 0, img.naturalWidth, img.naturalHeight, 2400, true);
         }
@@ -14239,7 +14438,7 @@ const BOSS_REF_HP_TABLE = {
   "선택받은 세렌|normal": 242,
   "루시드|hard": 225,
   "가디언 엔젤 슬라임|chaos": 152,
-  "진 힐라|hard": 151,
+  "진 힐라|hard": 216,
   "듄켈|hard": 132,
   "더스크|chaos": 125,
   "윌|hard": 106,
@@ -14465,9 +14664,11 @@ function detectCardStatusBadge(img, rect, specialMode = "normal") {
         purplePx++;
       } else if (g >= 68 && g - r >= 10 && g - b >= 8) {
         greenPx++;
-      } else if (r >= 90 && r - g >= 58 && r - b >= 58 && g <= 65) {
+      } else if (r >= 90 && r - g >= 65 && r - b >= 65 && g - b <= 14 && g <= 65) {
+        // Pure crimson red ('솔플 여유컷' pill has g ≈ b, g - b <= 14)
         redPx++;
-      } else if (r >= 85 && g >= 45 && r - b >= 45 && g - b >= 18 && r - g >= 20 && r - g < 62) {
+      } else if (r >= 85 && g >= 38 && r - b >= 42 && g - b >= 16 && r - g >= 18 && r - g <= 95) {
+        // Amber / orange ('솔플 최소컷' / '솔플 가능' 100~135% pill has clear g - b >= 16)
         orangePx++;
       } else if (mx >= 80 && sat <= 42) {
         grayPx++;
@@ -14524,7 +14725,12 @@ function resolveCardStatusLabel(card) {
   if (pill === "gray") return "불가능";
   if (pill === "purple") return "파티 최소컷";
   if (pill === "blue") return "파티격 가능";
-  if (pill === "red") return "솔플 여유컷";
+  if (pill === "red") {
+    if (ratio !== null && ratio < 190) {
+      return ratio < 115 ? "솔플 최소컷" : "솔플 가능";
+    }
+    return "솔플 여유컷";
+  }
   if (pill === "orange") {
     if (ratio !== null) return ratio < 115 ? "솔플 최소컷" : "솔플 가능";
     return widthFrac >= 0.62 ? "솔플 최소컷" : "솔플 가능";
@@ -16169,9 +16375,18 @@ async function validateAndRepairCardRatios(worker, img, cards) {
         card.pctThumbUrl = buildPercentPreviewDataUrl(img, chosen.box);
       }
       card.ocrSuspect = false;
-    } else if (isTooSmall || isTooLarge || pillViolation) {
-      card.ocrSuspect = true;
-      card.checked = false;
+    } else {
+      // Never discard a monotonically valid OCR reading solely because of a borderline pill color mismatch
+      const monoValid =
+        card.ratio !== null &&
+        b.prevVal !== null &&
+        b.nextVal !== null &&
+        card.ratio >= b.prevVal * 0.85 &&
+        card.ratio <= b.nextVal * 1.15;
+      if (!monoValid && (isTooSmall || isTooLarge || pillViolation)) {
+        card.ocrSuspect = true;
+        card.checked = false;
+      }
     }
   }
 }
@@ -16433,6 +16648,239 @@ async function recognizeCaptureWithGemini(dataUrl, kind, allBosses) {
   };
 }
 
+// --- Auto-Extract MapleScouter Top-Left Stats (전투력, DPS, 보스380 일반/헥사) ---
+
+function formatCommaIntStr(raw) {
+  const digits = String(raw || "").replace(/[^\d]/g, "");
+  if (!digits) return "";
+  const num = Number(digits);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  return num.toLocaleString("ko-KR");
+}
+
+function normalizeKoreanUnitNumber(raw) {
+  return String(raw || "")
+    .replace(/역/g, "억")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([조억만])/g, "$1")
+    .trim();
+}
+
+function parseScouterLeftStatsText(rawText) {
+  const res = { scouter_cp: "", scouter_dps: "", boss380_normal: "", boss380_hexa: "" };
+  const lines = String(rawText || "")
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  const pairRows = [];
+  const eokManLines = [];
+  for (const line of lines) {
+    // Capture Korean unit big numbers like "1억 4394만 1729" or "8422억 234만"
+    const unitMatch = line.match(/(\d[\d,]*\s*(?:조\s*)?\d*[\d,]*\s*[억역](?:\s*\d[\d,]*\s*만)?(?:\s*\d{1,4})?)/);
+    if (unitMatch) {
+      const cleanedVal = normalizeKoreanUnitNumber(unitMatch[1]);
+      eokManLines.push({ line, val: cleanedVal });
+      if (!res.scouter_cp && /전투/.test(line)) {
+        res.scouter_cp = cleanedVal;
+      } else if (!res.scouter_dps && /[do0]\s*p\s*[s5]/i.test(line)) {
+        res.scouter_dps = cleanedVal;
+      }
+    }
+
+    // Extract 5~6 digit stat numbers (e.g. "66,102", "66,698", "57,421", "57,951")
+    const nums = [...line.matchAll(/(\d{2,3}[,.]\d{3}|\b\d{5,6}\b)/g)]
+      .map((m) => m[1].replace(".", ","))
+      .filter((s) => {
+        const n = Number(s.replace(/,/g, ""));
+        return n >= 10000 && n <= 250000;
+      });
+    if (nums.length >= 1) {
+      if (!res.boss380_normal && /일반|일빈|일밤/.test(line)) {
+        res.boss380_normal = formatCommaIntStr(nums[nums.length - 1]);
+      } else if (!res.boss380_hexa && /헥사|핵사|헥시/.test(line)) {
+        res.boss380_hexa = formatCommaIntStr(nums[nums.length - 1]);
+      }
+      if (nums.length >= 2) {
+        pairRows.push(nums);
+      }
+    }
+  }
+
+  // Fallback for 전투력 / DPS order when labels are garbled on low-res screenshots:
+  // Row 1 = 전투력 (usually ends with 4-digit remainder like "1억 4394만 1729"), Row 2 = DPS (ends with "만" or "억")
+  if (!res.scouter_cp && eokManLines.length >= 1) {
+    res.scouter_cp = eokManLines[0].val;
+  }
+  if (!res.scouter_dps && eokManLines.length >= 2) {
+    res.scouter_dps = eokManLines[1].val;
+  }
+
+  // Fallback if Korean labels '일반'/'헥사' were slightly garbled by OCR:
+  // MapleScouter always renders row 1 = [보스300 일반, 보스380 일반], row 2 = [보스300 헥사, 보스380 헥사]
+  if ((!res.boss380_normal || !res.boss380_hexa) && pairRows.length >= 2) {
+    if (!res.boss380_normal) res.boss380_normal = formatCommaIntStr(pairRows[0][pairRows[0].length - 1]);
+    if (!res.boss380_hexa) res.boss380_hexa = formatCommaIntStr(pairRows[1][pairRows[1].length - 1]);
+  }
+  return res;
+}
+
+function buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, upScale = 4) {
+  const c = document.createElement("canvas");
+  c.width = sw;
+  c.height = sh;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
+  const imgData = ctx.getImageData(0, 0, sw, sh);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    // Ignore pure red annotation boxes if user drew red borders
+    const isRedAnnotation = r > 120 && r - g > 55 && r - b > 55;
+    const lum = isRedAnnotation ? 24 : 0.299 * r + 0.587 * g + 0.114 * b;
+    const t = Math.max(0, Math.min(1, (lum - 52) / 130));
+    const v = Math.round(255 * (1 - t));
+    d[i] = v;
+    d[i + 1] = v;
+    d[i + 2] = v;
+    d[i + 3] = 255;
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  const out = document.createElement("canvas");
+  out.width = sw * upScale + 48;
+  out.height = sh * upScale + 48;
+  const oCtx = out.getContext("2d");
+  oCtx.fillStyle = "#ffffff";
+  oCtx.fillRect(0, 0, out.width, out.height);
+  oCtx.imageSmoothingEnabled = true;
+  oCtx.imageSmoothingQuality = "high";
+  oCtx.drawImage(c, 0, 0, sw, sh, 24, 24, sw * upScale, sh * upScale);
+  return out;
+}
+
+async function extractScouterLeftStats(sourceImg, cropRect) {
+  if (!sourceImg || !cropRect) return null;
+  const natW = sourceImg.naturalWidth || sourceImg.width;
+  const natH = sourceImg.naturalHeight || sourceImg.height;
+  // Use boss-grid width (unit = cropRect.w) as resolution- & row-count-independent scale!
+  const unit = cropRect.w;
+  if (unit < 100 || cropRect.x < unit * 0.35 || cropRect.y < unit * 0.30) return null;
+
+  const up = unit < 420 ? 4 : 3;
+  const parsed = { scouter_cp: "", scouter_dps: "", boss380_normal: "", boss380_hexa: "" };
+
+  // --- Box 1: Top-Left 전투력 & DPS (tight crop below Chrome bar, above 보스300/380) ---
+  const b1x1 = Math.max(0, Math.round(cropRect.x - unit * 0.57));
+  const b1x2 = Math.min(natW, Math.round(cropRect.x - unit * 0.10));
+  const b1y1 = Math.max(0, Math.round(cropRect.y - unit * 0.54));
+  const b1y2 = Math.min(natH, Math.round(cropRect.y - unit * 0.42));
+  const b1w = b1x2 - b1x1;
+  const b1h = b1y2 - b1y1;
+
+  // --- Box 2: 보스380 일반 / 헥사 (right sub-column below Box 1) ---
+  const b2x1 = Math.max(0, Math.round(cropRect.x - unit * 0.33));
+  const b2x2 = Math.min(natW, Math.round(cropRect.x - unit * 0.08));
+  const b2y1 = Math.max(0, Math.round(cropRect.y - unit * 0.44));
+  const b2y2 = Math.min(natH, Math.round(cropRect.y - unit * 0.28));
+  const b2w = b2x2 - b2x1;
+  const b2h = b2y2 - b2y1;
+
+  // Pass 1: Korean+English OCR on Box 1 (전투력 & DPS)
+  if (b1w >= 50 && b1h >= 18) {
+    try {
+      const korWorker = await getTesseractWorker("kor+eng");
+      const out1 = buildWhiteBgOcrCanvas(sourceImg, b1x1, b1y1, b1w, b1h, up);
+      const r1 = await korWorker.recognize(out1);
+      const p1 = parseScouterLeftStatsText(r1?.data?.text || "");
+      if (p1.scouter_cp) parsed.scouter_cp = p1.scouter_cp;
+      if (p1.scouter_dps) parsed.scouter_dps = p1.scouter_dps;
+    } catch (_) {}
+
+    // If DPS line was missed on low-res, run focused single-row OCR on bottom half of Box 1
+    if (!parsed.scouter_dps) {
+      const dy1 = Math.round(b1y1 + b1h * 0.46);
+      const dh = Math.max(10, b1y2 - dy1);
+      try {
+        const korWorker = await getTesseractWorker("kor+eng");
+        const outDps = buildWhiteBgOcrCanvas(sourceImg, b1x1, dy1, b1w, dh, up + 1);
+        const rDps = await korWorker.recognize(outDps);
+        const pDps = parseScouterLeftStatsText(rDps?.data?.text || "");
+        if (pDps.scouter_dps) parsed.scouter_dps = pDps.scouter_dps;
+        else if (pDps.scouter_cp) parsed.scouter_dps = pDps.scouter_cp;
+      } catch (_) {}
+
+      // Digit-only single-line fallback for DPS value (e.g. "8930 762" -> "8930억 762만")
+      if (!parsed.scouter_dps) {
+        try {
+          const dx1 = Math.round(b1x1 + b1w * 0.28);
+          const dw = Math.max(20, b1x2 - dx1);
+          const outDpsEng = buildWhiteBgOcrCanvas(sourceImg, dx1, dy1, dw, dh, up + 2);
+          const engWorker = await getTesseractWorker("eng");
+          await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789 " });
+          const rDpsEng = await engWorker.recognize(outDpsEng);
+          await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.%" });
+          const parts = [...String(rDpsEng?.data?.text || "").matchAll(/\d{2,5}/g)].map((m) => m[0]);
+          if (parts.length >= 2) {
+            parsed.scouter_dps = `${parts[0]}억 ${parts[1]}만`;
+          } else if (parts.length === 1 && parts[0].length >= 3) {
+            parsed.scouter_dps = `${parts[0]}억`;
+          }
+        } catch (_) {}
+      }
+    }
+  }
+
+  // Pass 2: Focused single-line (PSM 7) digit-only OCR on Box 2's pure numeric column (보스380 일반 & 헥사)
+  if (b2w >= 30 && b2h >= 20) {
+    try {
+      const nx1 = Math.round(b2x1 + b2w * 0.40);
+      const nw = Math.max(18, b2x2 - nx1);
+      const row1Y = Math.round(b2y1 + b2h * 0.34);
+      const rowMidY = Math.round(b2y1 + b2h * 0.62);
+      const row2EndY = Math.round(b2y1 + b2h * 0.92);
+      const engWorker = await getTesseractWorker("eng");
+      await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789,." });
+
+      const readStatNum = async (yA, yB) => {
+        const rh = Math.max(8, yB - yA);
+        const outRow = buildWhiteBgOcrCanvas(sourceImg, nx1, yA, nw, rh, up + 2);
+        const r = await engWorker.recognize(outRow);
+        const m = [...String(r?.data?.text || "").matchAll(/(\d{2,3}[,.]\d{3}|\d{5,6})/g)]
+          .map((x) => x[1].replace(".", ","))
+          .find((s) => {
+            const n = Number(s.replace(/,/g, ""));
+            return n >= 10000 && n <= 250000;
+          });
+        return m ? formatCommaIntStr(m) : "";
+      };
+
+      const vNorm = await readStatNum(row1Y, rowMidY + 2);
+      const vHexa = await readStatNum(rowMidY - 2, row2EndY);
+      await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.%" });
+      if (vNorm) parsed.boss380_normal = vNorm;
+      if (vHexa) parsed.boss380_hexa = vHexa;
+    } catch (_) {}
+
+    // Fallback Korean+English pass on full Box 2 if digit-only missed either line
+    if (!parsed.boss380_normal || !parsed.boss380_hexa) {
+      try {
+        const korWorker = await getTesseractWorker("kor+eng");
+        const out2k = buildWhiteBgOcrCanvas(sourceImg, b2x1, b2y1, b2w, b2h, up);
+        const r2k = await korWorker.recognize(out2k);
+        const p2k = parseScouterLeftStatsText(r2k?.data?.text || "");
+        if (!parsed.boss380_normal && p2k.boss380_normal) parsed.boss380_normal = p2k.boss380_normal;
+        if (!parsed.boss380_hexa && p2k.boss380_hexa) parsed.boss380_hexa = p2k.boss380_hexa;
+      } catch (_) {}
+    }
+  }
+
+  if (parsed.scouter_cp || parsed.scouter_dps || parsed.boss380_normal || parsed.boss380_hexa) {
+    return parsed;
+  }
+  return null;
+}
+
 // --- Unified Capture Recognition Entry Point ---
 
 async function recognizeCaptureSlot(kind, opts = {}) {
@@ -16458,13 +16906,42 @@ async function recognizeCaptureSlot(kind, opts = {}) {
     let activeSrc = ratioModalState.rawOcrSource || src;
     let img = await loadImageFromSrc(activeSrc);
     const autoCropRes = autoCropScouterBossGrid(img);
+    let fullSourceForStats = ratioModalState.pendingFullSource || null;
     if (autoCropRes && autoCropRes.cropped && autoCropRes.dataUrl) {
+      fullSourceForStats = { img, rect: autoCropRes.rect, cols: autoCropRes.cols, rows: autoCropRes.rows };
       activeSrc = autoCropRes.ocrDataUrl || autoCropRes.dataUrl;
       ratioModalState.draft.solo_image = autoCropRes.dataUrl;
       ratioModalState.rawOcrSource = activeSrc;
       renderRatioCapturePreviews();
       img = await loadImageFromSrc(activeSrc);
-      setOcrStatusBar(kind, `전체 캡처에서 보스 영역(${autoCropRes.cols}×${autoCropRes.rows}) 자동 크롭 완료 · 분석 중...`, { loading: true });
+    }
+
+    if (fullSourceForStats && fullSourceForStats.img && fullSourceForStats.rect) {
+      setOcrStatusBar(kind, "좌상단 스카우터 스펙(전투력·DPS·보스380) 추출 중...", { loading: true });
+      const leftStats = await extractScouterLeftStats(fullSourceForStats.img, fullSourceForStats.rect);
+      ratioModalState.pendingFullSource = null;
+      if (leftStats) {
+        if (leftStats.scouter_cp) {
+          ratioModalState.draft.scouter_cp = leftStats.scouter_cp;
+          const el = document.getElementById("inputScouterCp");
+          if (el) el.value = leftStats.scouter_cp;
+        }
+        if (leftStats.scouter_dps) {
+          ratioModalState.draft.scouter_dps = leftStats.scouter_dps;
+          const el = document.getElementById("inputScouterDps");
+          if (el) el.value = leftStats.scouter_dps;
+        }
+        if (leftStats.boss380_normal) {
+          ratioModalState.draft.boss380_normal = leftStats.boss380_normal;
+          const el = document.getElementById("inputBoss380Normal");
+          if (el) el.value = leftStats.boss380_normal;
+        }
+        if (leftStats.boss380_hexa) {
+          ratioModalState.draft.boss380_hexa = leftStats.boss380_hexa;
+          const el = document.getElementById("inputBoss380Hexa");
+          if (el) el.value = leftStats.boss380_hexa;
+        }
+      }
     }
 
     // Path 1: Gemini Vision AI (if user configured optional Gemini API key)
