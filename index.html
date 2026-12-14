@@ -17657,7 +17657,8 @@ function formatCommaIntStr(raw) {
 
 function normalizeKoreanUnitNumber(raw) {
   return String(raw || "")
-    .replace(/역/g, "억")
+    .replace(/[역익먹덕어악약]/g, "억")
+    .replace(/[민안]/g, "만")
     .replace(/\s+/g, " ")
     .replace(/\s+([조억만])/g, "$1")
     .trim();
@@ -17706,10 +17707,11 @@ function parseScouterLeftStatsText(rawText) {
 
   for (const line of lines) {
     // Capture Korean unit big numbers: "1조 2345억 678만", "1억 4394만 1729", "8422억 234만", "9778만 1666"
+    // Tolerate common low-res Korean OCR confusions (억->역/익/먹/덕, 만->민/안)
     const unitMatch =
-      line.match(/(\d[\d,]*\s*조(?:\s*\d[\d,]*\s*[억역])?(?:\s*\d[\d,]*\s*만)?(?:\s*\d{1,4})?)/) ||
-      line.match(/(\d[\d,]*\s*[억역](?:\s*\d[\d,]*\s*만)?(?:\s*\d{1,4})?)/) ||
-      line.match(/(\d[\d,]*\s*만(?:\s*\d{1,4})?)/);
+      line.match(/(\d[\d,]*\s*조(?:\s*\d[\d,]*\s*[억역익먹덕어악약])?(?:\s*\d[\d,]*\s*[만민안])?(?:\s*\d{1,4})?)/) ||
+      line.match(/(\d[\d,]*\s*[억역익먹덕어악약](?:\s*\d[\d,]*\s*[만민안])?(?:\s*\d{1,4})?)/) ||
+      line.match(/(\d[\d,]*\s*[만민안](?:\s*\d{1,4})?)/);
     const isDpsLine = /[do0]\s*p\s*[s5]/i.test(line);
     const isCpLine = /전투/.test(line);
     const isNormalLine = /일반|일빈|일밤/.test(line);
@@ -17731,9 +17733,9 @@ function parseScouterLeftStatsText(rawText) {
       pendingLabel = "cp";
     }
 
-    // Extract 5~6 digit stat numbers (e.g. "66,102", "66,698", "57,421", "57,951", "55,965")
-    const nums = [...line.matchAll(/(\d{2,3}[,.]\d{3}|\b\d{5,6}\b)/g)]
-      .map((m) => m[1].replace(".", ","))
+    // Extract 5~6 digit stat numbers (e.g. "66,102", "66, 698", "57,421", "57, 951", "55965")
+    const nums = [...line.matchAll(/(\d{2,3}\s*[,.]\s*\d{3}|\b\d{5,6}\b)/g)]
+      .map((m) => m[1].replace(/\s+/g, "").replace(".", ","))
       .filter((s) => {
         const n = Number(s.replace(/,/g, ""));
         return n >= 10000 && n <= 250000;
@@ -18187,25 +18189,43 @@ async function extractScouterLeftStats(sourceImg, cropRect) {
         const ey = Math.min(natH, Math.round(panelRect.y + band.y2 + padY + 1));
         const sw = ex - sx;
         const sh = ey - sy;
-        if (sw < 10 || sh < 8) return [];
+        if (sw < 10 || sh < 6) return [];
 
         const found = [];
-        for (const [lumLo, lumSpan] of [
-          [48, 132],
-          [62, 120],
-        ]) {
-          const out = buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, up + 1, lumLo, lumSpan);
-          const r = await engWorker.recognize(out);
-          const matches = [...String(r?.data?.text || "").matchAll(/(\d{2,3}[,.]\d{3}|\d{5,6})/g)]
-            .map((x) => x[1].replace(".", ","))
-            .filter((s) => {
-              const n = Number(s.replace(/,/g, ""));
-              return n >= 10000 && n <= 250000;
-            });
-          for (const m of matches) {
-            const fmt = formatCommaIntStr(m);
-            if (fmt) found.push(fmt);
+        const extractStatVals = (txt) => {
+          const s = String(txt || "").trim();
+          const outVals = [];
+          for (const m of s.matchAll(/(\d{2,3}\s*[,.]?\s*\d{3}|\d{5,6})/g)) {
+            const d = m[1].replace(/[^\d]/g, "");
+            const n = Number(d);
+            if (n >= 10000 && n <= 250000) {
+              const fmt = formatCommaIntStr(d);
+              if (fmt) outVals.push(fmt);
+            }
           }
+          // Pure digit collapse on isolated numeric box (handles stray spaces/commas like "66, 698" or "57. 951")
+          if (!outVals.length) {
+            const digitsOnly = s.replace(/[^\d]/g, "");
+            if (digitsOnly.length === 5 || digitsOnly.length === 6) {
+              const n = Number(digitsOnly);
+              if (n >= 10000 && n <= 250000) {
+                const fmt = formatCommaIntStr(digitsOnly);
+                if (fmt) outVals.push(fmt);
+              }
+            }
+          }
+          return outVals;
+        };
+
+        for (const [psm, lumLo, lumSpan, scaleAdd] of [
+          ["7", 48, 132, 1],
+          ["8", 62, 118, 2],
+          ["7", 80, 75, 2],
+        ]) {
+          await engWorker.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: "0123456789,." });
+          const out = buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, up + scaleAdd, lumLo, lumSpan);
+          const r = await engWorker.recognize(out);
+          found.push(...extractStatVals(r?.data?.text || ""));
         }
         return found;
       };
