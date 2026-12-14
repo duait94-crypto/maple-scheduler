@@ -2086,6 +2086,31 @@ button, input, select {
 .char-scouter-stat.is-b380h .cs-val { color: #6ee7b7; }
 .char-scouter-stat .cs-val.is-empty { color: var(--text-muted); font-weight: 600; }
 
+.ratio-scouter-stats-wrap {
+  padding: 10px 14px 4px;
+  cursor: pointer;
+}
+
+.ratio-scouter-stats-wrap:hover .char-scouter-stat {
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+.detail-scouter-stats-wrap {
+  padding: 12px 18px 0;
+  cursor: pointer;
+}
+
+.char-scouter-stats-grid.four-col {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 780px) {
+  .char-scouter-stats-grid.four-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .scouter-mini-strip {
   display: flex;
   flex-wrap: wrap;
@@ -13757,16 +13782,26 @@ function renderBossRatioStatusCard(c, mode) {
         </div>
       </div>
 
-      ${
-        rec.scouter_dps || rec.boss380_normal || rec.boss380_hexa
-          ? `<div class="scouter-mini-strip">
-              <span class="scouter-mini-chip">전투력 <strong style="color:#fde68a;">${escapeHtml(rec.scouter_cp || formatCombatPower(p.combat_power))}</strong></span>
-              ${rec.scouter_dps ? `<span class="scouter-mini-chip">DPS <strong style="color:#7dd3fc;">${escapeHtml(rec.scouter_dps)}</strong></span>` : ""}
-              ${rec.boss380_normal ? `<span class="scouter-mini-chip">보스380 일반 <strong style="color:#c4b5fd;">${escapeHtml(rec.boss380_normal)}</strong></span>` : ""}
-              ${rec.boss380_hexa ? `<span class="scouter-mini-chip">보스380 헥사 <strong style="color:#6ee7b7;">${escapeHtml(rec.boss380_hexa)}</strong></span>` : ""}
-            </div>`
-          : ""
-      }
+      <div class="ratio-scouter-stats-wrap" data-open-ratio="${escapeHtml(name)}" title="클릭하여 전투력 · DPS · 보스380 일반/헥사 수정 또는 캡처 인식">
+        <div class="char-scouter-stats-grid">
+          <div class="char-scouter-stat is-cp">
+            <span class="cs-lbl">⚔️ 전투력</span>
+            <span class="cs-val">${escapeHtml(rec.scouter_cp || formatCombatPower(p.combat_power))}</span>
+          </div>
+          <div class="char-scouter-stat is-dps">
+            <span class="cs-lbl">🔥 DPS</span>
+            <span class="cs-val ${rec.scouter_dps ? "" : "is-empty"}">${escapeHtml(rec.scouter_dps || "미입력")}</span>
+          </div>
+          <div class="char-scouter-stat is-b380n">
+            <span class="cs-lbl">📊 보스380 일반</span>
+            <span class="cs-val ${rec.boss380_normal ? "" : "is-empty"}">${escapeHtml(rec.boss380_normal || "미입력")}</span>
+          </div>
+          <div class="char-scouter-stat is-b380h">
+            <span class="cs-lbl">💎 보스380 헥사</span>
+            <span class="cs-val ${rec.boss380_hexa ? "" : "is-empty"}">${escapeHtml(rec.boss380_hexa || "미입력")}</span>
+          </div>
+        </div>
+      </div>
 
       <div class="ratio-boss-list">${rowsHtml}</div>
       ${thumbsHtml}
@@ -14098,6 +14133,26 @@ function renderIndividual(charName) {
           <button class="btn-secondary btn-xs" id="btnDetailEditRatio2">캡처·배율 편집</button>
         </div>
       </div>
+      <div class="detail-scouter-stats-wrap" id="btnDetailEditRatioStats" title="클릭하여 전투력 · DPS · 보스380 일반/헥사 수정 또는 캡처 인식">
+        <div class="char-scouter-stats-grid four-col">
+          <div class="char-scouter-stat is-cp">
+            <span class="cs-lbl">⚔️ 전투력</span>
+            <span class="cs-val">${escapeHtml(rec.scouter_cp || formatCombatPower(p.combat_power))}</span>
+          </div>
+          <div class="char-scouter-stat is-dps">
+            <span class="cs-lbl">🔥 DPS</span>
+            <span class="cs-val ${rec.scouter_dps ? "" : "is-empty"}">${escapeHtml(rec.scouter_dps || "미입력")}</span>
+          </div>
+          <div class="char-scouter-stat is-b380n">
+            <span class="cs-lbl">📊 보스380 일반</span>
+            <span class="cs-val ${rec.boss380_normal ? "" : "is-empty"}">${escapeHtml(rec.boss380_normal || "미입력")}</span>
+          </div>
+          <div class="char-scouter-stat is-b380h">
+            <span class="cs-lbl">💎 보스380 헥사</span>
+            <span class="cs-val ${rec.boss380_hexa ? "" : "is-empty"}">${escapeHtml(rec.boss380_hexa || "미입력")}</span>
+          </div>
+        </div>
+      </div>
       <div class="detail-ratio-body">
         <div>
           <div class="ratio-boss-list" style="padding:0;">
@@ -14179,6 +14234,9 @@ function renderIndividual(charName) {
     openRatioModal(charData.character_name);
   });
   document.getElementById("btnDetailEditRatio2")?.addEventListener("click", () => {
+    openRatioModal(charData.character_name);
+  });
+  document.getElementById("btnDetailEditRatioStats")?.addEventListener("click", () => {
     openRatioModal(charData.character_name);
   });
 
