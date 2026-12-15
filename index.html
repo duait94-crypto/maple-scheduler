@@ -5881,6 +5881,135 @@ button, input, select {
   }
 }
 
+
+/* ---------- 2026 Winter Challengers (Lete->Hero) · Union Champion SSS 4-Char Integrated Scheduler ---------- */
+.w26-stack { display: flex; flex-direction: column; gap: 16px; }
+.w26-hero {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(139, 92, 246, 0.12) 55%, rgba(17, 24, 39, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.w26-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.w26-hero-title { font-size: 18px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.w26-hero-sub { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+.w26-hero-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.w26-time-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+  font-size: 12px; font-weight: 800; background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.38); color: #fde68a; font-variant-numeric: tabular-nums;
+}
+.w26-week-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 700; background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.32); color: #bae6fd;
+}
+.w26-overall-bar-wrap { display: flex; flex-direction: column; gap: 6px; }
+.w26-overall-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.w26-progress-track { width: 100%; height: 10px; border-radius: 99px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.18); overflow: hidden; }
+.w26-progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); transition: width 0.25s ease; }
+.w26-filter-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.w26-filter-btn {
+  padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.72); color: var(--text-secondary); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.14s ease;
+}
+.w26-filter-btn:hover { border-color: rgba(56, 189, 248, 0.5); color: var(--text-primary); }
+.w26-filter-btn.active { background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(139, 92, 246, 0.24)); border-color: rgba(56, 189, 248, 0.65); color: #e0f2fe; }
+.w26-section { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 15px; padding: 16px 18px; display: flex; flex-direction: column; gap: 13px; }
+.w26-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
+.w26-sec-title { font-size: 15px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+.w26-sec-sub { font-size: 12px; color: var(--text-muted); }
+.w26-alert { padding: 11px 14px; border-radius: 11px; font-size: 12.2px; line-height: 1.55; border: 1px solid rgba(251, 191, 36, 0.36); background: rgba(251, 191, 36, 0.09); color: #fef3c7; }
+.w26-alert.danger { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.11); color: #ffe4e6; }
+.w26-alert.info { border-color: rgba(56, 189, 248, 0.38); background: rgba(56, 189, 248, 0.09); color: #e0f2fe; }
+.w26-char-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.w26-char-card {
+  background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+  border-top: 3px solid var(--w26-accent, var(--accent-sky)); border-radius: 13px; padding: 13px 14px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.w26-char-top { display: flex; align-items: center; gap: 10px; }
+.w26-char-avatar {
+  width: 44px; height: 44px; border-radius: 10px; background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.2); display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden; flex-shrink: 0;
+}
+.w26-char-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.w26-char-name { font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
+.w26-char-role { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.w26-dyn-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.w26-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2.5px 8px; border-radius: 99px;
+  font-size: 10.8px; font-weight: 800; border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(30, 41, 59, 0.85); color: var(--text-secondary);
+}
+.w26-badge.sky { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.42); color: #bae6fd; }
+.w26-badge.violet { background: rgba(139, 92, 246, 0.18); border-color: rgba(139, 92, 246, 0.42); color: #ddd6fe; }
+.w26-badge.emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.42); color: #a7f3d0; }
+.w26-badge.amber { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.42); color: #fde68a; }
+.w26-badge.rose { background: rgba(244, 63, 94, 0.18); border-color: rgba(251, 113, 133, 0.42); color: #fecdd3; }
+.w26-spec-lines {
+  display: flex; flex-direction: column; gap: 4px; font-size: 11.8px; color: var(--text-secondary); line-height: 1.45;
+  padding: 8px 9px; border-radius: 9px; background: rgba(9, 13, 22, 0.55); border: 1px solid rgba(148, 163, 184, 0.1);
+}
+.w26-spec-lines strong { color: var(--text-primary); }
+.w26-policy-box { font-size: 11.6px; line-height: 1.5; color: var(--text-secondary); margin-top: auto; padding-top: 6px; border-top: 1px dashed rgba(148, 163, 184, 0.18); }
+.w26-stepper { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.w26-step-card { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 13px; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; }
+.w26-step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.w26-step-num { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: var(--text-primary); }
+.w26-branch-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.w26-branch-btn {
+  flex: 1 1 140px; padding: 8px 12px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 23, 42, 0.85); color: var(--text-secondary); font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.15s ease; text-align: center;
+}
+.w26-branch-btn:hover { border-color: rgba(56, 189, 248, 0.55); color: var(--text-primary); }
+.w26-branch-btn.active-hero { background: linear-gradient(135deg, rgba(244, 63, 94, 0.24), rgba(251, 146, 60, 0.22)); border-color: rgba(251, 113, 133, 0.72); color: #ffe4e6; }
+.w26-branch-btn.active-lete { background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(56, 189, 248, 0.22)); border-color: rgba(167, 139, 250, 0.75); color: #ede9fe; }
+.w26-branch-btn.active-main { background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.22)); border-color: rgba(52, 211, 153, 0.75); color: #d1fae5; }
+.w26-branch-btn.active-sub { background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(249, 115, 22, 0.2)); border-color: rgba(251, 191, 36, 0.7); color: #fef3c7; }
+.w26-branch-panel { border-radius: 10px; padding: 10px 11px; border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(9, 13, 22, 0.5); transition: opacity 0.18s ease, border-color 0.18s ease; }
+.w26-branch-panel.is-active { border-color: rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.85); }
+.w26-branch-panel.is-dimmed { opacity: 0.42; }
+.w26-chk-list { display: flex; flex-direction: column; gap: 6px; }
+.w26-chk-item {
+  display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.028); border: 1px solid rgba(148, 163, 184, 0.12);
+  font-size: 12.2px; line-height: 1.48; color: var(--text-primary); cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
+}
+.w26-chk-item:hover { background: rgba(56, 189, 248, 0.06); border-color: rgba(56, 189, 248, 0.28); }
+.w26-chk-item.is-done { background: rgba(16, 185, 129, 0.08); border-color: rgba(52, 211, 153, 0.28); color: var(--text-muted); }
+.w26-chk-item.is-done .w26-chk-text { text-decoration: line-through; opacity: 0.78; }
+.w26-chk-item input[type="checkbox"] { margin-top: 2px; width: 15px; height: 15px; accent-color: #34d399; cursor: pointer; flex-shrink: 0; }
+.w26-chk-meta { margin-left: auto; font-size: 11px; font-weight: 800; color: #fde68a; white-space: nowrap; padding-left: 8px; }
+.w26-routine-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.w26-day-card { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 11px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 11.7px; line-height: 1.5; color: var(--text-secondary); }
+.w26-day-card.is-today { border-color: rgba(56, 189, 248, 0.65); background: linear-gradient(160deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.85)); }
+.w26-day-head { font-size: 12.5px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; }
+.w26-event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.w26-counter-card { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 13px; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; }
+.w26-counter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.w26-counter-val { font-size: 16px; font-weight: 800; color: #7dd3fc; font-variant-numeric: tabular-nums; }
+.w26-btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.w26-milestones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.w26-ms-chip { padding: 6px 7px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(9, 13, 22, 0.6); font-size: 10.6px; line-height: 1.38; color: var(--text-muted); }
+.w26-ms-chip.reached { border-color: rgba(52, 211, 153, 0.5); background: rgba(16, 185, 129, 0.14); color: #d1fae5; }
+.w26-ms-chip strong { display: block; font-size: 11px; color: var(--text-primary); margin-bottom: 2px; }
+.w26-afk-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.w26-afk-btn { padding: 10px 6px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.22); background: rgba(9, 13, 22, 0.65); color: var(--text-secondary); font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.14s ease; text-align: center; }
+.w26-afk-btn.active { background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(52, 211, 153, 0.22)); border-color: rgba(52, 211, 153, 0.68); color: #d1fae5; }
+.w26-priority-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.w26-prio-card { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.w26-roadmap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.w26-phase-card { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); border-top: 3px solid var(--w26-phase-color, #38bdf8); border-radius: 13px; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; }
+@media (max-width: 1100px) {
+  .w26-char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .w26-routine-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .w26-roadmap-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .w26-char-grid, .w26-stepper, .w26-event-grid, .w26-priority-grid, .w26-routine-grid, .w26-milestones { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
@@ -12830,383 +12959,150 @@ function renderTopbarHeader() {
 }
 
 // =========================================================================
-// 2026 Winter Challengers World & Union Champion SSS 4-Character + Event Scheduler
+// 2026 Winter Challengers (Lete->Hero Trial & Main Review) · Union Champion SSS 4-Char Integrated Scheduler
 // =========================================================================
 
-const WINTER_GUIDE_CHARACTERS = [
-  {
-    name: "zI존효박",
-    matchName: "zl존효박",
-    job: "보우마스터",
-    roleLabel: "본캐 · 기준점",
-    roleCls: "main",
-    accent: "var(--maple-orange)",
-    icon: "🏹",
-    specs: ["Lv.292", "솔 야누스 Lv.30", "보스380 헥사 58,566", "일반 70,431"],
-    bossTimeText: "2인격(렌 합산 1시간) + 잔여 솔격 1시간 30분",
-    goalLabel: "역할",
-    goalText: "본캐 유지 (직변/이주 없음), 주간 보스 수익 창출, 본섭 3석펫 고정 운용",
-  },
-  {
-    name: "염박콩이",
-    matchName: "염박콩이",
-    job: "렌",
-    roleLabel: "부캐 1 · SSS 도전",
-    roleCls: "sub1",
-    accent: "var(--accent-violet)",
-    icon: "⚔️",
-    specs: ["보스380 헥사 57,951", "일반 66,698", "노칼 솔격 배율 109%"],
-    bossTimeText: "2인격(보마 합산 1시간) + 잔여 솔격 1시간 30분 (보마·렌 합계 4시간)",
-    goalLabel: "목표",
-    goalText: "유챔 SSS 달성 — 우선 연습 모드 2~3회 테스트 후 빡빡하면 1/21(목) 어셈블 스킬(신규 6차) 개방 직후 클리어",
-  },
-  {
-    name: "염박콩",
-    matchName: "염박콩",
-    job: "은월",
-    roleLabel: "부캐 2 · 집중 스펙업",
-    roleCls: "focus",
-    accent: "var(--maple-amber)",
-    icon: "🦊",
-    specs: ["Lv.285", "보스380 헥사 46,914", "일반 55,965", "어센틱 390", "조각 2,065개"],
-    bossTimeText: "1시간 10분 (이지 카링 150.5% · 하드 세렌 175.9% 솔격 중)",
-    goalLabel: "목표",
-    goalText: "보유 현금 0원 출발 → 주보 결정석 + 선데이 메이플 + 겨울 코인샵 큐브로 헥사 5.8만 달성 후 유챔 SSS + 익스우·노흉 2인 합류",
-  },
-  {
-    name: "아란",
-    matchName: "아란",
-    job: "챌린저스 월드 시즌 5",
-    roleLabel: "4번째 유챔 신규",
-    roleCls: "challenger",
-    accent: "var(--accent-sky)",
-    icon: "❄️",
-    specs: ["12.17(목) 오픈", "하버 MAX(260)", "285 버닝", "아이템·HEXA 버닝"],
-    bossTimeLabel: "원칙",
-    bossTimeText: "본섭 메소 투입 없이 챌섭 자체 지원 보상으로 자급자족 (3석펫 이동권 활용)",
-    goalLabel: "목표",
-    goalText: "시즌 내 스펙 완성 후 노말 칼로스 20분 이내 솔격 (4번째 유챔 SSS 완성) 및 리프",
-  },
+const W26_WEEKLY_BOSSES = [
+  { id: "wb_duo", text: "[2인격 파티] 보마 & 렌 — 노말 흉성 · 익스트림 스우", mins: 60, timeLabel: "1시간" },
+  { id: "wb_bm", text: "[보마] 잔여 주간 보스 솔격", mins: 90, timeLabel: "1시간 30분" },
+  { id: "wb_ren", text: "[렌] 잔여 주간 보스 솔격", mins: 90, timeLabel: "1시간 30분" },
+  { id: "wb_eunwol", text: "[은월] 주간 보스 전체", mins: 70, timeLabel: "1시간 10분" },
+  { id: "wb_chal", text: "[챌섭 레테/히어로] 주간 보스 & 시즌 보스 '힐데'", mins: 0, timeLabel: "챌섭 주보" },
+  { id: "wb_coin", text: "[보스 코인샵] 아르크스의 보안관 주간 리필 카르마 블큐·화에큐 구매", mins: 0, timeLabel: "주간 리필" },
 ];
 
-const WINTER_WEEKLY_BOSS_ITEMS = [
-  {
-    id: "wg_wb_duo",
-    category: "boss",
-    minutes: 60,
-    tag: { text: "2인격 파티 · 1시간", cls: "common" },
-    title: "보마 & 렌 — 노말 흉성 · 익스트림 스우 (1시간)",
-    desc: "본섭 주력 2인격 파티 보스 (보마·렌 합산 1시간 소요)",
-  },
-  {
-    id: "wg_wb_bm",
-    category: "boss",
-    minutes: 90,
-    tag: { text: "보마 · 1시간 30분", cls: "main" },
-    title: "잔여 주간 보스 솔격 (1시간 30분)",
-    desc: "2인격 제외 보우마스터 잔여 주간 보스 솔격 처리",
-  },
-  {
-    id: "wg_wb_ren",
-    category: "boss",
-    minutes: 90,
-    tag: { text: "렌 · 1시간 30분", cls: "main" },
-    title: "잔여 주간 보스 솔격 (1시간 30분)",
-    desc: "2인격 제외 렌 잔여 주간 보스 솔격 처리 (보마·렌 합계 4시간)",
-  },
-  {
-    id: "wg_wb_ew",
-    category: "boss",
-    minutes: 70,
-    tag: { text: "은월 · 1시간 10분", cls: "sunday" },
-    title: "주간 보스 전체 (1시간 10분)",
-    desc: "이지 카링 · 하드 세렌 포함 은월 주보 전체 및 결정석 저축",
-  },
-  {
-    id: "wg_wb_aran",
-    category: "boss",
-    minutes: 0,
-    tag: { text: "챌섭 아란", cls: "challenger" },
-    title: "주간 보스 & 시즌 보스 '힐데'",
-    desc: "챌린저스 월드 주간 보스 및 시즌 보스 포인트 수급",
-  },
-  {
-    id: "wg_wb_coinshop",
-    category: "boss",
-    minutes: 0,
-    tag: { text: "보스 코인샵", cls: "sunday" },
-    title: "아르크스의 보안관 주간 리필 카르마 블큐·화에큐 구매",
-    desc: "주간 리필 카르마 블랙 큐브 · 화이트 에디셔널 큐브 확보 (은월 스펙업 연동)",
-  },
+const W26_WORKFLOW_TASKS = {
+  step1: [
+    { id: "wf_s1_1", text: "레테 생성, 하이퍼 버닝 MAX(260) · 아이템 버닝 PLUS 장착 (7만 표 103.37% / 소환수 자동 공격 기반)" },
+    { id: "wf_s1_2", text: "에메랄드 티어까지 보스·사냥 직접 플레이하며 마법사 텔포·체공 조작감과 소환수 딜 구조 점검" },
+  ],
+  step2: [
+    { id: "wf_s2_1", text: "에메랄드 티어 보상 「챌린저스 직업 변경 세트 (1회차)」 수령 및 히어로 전직 (HEXA 재화 환급 + 제네시스 무기 체인지 스크롤 포함)" },
+    { id: "wf_s2_2", text: "아이템 버닝 PLUS 장비 히어로(STR 전사)용으로 무료 재지급 수령 후 6차 코어 재분배" },
+    { id: "wf_s2_3", text: "보스전 직접 플레이하며 단순 주력기·돌진 캔슬·플래시 점프 조작감과 체급(106.87%) 체감 비교" },
+  ],
+  step3A: [
+    { id: "wf_s3a_1", text: "히어로 최종 유지 확정 (마스터 티어 2회차 무료 직변권 미사용 보존)" },
+    { id: "wf_s3a_2", text: "STR 전사 본격 고스펙 투자 개시 (최소 2초 쿨뚝 고려, 리레/컨티 세팅 → 유챔 SSS 및 노흉·익스우 2인 컷 목표)" },
+  ],
+  step3B: [
+    { id: "wf_s3b_1", text: "마스터 티어 보상 「챌린저스 직업 변경 세트 (2회차)」 사용해 레테로 복귀 확정 (2027.03.17 마감 전 필수)" },
+    { id: "wf_s3b_2", text: "아이템 버닝 PLUS 장비 레테(INT 마법사)용으로 재지급 수령 후 6차 코어 재분배" },
+    { id: "wf_s3b_3", text: "INT 마법사 본격 고스펙 투자 개시 (2~3초 쿨뚝 + 컨티 4렙·웨펍-I 4렙 조합 + 재사용 어빌리티 → 유챔 SSS 및 노흉·익스우 2인 컷 목표)" },
+  ],
+  step4: [
+    { id: "wf_s4_1", text: "그랜드마스터 티어 달성 및 영구 솔 야누스 스킬 강화권(Lv.20) 확보 (야누스 매몰 비용 격차 해소)" },
+    { id: "wf_s4_2", text: "확정된 챌섭 직업으로 상위 보스(노칼·익스우·노흉) 실전 딜·손맛을 zI존효박(보마)와 비교 평가" },
+  ],
+};
+
+const W26_FUNDING_TASKS = [
+  { id: "fd_pet", text: "자석펫 1기 추가 구매 (약 150~170억 메소): 12/17 자석펫 물량 공급 시 구매해 6석펫(3석펫 × 2세트) 완성", tag: "150~170억" },
+  { id: "fd_pass", text: "잔여 메소 현금화 & 챌섭 패스 구매 (약 130~150억 메소): 메소마켓 전환 후 챌린저스 패스(EXP 패스 2만 + 프리미엄 패스 2만 = 총 4만 캐시) 구매", tag: "총 4만 캐시" },
+  { id: "fd_route", text: "6석펫 배치 동선: 본섭 zI존효박(보마) 3석펫 고정 / 나머지 3석펫은 자석펫 이동권으로 챌섭 레테/히어로 육성 (리프 후 새 본캐 승격 시 챌섭 캐릭 3석펫 유지, 보마 본캐 유지 시 은월 인계 가능)", tag: "6석펫 동선" },
 ];
 
-const WINTER_WEEKDAY_SCHEDULE = [
+const W26_EUNWOL_GROUPS = [
   {
-    key: "thu",
-    label: "목요일 (초기화)",
-    badge: "RESET",
-    dows: [4],
-    lines: [
-      "아란 일퀘·몬파·에픽던전 + 레범몬 5,000마리",
-      "<strong>은월 주보(1시간 10분)</strong> 선처리",
+    prio: "0순위",
+    title: "보유 재화 즉시 투입 (메소 0원)",
+    badgeCls: "emerald",
+    items: [
+      { id: "ew_0_1", text: "인벤토리 보유 솔 에르다 조각 2,065개 즉시 소모 (솔 헤카테 Lv.1 125조각 + Lv.1 5차 강화코어 4종 Lv.9~14 + 주력 마스터리)" },
     ],
   },
   {
-    key: "fri",
-    label: "금요일",
-    badge: "분산 1",
-    dows: [5],
-    lines: [
-      "아란 일퀘 + 레범몬 5,000마리",
-      "<strong>보마 또는 렌 잔여 주보 1캐릭(1시간 30분)</strong> 선처리",
+    prio: "1순위",
+    title: "주흔 피버 / 주문의 흔적 반값 선데이",
+    badgeCls: "sky",
+    items: [
+      { id: "ew_1_1", text: "에테르넬 상의·하의(12성·주흔70%작) 아크 이노센트 → 주흔 30%작 완료 (모자는 주흔30%작 유지)" },
+      { id: "ew_1_2", text: "도미네이터 펜던트(15성·0/5작) 파편작(5/5작) 완료" },
     ],
   },
   {
-    key: "sat",
-    label: "토요일",
-    badge: "2인격",
-    dows: [6],
-    lines: [
-      "<strong>보마·렌 2인격(1시간)</strong> + 남은 1캐릭 잔여 주보(1시간 30분)",
-      "아란 주보 + 레범몬 5,000마리",
+    prio: "2순위",
+    title: "스타포스 30% 할인 / 샤이닝 스타포스 선데이",
+    badgeCls: "amber",
+    items: [
+      { id: "ew_2_1", text: "작 완료된 에테르넬 3부위 & 도미네이터 펜던트 17~18성 달성" },
     ],
   },
   {
-    key: "sun",
-    label: "일요일",
-    badge: "선데이",
-    dows: [0],
-    lines: [
-      "주보 결정석 정산 → <strong>선데이 메이플 테마별 은월 강화</strong>",
-      "아란 레범몬 5,000마리",
+    prio: "3순위",
+    title: "미라클 타임 / 큐브 선데이 + 겨울 이벤트 카르마 큐브",
+    badgeCls: "violet",
+    items: [
+      { id: "ew_3_1", text: "에테르넬 3부위(현재 에픽) 유니크 이상 등업 (화이트 아르크스 각 20개 + 보스 코인샵 주간 리필)" },
+      { id: "ew_3_2", text: "보조무기(블랙 여우구슬, spec-order 1순위) 에디셔널(현재 에픽) → 공% 유효 옵션 확보" },
     ],
   },
   {
-    key: "montowed",
-    label: "월 ~ 수요일",
-    badge: "마감",
-    dows: [1, 2, 3],
-    lines: [
-      "아란 일퀘 + 주간 레범몬(30,000~35,000마리) 마감",
-      "화요일 이후 스노우러시 열쇠 상자(부스터 11개) 소모",
-      "<strong>사막의 함박눈 잠수 5시간</strong> 마감 / 여유 시 메카닉 1,000마리",
+    prio: "4순위",
+    title: "내실 & 헥사 5.8만 마무리",
+    badgeCls: "rose",
+    items: [
+      { id: "ew_4_1", text: "어센틱 심볼 레벨업 (카르시온 Lv.3→4, 오디움·도원경·아르테리아 Lv.6→7) + 17성 장비 18성 정리" },
+      { id: "ew_4_2", text: "이벤트 링(이터널 플레임 링) → 22성 마이스터링 등 교체" },
     ],
   },
 ];
 
-const WINTER_MOB_MILESTONES = [
-  { count: 10000, title: "10,000마리", desc: "스페셜 드링크 5,000코인+보약25pt & 스노우러시 추가보약" },
-  { count: 20000, title: "20,000마리", desc: "스노우러시 열쇠 1차 구간 달성" },
-  { count: 30000, title: "30,000마리 (필수)", desc: "스노우러시 열쇠 30개 완료: VIP급 부스터 10개 + 800배 혹한 부스터 1개" },
-  { count: 35000, title: "35,000마리 (풀효율)", desc: "D.Va 7일 풀효율 (일 5,000마리 × 7일)" },
-];
-
-const WINTER_GUIDE_BUDGET_ITEMS = [
+const W26_ROADMAP_PHASES = [
   {
-    id: "wg_budget_pet",
-    category: "budget",
-    tag: { text: "150~170억", cls: "sunday" },
-    title: "자석펫 1기 추가 구매 (약 150~170억 메소)",
-    desc: "12/17 자석펫 물량 공급 시 구매해 6석펫(3석펫 × 2세트) 완성",
-  },
-  {
-    id: "wg_budget_pass",
-    category: "budget",
-    tag: { text: "130~150억", cls: "challenger" },
-    title: "잔여 메소 현금화 & 챌섭 패스 구매 (약 130~150억 메소)",
-    desc: "메소마켓 전환 후 챌린저스 패스(EXP 패스 2만 + 프리미엄 패스 2만 = 총 4만 캐시) 구매",
-  },
-  {
-    id: "wg_budget_route",
-    category: "budget",
-    tag: { text: "6석펫 동선", cls: "common" },
-    title: "6석펫 배치 동선 실행",
-    desc: "본섭 zI존효박(보마) 3석펫 고정 / 나머지 3석펫은 자석펫 이동권으로 챌섭 아란 육성 후 리프 시 염박콩(은월) 인계",
-  },
-];
-
-const WINTER_GUIDE_EUNWOL_GROUPS = [
-  {
-    key: "p0",
-    badge: "0순위: 보유 재화 즉시 투입 (메소 0원)",
+    id: "phase1",
+    color: "#38bdf8",
+    title: "1단계: 오픈 · 레테 스타트 & 단기 이벤트 집중",
+    period: "12/17(목) ~ 1/20(수) · 5주",
     items: [
-      {
-        id: "wg_ew_p0_frag_all",
-        category: "eunwol",
-        title: "인벤토리 보유 솔 에르다 조각 2,065개 즉시 소모",
-        desc: "솔 헤카테 Lv.1(125조각) + Lv.1 5차 강화코어 4종(귀문진·정령집속·진 귀참·파쇄연권) Lv.9~14 + 주력 마스터리 배분",
-      },
+      { id: "rm_1_1", text: "[자금] 300억 집행(자석펫 + 챌섭 패스) 및 6석펫 세팅 완료" },
+      { id: "rm_1_2", text: "[챌섭 Step 1] 레테 생성, 아이템 버닝 PLUS 장착(일반 장비 구매 보류), 에메랄드 티어 향해 육성" },
+      { id: "rm_1_3", text: "[이벤트] D.Va 20일치 달성(풀세트) & 골드리치 매일 첫 응모 저금통 부스터 활용" },
+      { id: "rm_1_4", text: "[본섭] zI존효박(보마) 현상유지(292 한계 수련 활용) / 은월 2,065조각 소모 + 선데이 에테르넬 정리(헥사 5.2~5.4만) / 렌(109%) 유챔 SSS 연습 모드 테스트" },
     ],
   },
   {
-    key: "p1",
-    badge: "1순위: 주흔 피버 / 주문의 흔적 반값 선데이",
+    id: "phase2",
+    color: "#a78bfa",
+    title: "2단계: 2차 업데이트 · 히어로 체험 & 본섭 3캐릭 완성",
+    period: "1/21(목) ~ 2/17(수) · 4주",
     items: [
-      {
-        id: "wg_ew_p1_eter",
-        category: "eunwol",
-        title: "에테르넬 상의·하의(12성·주흔70%작) 아크 이노센트 → 주흔 30%작 완료 (모자는 주흔30%작 유지)",
-        desc: "반드시 스타포스 진행 전에 아크 이노센트 + 주흔 30%작 선행 완료",
-      },
-      {
-        id: "wg_ew_p1_domi",
-        category: "eunwol",
-        title: "도미네이터 펜던트(15성·0/5작) 파편작(5/5작) 완료",
-        desc: "스타포스 진행 전 파편작(5/5작) 선행 완료",
-      },
+      { id: "rm_2_1", text: "[공통] 1/21 어셈블 스킬(신규 6차) 및 HEXA 스탯 IV 개방" },
+      { id: "rm_2_2", text: "[챌섭 Step 2] 에메랄드 티어 달성 시 무료 직변 1회차로 히어로 전환 체험 (아이템 버닝 재지급)" },
+      { id: "rm_2_3", text: "[본섭] 렌 유챔 SSS 클리어 & 은월 헥사 5.8만 달성 후 유챔 SSS 클리어 (본섭 3캐릭 완성)" },
+      { id: "rm_2_4", text: "[이벤트] 화이트 아르크스 40회(8주), 스노우러시 8주, 메카닉 리마스터 14일치 최종 수령 (2/17 종료)" },
     ],
   },
   {
-    key: "p2",
-    badge: "2순위: 스타포스 30% 할인 / 샤이닝 스타포스 선데이",
+    id: "phase3",
+    color: "#34d399",
+    title: "3단계: 직업·본캐 최종 확정 · 고스펙 투자 & 리프",
+    period: "2/18(목) ~ 3/18(목) · 4주",
     items: [
-      {
-        id: "wg_ew_p2_sf_all",
-        category: "eunwol",
-        title: "작 완료된 에테르넬 3부위 & 도미네이터 펜던트 17~18성 달성",
-        desc: "1순위 주문서·파편작 완료 후 선데이 혜택에 맞춰 강화",
-      },
-    ],
-  },
-  {
-    key: "p3",
-    badge: "3순위: 미라클 타임 / 큐브 선데이 + 겨울 이벤트 카르마 큐브 (화이트 아르크스 각 20개 + 보스 코인샵 주간 리필)",
-    items: [
-      {
-        id: "wg_ew_p3_eter_pot",
-        category: "eunwol",
-        title: "에테르넬 3부위(현재 에픽) 유니크 이상 등업",
-        desc: "화이트 아르크스 카르마 블큐 20개 + 보스 코인샵 주간 리필 큐브 활용",
-      },
-      {
-        id: "wg_ew_p3_sub_adi",
-        category: "eunwol",
-        title: "보조무기(블랙 여우구슬, spec-order 1순위) 에디셔널(현재 에픽) → 공% 유효 옵션 확보",
-        desc: "화이트 아르크스 카르마 화에큐 20개 + 보스 코인샵 주간 리필 큐브 최우선 투입",
-      },
-    ],
-  },
-  {
-    key: "p4",
-    badge: "4순위: 내실 & 헥사 5.8만 마무리",
-    items: [
-      {
-        id: "wg_ew_p4_symbol",
-        category: "eunwol",
-        title: "어센틱 심볼 레벨업 (카르시온 Lv.3→4, 오디움·도원경·아르테리아 Lv.6→7) + 17성 장비 18성 정리",
-        desc: "어센틱 심볼 일퀘 누적 및 방어구·장신구 18성 정리",
-      },
-      {
-        id: "wg_ew_p4_ring",
-        category: "eunwol",
-        title: "이벤트 링(이터널 플레임 링) → 22성 마이스터링 등 교체",
-        desc: "보스380 헥사 5.8만 달성 후 유챔 SSS(노칼 20분) + 익스우·노흉 2인 합류",
-      },
-    ],
-  },
-];
-
-const WINTER_GUIDE_ROADMAP_STAGES = [
-  {
-    key: "stage1",
-    title: "1단계: 오픈 & 단기 이벤트 집중 (5주)",
-    period: "2026.12.17(목) ~ 2027.01.20(수)",
-    startDate: "2026-12-17",
-    endDate: "2027-01-20",
-    items: [
-      {
-        id: "wg_rm2_s1_budget",
-        category: "roadmap",
-        tag: { text: "자금", cls: "sunday" },
-        title: "300억 집행(자석펫 + 챌섭 패스) 및 6석펫 세팅 완료",
-      },
-      {
-        id: "wg_rm2_s1_event",
-        category: "roadmap",
-        tag: { text: "이벤트", cls: "common" },
-        title: "D.Va 긴급 구조 신호 20일치 달성(풀세트) & 골드리치 매일 첫 응모 저금통 부스터 활용",
-      },
-      {
-        id: "wg_rm2_s1_aran",
-        category: "roadmap",
-        tag: { text: "챌섭 아란", cls: "challenger" },
-        title: "하이퍼 버닝 MAX(260) · 아이템/HEXA 버닝 진행 및 270~280레벨 구간 진입",
-      },
-      {
-        id: "wg_rm2_s1_main",
-        category: "roadmap",
-        tag: { text: "본섭", cls: "main" },
-        title: "은월 2,065조각 소모 + 선데이 맞춰 에테르넬 작·별·잠재 정리 (헥사 5.2~5.4만) / 렌(109%) 유챔 SSS 연습 모드 테스트",
-      },
-    ],
-  },
-  {
-    key: "stage2",
-    title: "2단계: 2차 업데이트 & 겨울 코인샵 마무리 (4주)",
-    period: "2027.01.21(목) ~ 2027.02.17(수)",
-    startDate: "2027-01-21",
-    endDate: "2027-02-17",
-    items: [
-      {
-        id: "wg_rm2_s2_assemble",
-        category: "roadmap",
-        tag: { text: "공통", cls: "common" },
-        title: "1/21 어셈블 스킬(신규 6차) 및 HEXA 스탯 IV 개방",
-      },
-      {
-        id: "wg_rm2_s2_sss",
-        category: "roadmap",
-        tag: { text: "본섭", cls: "main" },
-        title: "렌 유챔 SSS 클리어 & 은월 헥사 5.8만 달성 후 유챔 SSS 클리어 (본섭 3캐릭 완성)",
-      },
-      {
-        id: "wg_rm2_s2_event",
-        category: "roadmap",
-        tag: { text: "이벤트", cls: "sunday" },
-        title: "화이트 아르크스 40회(8주), 스노우러시 8주, 메카닉 리마스터 14일치 최종 수령 (2/17 종료)",
-      },
-    ],
-  },
-  {
-    key: "stage3",
-    title: "3단계: 시즌 마무리 & 리프 (4주)",
-    period: "2027.02.18(목) ~ 2027.03.18(목)",
-    startDate: "2027-02-18",
-    endDate: "2027-03-18",
-    items: [
-      {
-        id: "wg_rm2_s3_aran",
-        category: "roadmap",
-        tag: { text: "챌섭 아란", cls: "challenger" },
-        title: "스펙 마무리 후 노말 칼로스 20분 이내 솔격 (4번째 유챔 SSS 최종 달성)",
-      },
-      {
-        id: "wg_rm2_s3_leap",
-        category: "roadmap",
-        tag: { text: "공통", cls: "common" },
-        title: "챌린저스 월드 리프 준비 및 아란 본섭 정착 세팅",
-      },
+      { id: "rm_3_1", text: "[챌섭 Step 3] 히어로 유지 확정 또는 마스터 티어 무료 직변 2회차로 레테 복귀 확정 (3/17 마감 전)" },
+      { id: "rm_3_2", text: "[챌섭 Step 4] 그랜드마스터 티어 달성(영구 솔 야누스 Lv.20 강화권 확보) 후 챌섭 캐릭 새 본캐 승격 vs 보마 본캐 유지 최종 결정" },
+      { id: "rm_3_3", text: "[챌섭 고스펙] 확정된 직업·포지션에 맞춰 장비 투자 → 노말 칼로스 20분 이내 솔격 (4번째 유챔 SSS 최종 달성) 및 노흉·익스우 2인 라인업 합류" },
+      { id: "rm_3_4", text: "[공통] 챌린저스 월드 리프 준비 및 본섭 정착 세팅" },
     ],
   },
 ];
 
 function ensureWinterTrackerResets(autoSave = true) {
   if (!state.winterTrackers || typeof state.winterTrackers !== "object") {
-    state.winterTrackers = {
-      weeklyResetKey: "",
-      dailyResetKey: "",
-      weeklyMobs: 0,
-      afkHours: 0,
-      dvaDays: 0,
-      whiteArcsCount: 0,
-      mechanicDays: 0,
-      goldrichTicketDaily: false,
-      goldrichGoldDaily: false,
-      goldrichDiamondWeekly: false,
-      drinkMainWorld: false,
-      drinkChallengerWorld: false,
-    };
+    state.winterTrackers = {};
   }
+  const t = state.winterTrackers;
+  if (!Array.isArray(t.afkSlots) || t.afkSlots.length !== 5) {
+    const legacyHrs = Math.max(0, Math.min(5, Number(t.afkHours) || 0));
+    t.afkSlots = [0, 1, 2, 3, 4].map((i) => i < legacyHrs);
+  }
+  if (!t.jobBranch) t.jobBranch = "trial_lete";
+  if (!t.positionChoice) t.positionChoice = "reviewing";
+  if (typeof t.weeklyMobs !== "number") t.weeklyMobs = Number(t.weeklyMobs) || 0;
+  if (typeof t.dvaDays !== "number") t.dvaDays = Number(t.dvaDays) || 0;
+  if (typeof t.whiteArcsCount !== "number") t.whiteArcsCount = Number(t.whiteArcsCount) || 0;
+  if (typeof t.mechanicDays !== "number") t.mechanicDays = Number(t.mechanicDays) || 0;
+  if (typeof t.goldrichTicketDaily !== "boolean") t.goldrichTicketDaily = Boolean(t.goldrichTicketDaily);
   if (!state.winterChecklist || typeof state.winterChecklist !== "object") {
     state.winterChecklist = {};
   }
@@ -13215,35 +13111,30 @@ function ensureWinterTrackerResets(autoSave = true) {
   const currentDayKey = getKstDateString(0);
   let changed = false;
 
-  if (!state.winterTrackers.weeklyResetKey) {
-    state.winterTrackers.weeklyResetKey = currentWeekKey;
+  if (!t.weeklyResetKey) {
+    t.weeklyResetKey = currentWeekKey;
     changed = true;
-  } else if (state.winterTrackers.weeklyResetKey !== currentWeekKey) {
-    state.winterTrackers.weeklyResetKey = currentWeekKey;
-    state.winterTrackers.weeklyMobs = 0;
-    state.winterTrackers.afkHours = 0;
-    state.winterTrackers.goldrichDiamondWeekly = false;
-    state.winterTrackers.drinkMainWorld = false;
-    state.winterTrackers.drinkChallengerWorld = false;
-    for (const item of WINTER_WEEKLY_BOSS_ITEMS) {
+  } else if (t.weeklyResetKey !== currentWeekKey) {
+    t.weeklyResetKey = currentWeekKey;
+    t.weeklyMobs = 0;
+    t.afkHours = 0;
+    t.afkSlots = [false, false, false, false, false];
+    for (const item of W26_WEEKLY_BOSSES) {
       delete state.winterChecklist[item.id];
     }
     changed = true;
   }
 
-  if (!state.winterTrackers.dailyResetKey) {
-    state.winterTrackers.dailyResetKey = currentDayKey;
+  if (!t.dailyResetKey) {
+    t.dailyResetKey = currentDayKey;
     changed = true;
-  } else if (state.winterTrackers.dailyResetKey !== currentDayKey) {
-    state.winterTrackers.dailyResetKey = currentDayKey;
-    state.winterTrackers.goldrichTicketDaily = false;
-    state.winterTrackers.goldrichGoldDaily = false;
+  } else if (t.dailyResetKey !== currentDayKey) {
+    t.dailyResetKey = currentDayKey;
+    t.goldrichTicketDaily = false;
     changed = true;
   }
 
-  if (changed && autoSave) {
-    saveExtraStore();
-  }
+  if (changed && autoSave) saveExtraStore();
   return changed;
 }
 
@@ -13256,705 +13147,680 @@ function formatWinterMinutes(min) {
   return `${rem}분`;
 }
 
-function getWinterBossTimeStats() {
-  const checked = state.winterChecklist || {};
-  let totalMin = 0;
-  let doneMin = 0;
-  for (const item of WINTER_WEEKLY_BOSS_ITEMS) {
-    const mins = Number(item.minutes) || 0;
-    totalMin += mins;
-    if (checked[item.id]) doneMin += mins;
-  }
-  const remainMin = Math.max(0, totalMin - doneMin);
-  return {
-    totalMin,
-    doneMin,
-    remainMin,
-    totalLabel: formatWinterMinutes(totalMin),
-    doneLabel: formatWinterMinutes(doneMin),
-    remainLabel: remainMin === 0 ? "0분 (본섭 완료!)" : formatWinterMinutes(remainMin),
-  };
+function getW26JobBadge(branch) {
+  if (branch === "fixed_hero") return { text: "직업 확정: 히어로", cls: "rose" };
+  if (branch === "fixed_lete") return { text: "직업 확정: 레테", cls: "violet" };
+  if (branch === "trial_hero") return { text: "체험 중(히어로)", cls: "amber" };
+  return { text: "체험 중(레테)", cls: "sky" };
 }
 
-function getAllWinterChecklistItems() {
-  return [
-    ...WINTER_WEEKLY_BOSS_ITEMS,
-    ...WINTER_GUIDE_BUDGET_ITEMS,
-    ...WINTER_GUIDE_EUNWOL_GROUPS.flatMap((g) => g.items),
-    ...WINTER_GUIDE_ROADMAP_STAGES.flatMap((s) => s.items),
-  ];
+function getW26PosBadge(pos) {
+  if (pos === "new_main") return { text: "새 본캐 확정", cls: "emerald" };
+  if (pos === "sub_main") return { text: "고스펙 주력 부캐 확정", cls: "amber" };
+  return { text: "본캐 승격 검토 중", cls: "sky" };
 }
 
 function getWinterChecklistStats() {
+  ensureWinterTrackerResets(false);
   const checked = state.winterChecklist || {};
   const t = state.winterTrackers || {};
-  const all = getAllWinterChecklistItems();
-  const byCat = {
-    boss: { done: 0, total: 0 },
-    budget: { done: 0, total: 0 },
-    eunwol: { done: 0, total: 0 },
-    roadmap: { done: 0, total: 0 },
-    event: { done: 0, total: 6 },
-  };
-  let totalDone = 0;
-  for (const item of all) {
-    if (!byCat[item.category]) byCat[item.category] = { done: 0, total: 0 };
-    byCat[item.category].total++;
-    if (checked[item.id]) {
-      totalDone++;
-      byCat[item.category].done++;
-    }
-  }
-  // Event milestone completion summary (6 key trackers)
-  const eventChecks = [
-    (Number(t.weeklyMobs) || 0) >= 30000,
-    (Number(t.afkHours) || 0) >= 5,
-    (Number(t.dvaDays) || 0) >= 20,
-    !!t.goldrichTicketDaily && !!t.goldrichDiamondWeekly,
-    (Number(t.whiteArcsCount) || 0) >= 40,
-    !!t.drinkMainWorld && !!t.drinkChallengerWorld,
+  const ids = [
+    ...W26_WORKFLOW_TASKS.step1.map((x) => x.id),
+    ...W26_WORKFLOW_TASKS.step2.map((x) => x.id),
+    ...(t.jobBranch === "fixed_lete" ? W26_WORKFLOW_TASKS.step3B : W26_WORKFLOW_TASKS.step3A).map((x) => x.id),
+    ...W26_WORKFLOW_TASKS.step4.map((x) => x.id),
+    ...W26_WEEKLY_BOSSES.map((x) => x.id),
+    ...W26_FUNDING_TASKS.map((x) => x.id),
+    ...W26_EUNWOL_GROUPS.flatMap((g) => g.items.map((x) => x.id)),
+    ...W26_ROADMAP_PHASES.flatMap((p) => p.items.map((x) => x.id)),
   ];
-  byCat.event.done = eventChecks.filter(Boolean).length;
-
-  const grandTotal = all.length + byCat.event.total;
-  const grandDone = totalDone + byCat.event.done;
+  const totalDone = ids.filter((id) => Boolean(checked[id])).length;
+  const totalCount = ids.length;
   return {
-    totalDone: grandDone,
-    totalCount: grandTotal,
-    totalPct: pct(grandDone, grandTotal),
-    checklistDone: totalDone,
-    checklistCount: all.length,
-    byCat,
+    totalDone,
+    totalCount,
+    totalPct: totalCount ? Math.round((totalDone / totalCount) * 100) : 0,
   };
-}
-
-function renderWinterCheckItemHtml(item) {
-  const isDone = !!(state.winterChecklist && state.winterChecklist[item.id]);
-  const tagHtml = item.tag
-    ? `<span class="winter-scope-tag ${item.tag.cls}">${escapeHtml(item.tag.text)}</span>`
-    : "";
-  return `
-    <button type="button" class="winter-check-item ${isDone ? "is-done" : ""}" data-winter-check="${escapeHtml(item.id)}" aria-pressed="${isDone ? "true" : "false"}">
-      <span class="winter-check-box">${isDone ? "✓" : ""}</span>
-      <span class="winter-check-body">
-        <span class="winter-check-title">${tagHtml}<span>${escapeHtml(item.title)}</span></span>
-        ${item.desc ? `<span class="winter-check-desc">${escapeHtml(item.desc)}</span>` : ""}
-      </span>
-    </button>`;
 }
 
 function renderWinterGuideView() {
   ensureWinterTrackerResets(true);
   const root = document.getElementById("contentRoot");
-  const validFilters = new Set(["all", "chars", "boss", "event", "eunwol", "roadmap"]);
-  const filter = validFilters.has(state.winterFilter) ? state.winterFilter : "all";
-  const stats = getWinterChecklistStats();
-  const bossTime = getWinterBossTimeStats();
+  const validFilters = new Set(["all", "chars", "workflow", "weekly", "events", "eunwol", "roadmap"]);
+  const f = validFilters.has(state.winterFilter) ? state.winterFilter : "all";
   const t = state.winterTrackers;
-  const todayStr = getKstDateString(0);
-  const [ty, tm, td] = todayStr.split("-").map(Number);
-  const todayDow = new Date(Date.UTC(ty, tm - 1, td)).getUTCDay();
-
-  const diffDays = (targetStr) => {
-    const [y1, m1, d1] = todayStr.split("-").map(Number);
-    const [y2, m2, d2] = targetStr.split("-").map(Number);
-    return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
-  };
-  const dOpen = diffDays("2026-12-17");
-  const dClose = diffDays("2027-03-18");
-  const ddayText =
-    dOpen > 0
-      ? `챌섭 · 겨울 이벤트 D-${dOpen}`
-      : dClose >= 0
-      ? `시즌 진행 중 · 리프 종료 D-${dClose}`
-      : "시즌 종료";
+  const checked = state.winterChecklist || {};
+  const prog = getWinterChecklistStats();
 
   const okChars = (state.dashboard?.characters || []).filter((c) => c.ok);
-  const charByName = new Map(okChars.map((c) => [c.character_name, c]));
+  const findAvatar = (names) => {
+    const found = okChars.find((c) => names.includes(c.character_name));
+    return found?.profile?.character_image || "";
+  };
 
-  const showChars = filter === "all" || filter === "chars";
-  const showBoss = filter === "all" || filter === "boss";
-  const showEvent = filter === "all" || filter === "event";
-  const showBudget = filter === "all" || filter === "chars" || filter === "roadmap";
-  const showEunwol = filter === "all" || filter === "eunwol";
-  const showRoadmap = filter === "all" || filter === "roadmap";
+  const totalMainMins = W26_WEEKLY_BOSSES.reduce((s, b) => s + b.mins, 0);
+  const doneMainMins = W26_WEEKLY_BOSSES.reduce((s, b) => s + (checked[b.id] ? b.mins : 0), 0);
+  const remainMainMins = Math.max(0, totalMainMins - doneMainMins);
 
-  // Section A: 4-Character SSS Goal Cards
-  const charCardsHtml = WINTER_GUIDE_CHARACTERS.map((ch) => {
-    const liveChar = charByName.get(ch.matchName) || charByName.get(ch.name);
-    const avatarHtml = liveChar?.profile?.character_image
-      ? `<img src="${escapeHtml(liveChar.profile.character_image)}" alt="${escapeHtml(ch.name)}" />`
-      : `<span>${ch.icon}</span>`;
+  const jobBadge = getW26JobBadge(t.jobBranch);
+  const posBadge = getW26PosBadge(t.positionChoice);
+  const showSec = (key) => f === "all" || f === key;
+
+  const renderChkItem = (item, extraMeta = "") => {
+    const isDone = Boolean(checked[item.id]);
     return `
-      <article class="winter-char-card" style="--wc-accent: ${ch.accent};">
-        <div class="winter-char-head">
-          <div class="winter-char-avatar">${avatarHtml}</div>
-          <div class="winter-char-title-wrap">
-            <div class="winter-char-name">
-              <span>${escapeHtml(ch.name)}</span>
-              <span class="winter-role-tag ${ch.roleCls}">${escapeHtml(ch.roleLabel)}</span>
-            </div>
-            <div class="winter-char-job">${escapeHtml(ch.job)}${liveChar ? ` · Lv.${liveChar.profile.character_level}` : ""}</div>
-          </div>
-        </div>
-        <div class="winter-spec-chips">
-          ${ch.specs.map((sp) => `<span class="winter-spec-chip">${escapeHtml(sp)}</span>`).join("")}
-        </div>
-        <div class="winter-char-rows">
-          <div class="winter-char-row"><strong>${escapeHtml(ch.bossTimeLabel || "주간 보스 소요")}:</strong> ${escapeHtml(ch.bossTimeText)}</div>
-          <div class="winter-char-row goal"><strong>${escapeHtml(ch.goalLabel)}:</strong> ${escapeHtml(ch.goalText)}</div>
-        </div>
-      </article>`;
-  }).join("");
+      <label class="w26-chk-item ${isDone ? "is-done" : ""}">
+        <input type="checkbox" data-w26-chk="${escapeHtml(item.id)}" ${isDone ? "checked" : ""} />
+        <span class="w26-chk-text">${escapeHtml(item.text)}</span>
+        ${extraMeta ? `<span class="w26-chk-meta">${escapeHtml(extraMeta)}</span>` : ""}
+      </label>`;
+  };
 
-  const sectionAHtml = showChars
-    ? `
-      <div>
-        <div class="section-header" style="margin-top:4px;">
-          <div>
-            <h3>🏆 A. 유챔 SSS 4캐릭 목표 현황</h3>
-            <span class="section-sub">본섭 3캐릭(zI존효박 · 염박콩이 · 염박콩) + 챌린저스 월드 시즌 5 아란</span>
-          </div>
-        </div>
-        <section class="winter-char-grid">
-          ${charCardsHtml}
-        </section>
-      </div>`
-    : "";
+  const kstDow = new Date(Date.now() + 9 * 3600 * 1000).getUTCDay();
+  const filters = [
+    { id: "all", label: "전체" },
+    { id: "chars", label: "4캐릭 현황" },
+    { id: "workflow", label: "챌섭 직업·본캐 결정" },
+    { id: "weekly", label: "주간 보스·일정" },
+    { id: "events", label: "겨울 이벤트·레범몬" },
+    { id: "eunwol", label: "은월 스펙업" },
+    { id: "roadmap", label: "시즌 로드맵" },
+  ];
 
-  // Section B: Weekly Boss Time Tracker & Weekday Distribution Schedule
-  const sectionBHtml = showBoss
+  const bmAvatar = findAvatar(["zl존효박", "zI존효박"]);
+  const renAvatar = findAvatar(["염박콩이"]);
+  const ewAvatar = findAvatar(["염박콩"]);
+
+  const secAHtml = showSec("chars")
     ? `
-      <section class="winter-section-panel">
-        <div class="winter-panel-head">
-          <h3>⏱️ B. 주간 보스 타임 트래커 &amp; 요일별 분산 스케줄 (목요일 초기화 기준)</h3>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="world-chip">주간 리셋 기준: ${escapeHtml(t.weeklyResetKey)} (목)</span>
-            <span class="panel-count">${stats.byCat.boss.done} / ${stats.byCat.boss.total} 완료</span>
-            <button type="button" class="btn-ghost btn-xs" id="btnResetWinterWeeklyPanel">🔄 주간 항목 초기화</button>
-          </div>
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">🏆 A. 유챔 SSS 4캐릭 목표 현황</div>
+          <div class="w26-sec-sub">본섭 3캐릭(보마·렌·은월) + 2026 겨울 챌섭 신규 캐릭(레테→히어로 체험 후 최종 확정)</div>
         </div>
-        <div class="winter-panel-body">
-          <div class="winter-boss-summary-bar">
+        <span class="w26-badge emerald">목표: 유니온 챔피언 SSS 4캐릭 완성</span>
+      </div>
+      <div class="w26-char-grid">
+        <article class="w26-char-card" style="--w26-accent:#f59e0b;">
+          <div class="w26-char-top">
+            <div class="w26-char-avatar">${bmAvatar ? `<img src="${escapeHtml(bmAvatar)}" alt="zI존효박" />` : "🏹"}</div>
             <div>
-              <strong style="color:var(--text-primary);">본섭 3캐릭 총 주간 보스 소요: 5시간 10분</strong>
-              <span style="color:var(--text-secondary);"> (보마·렌 2인격 1시간 + 보마 잔여 1시간 30분 + 렌 잔여 1시간 30분 + 은월 1시간 10분) + 챌섭 아란 주간 보스</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span class="section-sub">완료 ${bossTime.doneLabel} / ${bossTime.totalLabel}</span>
-              <span class="winter-boss-time-remain ${bossTime.remainMin === 0 ? "all-done" : ""}">남은 예상 시간: ${bossTime.remainLabel}</span>
+              <div class="w26-char-name">zI존효박</div>
+              <div class="w26-char-role">보우마스터 · 현 본캐 · 현상유지</div>
             </div>
           </div>
-
-          <div class="winter-checklist">
-            ${WINTER_WEEKLY_BOSS_ITEMS.map(renderWinterCheckItemHtml).join("")}
+          <div class="w26-dyn-badges">
+            <span class="w26-badge amber">자유전직 없음</span>
+            <span class="w26-badge sky">본섭 3석펫 고정</span>
           </div>
-
-          <div style="margin-top:4px;">
-            <div class="winter-subgroup-head" style="margin-bottom:8px;">
-              <strong style="font-size:13.5px;color:#7dd3fc;">📅 요일별 분산 루틴 가이드 (주말 과부하 방지)</strong>
-              <span class="section-sub">오늘 요일이 파란 테두리로 강조 표시됩니다</span>
-            </div>
-            <div class="winter-weekday-grid">
-              ${WINTER_WEEKDAY_SCHEDULE.map((day) => {
-                const isToday = day.dows.includes(todayDow);
-                return `
-                  <div class="winter-weekday-card ${isToday ? "is-today" : ""}">
-                    <div class="winter-weekday-head">
-                      <span>${escapeHtml(day.label)}</span>
-                      <span class="winter-scope-tag ${isToday ? "challenger" : "common"}">${isToday ? "TODAY" : escapeHtml(day.badge)}</span>
-                    </div>
-                    ${day.lines.map((ln) => `<div>• ${ln}</div>`).join("")}
-                  </div>`;
-              }).join("")}
-            </div>
+          <div class="w26-spec-lines">
+            <div><strong>스펙:</strong> Lv.292 / 솔 야누스 Lv.30</div>
+            <div><strong>보스380:</strong> 헥사 58,566 (일반 70,431)</div>
+            <div><strong>주간 보스:</strong> 2인격(렌 합산 1시간) + 잔여 솔격 <strong>1시간 30분</strong></div>
           </div>
-        </div>
-      </section>`
-    : "";
-
-  // Section C: 2026 Winter Event & Mob Kill Counter Widgets (4 interactive cards)
-  const weeklyMobs = Math.max(0, Math.min(35000, Number(t.weeklyMobs) || 0));
-  const mobPct = pct(weeklyMobs, 35000);
-  const afkHours = Math.max(0, Math.min(5, Number(t.afkHours) || 0));
-  const dvaDays = Math.max(0, Math.min(20, Number(t.dvaDays) || 0));
-  const whiteArcs = Math.max(0, Math.min(40, Number(t.whiteArcsCount) || 0));
-  const mechDays = Math.max(0, Math.min(14, Number(t.mechanicDays) || 0));
-  const inPhase2 = todayStr >= "2027-01-21";
-
-  const sectionCHtml = showEvent
-    ? `
-      <section class="winter-section-panel">
-        <div class="winter-panel-head">
-          <h3>❄️ C. 2026 겨울 이벤트 &amp; 레범몬 카운터 위젯 (사막에 눈이 내리면 · 12/17 오픈)</h3>
-          <span class="panel-count">핵심 트래커 ${stats.byCat.event.done} / ${stats.byCat.event.total} 완료</span>
-        </div>
-        <div class="winter-panel-body">
-          <div class="winter-info-banner">
-            <div style="flex:1;min-width:260px;">
-              <strong>📌 핵심 안내:</strong> 12/17~1/20 구간은 <strong>주간 30,000마리(최소 필수) / 35,000마리(일 5,000마리 풀효율)</strong>, 1/21~2/17 구간은 <strong>주간 30,000마리</strong>로 통합 관리.
-              보약 버프(스페셜 드링크)는 <strong>일반 월드와 챌린저스 월드 각각 접속해 찍을 것</strong>.${inPhase2 ? " (현재 2차 구간: 주간 30,000마리 목표)" : ""}
-            </div>
-            <div class="winter-buff-toggles">
-              <button type="button" class="winter-buff-pill ${t.drinkMainWorld ? "done" : ""}" data-winter-flag="drinkMainWorld">
-                ${t.drinkMainWorld ? "✓" : "○"} 일반 월드 보약 버프
-              </button>
-              <button type="button" class="winter-buff-pill ${t.drinkChallengerWorld ? "done" : ""}" data-winter-flag="drinkChallengerWorld">
-                ${t.drinkChallengerWorld ? "✓" : "○"} 챌섭 보약 버프
-              </button>
-            </div>
+          <div class="w26-policy-box">
+            <strong>운영 방침:</strong> 자유전직 없이 현상유지 (292레벨 한계 수련·야누스 30·결혼 이력·DEX 궁수 템 보존). 챌섭 캐릭을 새 본캐로 승격하더라도 초고스펙 주보·사냥캐로 계속 운용.
           </div>
+        </article>
 
-          <div class="winter-event-grid">
-            <!-- Widget 1: Weekly Mob Kill Gauge -->
-            <div class="winter-widget-card">
-              <div class="winter-widget-head">
-                <h4>⚔️ 1. 주간 통합 레범몬 게이지</h4>
-                <span class="winter-scope-tag ${weeklyMobs >= 30000 ? "sunday" : "challenger"}">목요일 자동 리셋</span>
-              </div>
-              <div class="winter-counter-row">
-                <div class="winter-big-num">${weeklyMobs.toLocaleString()} <small>/ 35,000마리 (${mobPct}%)</small></div>
-                <div class="winter-btn-group">
-                  <button type="button" class="winter-step-btn muted" data-winter-mob-delta="-1000">-1,000</button>
-                  <button type="button" class="winter-step-btn" data-winter-mob-delta="1000">+1,000</button>
-                  <button type="button" class="winter-step-btn" data-winter-mob-delta="5000">+5,000</button>
-                  <button type="button" class="winter-step-btn muted" data-winter-mob-delta="reset">리셋</button>
-                </div>
-              </div>
-              <div class="winter-progress-track">
-                <div class="winter-progress-fill" style="width:${mobPct}%"></div>
-              </div>
-              <div class="winter-milestone-list">
-                ${WINTER_MOB_MILESTONES.map((ms) => {
-                  const reached = weeklyMobs >= ms.count;
-                  return `
-                    <div class="winter-milestone-item ${reached ? "reached" : ""}">
-                      <strong>${reached ? "✓ " : ""}${escapeHtml(ms.title)}</strong>
-                      <span>${escapeHtml(ms.desc)}</span>
-                    </div>`;
-                }).join("")}
-              </div>
-            </div>
-
-            <!-- Widget 2: Desert Heavy Snow 5-Hour AFK Tracker -->
-            <div class="winter-widget-card">
-              <div class="winter-widget-head">
-                <h4>⛄ 2. 사막의 함박눈 주간 잠수 트래커</h4>
-                <div class="winter-btn-group">
-                  <span class="world-chip">${afkHours} / 5시간</span>
-                  <button type="button" class="winter-step-btn muted" data-winter-afk-hour="0">리셋</button>
-                </div>
-              </div>
-              <div class="winter-counter-row">
-                <div class="winter-big-num">${afkHours} <small>/ 5시간 (${pct(afkHours, 5)}%)</small></div>
-                <span class="section-sub">1시간 단위 블록 클릭 토글</span>
-              </div>
-              <div class="winter-afk-blocks">
-                ${[1, 2, 3, 4, 5]
-                  .map(
-                    (h) => `
-                  <button type="button" class="winter-afk-btn ${afkHours >= h ? "active" : ""}" data-winter-afk-hour="${h}">
-                    <span>${afkHours >= h ? "✓" : "⏱️"}</span>
-                    <span>${h}시간</span>
-                  </button>`
-                  )
-                  .join("")}
-              </div>
-              <div class="winter-warn-inline">⚠️ 미사용 주간 잠수 시간은 다음 주로 이월 불가 — 목요일 00:00 초기화 전 마감 필수!</div>
-              <div class="winter-reward-note">
-                <strong>🎁 완료 시 보상 선택 메모:</strong> 솔 에르다 1.5개 vs <strong>솔 에르다 조각 20개</strong> (은월·아란 6차 스펙업 기준 조각 20개 추천)
-              </div>
-            </div>
-
-            <!-- Widget 3: Short-Term Events (12/17 ~ 1/20, 5 Weeks) -->
-            <div class="winter-widget-card">
-              <div class="winter-widget-head">
-                <h4>🚀 3. 단기 이벤트 누적 출석 (12/17 ~ 1/20 · 5주 한정)</h4>
-                <span class="winter-scope-tag main">5주 한정</span>
-              </div>
-
-              <div class="winter-subcard">
-                <div class="winter-counter-row">
-                  <div>
-                    <strong style="font-size:13px;">🎧 D.Va 긴급 구조 신호</strong>
-                    <div class="section-sub">일일 5,000마리(500×10회 + 자폭 1회, 최대 5일치·25,000마리 누적)</div>
-                  </div>
-                  <div class="winter-btn-group">
-                    <span class="world-chip" style="color:${dvaDays >= 20 ? "var(--accent-emerald)" : "#7dd3fc"};">${dvaDays} / 20일</span>
-                    <button type="button" class="winter-step-btn muted" data-winter-counter="dvaDays" data-delta="-1" data-max="20">-1</button>
-                    <button type="button" class="winter-step-btn" data-winter-counter="dvaDays" data-delta="1" data-max="20">+1일</button>
-                    <button type="button" class="winter-step-btn" data-winter-counter="dvaDays" data-delta="5" data-max="20">+5일</button>
-                  </div>
-                </div>
-                <div class="winter-progress-track">
-                  <div class="winter-progress-fill" style="width:${pct(dvaDays, 20)}%"></div>
-                </div>
-                <div class="section-sub">${dvaDays >= 20 ? "🎉 20일 달성 — D.Va 풀세트 완료!" : `D.Va 풀세트까지 ${20 - dvaDays}일 남음`}</div>
-              </div>
-
-              <div class="winter-subcard">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                  <strong style="font-size:13px;">🏦 골드리치의 비밀 금고</strong>
-                  <span class="section-sub">일일 리셋: ${escapeHtml(t.dailyResetKey)}</span>
-                </div>
-                <div class="winter-checklist">
-                  <button type="button" class="winter-check-item ${t.goldrichTicketDaily ? "is-done" : ""}" data-winter-flag="goldrichTicketDaily">
-                    <span class="winter-check-box">${t.goldrichTicketDaily ? "✓" : ""}</span>
-                    <span class="winter-check-body">
-                      <span class="winter-check-title"><span class="winter-scope-tag sunday">일일</span><span>티켓 1회 첫 응모 → 무료 저금통 부스터(170배) 수령</span></span>
-                    </span>
-                  </button>
-                  <button type="button" class="winter-check-item ${t.goldrichGoldDaily ? "is-done" : ""}" data-winter-flag="goldrichGoldDaily">
-                    <span class="winter-check-box">${t.goldrichGoldDaily ? "✓" : ""}</span>
-                    <span class="winter-check-body">
-                      <span class="winter-check-title"><span class="winter-scope-tag challenger">일일</span><span>황금 금고 일일 응모</span></span>
-                    </span>
-                  </button>
-                  <button type="button" class="winter-check-item ${t.goldrichDiamondWeekly ? "is-done" : ""}" data-winter-flag="goldrichDiamondWeekly">
-                    <span class="winter-check-box">${t.goldrichDiamondWeekly ? "✓" : ""}</span>
-                    <span class="winter-check-body">
-                      <span class="winter-check-title"><span class="winter-scope-tag common">주간</span><span>다이아 금고 주간 응모</span></span>
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Widget 4: Long-Term Events (12/17 ~ 2/17, 9 Weeks) -->
-            <div class="winter-widget-card">
-              <div class="winter-widget-head">
-                <h4>🏔️ 4. 장기 이벤트 누적 출석 (12/17 ~ 2/17 · 9주)</h4>
-                <span class="winter-scope-tag challenger">9주 진행</span>
-              </div>
-
-              <div class="winter-subcard">
-                <div class="winter-counter-row">
-                  <div>
-                    <strong style="font-size:13px;">❄️ 화이트 아르크스 (자동 출석)</strong>
-                    <div class="section-sub">주 최대 5회 · 8주(40회) 완료 시 카르마 블큐·화에큐 각 20개, 조각 선택권 6개 수령</div>
-                  </div>
-                  <div class="winter-btn-group">
-                    <span class="world-chip" style="color:${whiteArcs >= 40 ? "var(--accent-emerald)" : "#7dd3fc"};">${whiteArcs} / 40회</span>
-                    <button type="button" class="winter-step-btn muted" data-winter-counter="whiteArcsCount" data-delta="-1" data-max="40">-1</button>
-                    <button type="button" class="winter-step-btn" data-winter-counter="whiteArcsCount" data-delta="1" data-max="40">+1회</button>
-                    <button type="button" class="winter-step-btn" data-winter-counter="whiteArcsCount" data-delta="5" data-max="40">+5회</button>
-                  </div>
-                </div>
-                <div class="winter-progress-track">
-                  <div class="winter-progress-fill" style="width:${pct(whiteArcs, 40)}%"></div>
-                </div>
-                <div class="section-sub">${whiteArcs >= 40 ? "🎉 40회 완료 — 카르마 블큐·화에큐 각 20개 & 조각 선택권 6개 수령!" : `40회 완료까지 ${40 - whiteArcs}회 남음 (약 ${Math.ceil((40 - whiteArcs) / 5)}주)`}</div>
-              </div>
-
-              <div class="winter-subcard">
-                <div class="winter-counter-row">
-                  <div>
-                    <strong style="font-size:13px;">🤖 메카닉 리마스터 (선택)</strong>
-                    <div class="section-sub">메카닉 직업 일일 1,000마리 · 1일차 D.Va 스킨 / 2일차 멀티펫 / 4일차 체키로이드</div>
-                  </div>
-                  <div class="winter-btn-group">
-                    <span class="world-chip" style="color:${mechDays >= 14 ? "var(--accent-emerald)" : "#fde68a"};">${mechDays} / 14일</span>
-                    <button type="button" class="winter-step-btn muted" data-winter-counter="mechanicDays" data-delta="-1" data-max="14">-1</button>
-                    <button type="button" class="winter-step-btn" data-winter-counter="mechanicDays" data-delta="1" data-max="14">+1일</button>
-                  </div>
-                </div>
-                <div class="winter-progress-track">
-                  <div class="winter-progress-fill" style="width:${pct(mechDays, 14)}%"></div>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;">
-                  <span class="winter-scope-tag ${mechDays >= 1 ? "sunday" : "common"}">${mechDays >= 1 ? "✓ " : ""}1일차 D.Va 스킨</span>
-                  <span class="winter-scope-tag ${mechDays >= 2 ? "sunday" : "common"}">${mechDays >= 2 ? "✓ " : ""}2일차 멀티펫</span>
-                  <span class="winter-scope-tag ${mechDays >= 4 ? "sunday" : "common"}">${mechDays >= 4 ? "✓ " : ""}4일차 체키로이드</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>`
-    : "";
-
-  // Section D: Initial 300억 Budget & 6 Magnet Pets
-  const sectionDHtml = showBudget
-    ? `
-      <section class="winter-section-panel">
-        <div class="winter-panel-head">
-          <h3>💰 D. 초기 자금(300억 메소) 집행 &amp; 6석펫 운영 체크리스트</h3>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="world-chip">총 예산 300억 · 6석펫(3×2)</span>
-            <span class="panel-count">${stats.byCat.budget.done} / ${stats.byCat.budget.total} 완료</span>
-          </div>
-        </div>
-        <div class="winter-panel-body">
-          <div class="winter-checklist">
-            ${WINTER_GUIDE_BUDGET_ITEMS.map(renderWinterCheckItemHtml).join("")}
-          </div>
-        </div>
-      </section>`
-    : "";
-
-  // Section E: Eunwol Sunday Maple Spec-Up Checklist
-  const sectionEHtml = showEunwol
-    ? `
-      <section class="winter-section-panel">
-        <div class="winter-panel-head">
-          <h3>🦊 E. 은월(염박콩) 선데이 메이플 연계 스펙업 체크리스트</h3>
-          <span class="panel-count">${stats.byCat.eunwol.done} / ${stats.byCat.eunwol.total} 완료</span>
-        </div>
-        <div class="winter-panel-body">
-          <div class="winter-caution-banner" role="alert">
-            <span style="font-size:18px;line-height:1.2;">⚠️</span>
+        <article class="w26-char-card" style="--w26-accent:#38bdf8;">
+          <div class="w26-char-top">
+            <div class="w26-char-avatar">${renAvatar ? `<img src="${escapeHtml(renAvatar)}" alt="염박콩이" />` : "⚔️"}</div>
             <div>
-              <strong>주의 (강화 순서 엄수):</strong> 에테르넬 3부위(12성·주흔70%작)와 도미네이터 펜던트(15성·0/5작)는 반드시 <strong>아크 이노센트·주문서작을 먼저 완료한 뒤 스타포스 진행</strong>할 것 (이중 지출 방지).
+              <div class="w26-char-name">염박콩이</div>
+              <div class="w26-char-role">렌 · 부캐 1</div>
             </div>
           </div>
-          ${WINTER_GUIDE_EUNWOL_GROUPS.map((grp) => {
-            const gDone = grp.items.filter((i) => state.winterChecklist?.[i.id]).length;
-            return `
-              <div class="winter-subgroup">
-                <div class="winter-subgroup-head">
-                  <span class="winter-priority-badge ${grp.key}">${escapeHtml(grp.badge)}</span>
-                  <span class="section-sub">${gDone} / ${grp.items.length} 완료</span>
-                </div>
-                <div class="winter-checklist">
-                  ${grp.items.map(renderWinterCheckItemHtml).join("")}
-                </div>
-              </div>`;
-          }).join("")}
-        </div>
-      </section>`
+          <div class="w26-dyn-badges">
+            <span class="w26-badge sky">노칼 배율 109%</span>
+            <span class="w26-badge violet">1/21 어셈블 직후 SSS</span>
+          </div>
+          <div class="w26-spec-lines">
+            <div><strong>보스380:</strong> 헥사 57,951 (일반 66,698)</div>
+            <div><strong>노말 칼로스:</strong> 솔격 배율 <strong>109%</strong></div>
+            <div><strong>주간 보스:</strong> 2인격(보마 합산 1시간) + 잔여 솔격 <strong>1시간 30분</strong> (보마·렌 합계 4시간)</div>
+          </div>
+          <div class="w26-policy-box">
+            <strong>목표:</strong> 유챔 SSS 달성 — 연습 모드 2~3회 테스트 후 빡빡하면 <strong>1/21(목) 어셈블 스킬(신규 6차)</strong> 개방 직후 클리어.
+          </div>
+        </article>
+
+        <article class="w26-char-card" style="--w26-accent:#34d399;">
+          <div class="w26-char-top">
+            <div class="w26-char-avatar">${ewAvatar ? `<img src="${escapeHtml(ewAvatar)}" alt="염박콩" />` : "🦊"}</div>
+            <div>
+              <div class="w26-char-name">염박콩</div>
+              <div class="w26-char-role">은월 · 부캐 2 · 집중 스펙업 대상</div>
+            </div>
+          </div>
+          <div class="w26-dyn-badges">
+            <span class="w26-badge emerald">목표 헥사 5.8만</span>
+            <span class="w26-badge amber">조각 2,065개 보유</span>
+          </div>
+          <div class="w26-spec-lines">
+            <div><strong>스펙:</strong> Lv.285 / 어센틱 390 / 조각 2,065개</div>
+            <div><strong>보스380:</strong> 헥사 46,914 (일반 55,965)</div>
+            <div><strong>주간 보스:</strong> <strong>1시간 10분</strong> (이지 카링 150.5% · 하드 세렌 175.9% 솔격 중)</div>
+          </div>
+          <div class="w26-policy-box">
+            <strong>목표:</strong> 보유 현금 0원 출발 → 주보 결정석 + 선데이 메이플 + 겨울 코인샵 큐브로 <strong>헥사 5.8만</strong> 달성 후 <strong>유챔 SSS + 익스우·노흉 2인 합류</strong>.
+          </div>
+        </article>
+
+        <article class="w26-char-card" style="--w26-accent:#a78bfa;">
+          <div class="w26-char-top">
+            <div class="w26-char-avatar">❄️</div>
+            <div>
+              <div class="w26-char-name">챌섭 캐릭 (새 본캐 후보)</div>
+              <div class="w26-char-role">레테 출발 → 히어로 체험 → 최종 확정</div>
+            </div>
+          </div>
+          <div class="w26-dyn-badges">
+            <span class="w26-badge ${jobBadge.cls}">직업: ${escapeHtml(jobBadge.text)}</span>
+            <span class="w26-badge ${posBadge.cls}">포지션: ${escapeHtml(posBadge.text)}</span>
+          </div>
+          <div class="w26-spec-lines">
+            <div><strong>오픈일:</strong> 2026.12.17(목)</div>
+            <div><strong>혜택:</strong> 하이퍼 버닝 MAX(260) + 285 버닝 + 아이템 버닝 PLUS + HEXA 버닝</div>
+            <div><strong>핵심 보상:</strong> 그랜드마스터 티어 (영구 솔 야누스 Lv.20 강화권)</div>
+          </div>
+          <div class="w26-policy-box">
+            <strong>목표:</strong> 유챔 SSS(노말 칼로스 20분) + 노흉·익스우 2인 이상 고스펙 투자 → 시즌 중 손맛·체급 검증 후 <strong>새 본캐 승격 여부 최종 결정</strong>.
+          </div>
+        </article>
+      </div>
+    </section>`
     : "";
 
-  // Section F: Winter Season Integrated Roadmap Timeline
-  const sectionFHtml = showRoadmap
+  const isHeroFixed = t.jobBranch === "fixed_hero";
+  const isLeteFixed = t.jobBranch === "fixed_lete";
+  const secBHtml = showSec("workflow")
     ? `
-      <section class="winter-section-panel">
-        <div class="winter-panel-head">
-          <h3>🗓️ F. 겨울 시즌 통합 로드맵 타임라인 (2026.12.17 ~ 2027.03.18)</h3>
-          <span class="panel-count">${stats.byCat.roadmap.done} / ${stats.byCat.roadmap.total} 완료</span>
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">🧭 B. 챌섭 직업 확정 & 본캐 승격 결정 워크플로우</div>
+          <div class="w26-sec-sub">레테(INT) 스타트 → 에메랄드 무료 직변 히어로(STR) 체험 → 최종 직업·본캐 분기 확정</div>
         </div>
-        <div class="winter-panel-body">
-          <div class="winter-timeline">
-            ${WINTER_GUIDE_ROADMAP_STAGES.map((st) => {
-              const sDone = st.items.filter((i) => state.winterChecklist?.[i.id]).length;
-              const isComplete = sDone === st.items.length;
-              const isCurrent = todayStr >= st.startDate && todayStr <= st.endDate;
-              return `
-                <div class="winter-stage-card ${isCurrent ? "is-current" : ""} ${isComplete ? "is-complete" : ""}">
-                  <span class="winter-stage-dot"></span>
-                  <div class="winter-subgroup-head">
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                      <strong style="font-size:13.5px;">${escapeHtml(st.title)}</strong>
-                      <span class="world-chip">${escapeHtml(st.period)}</span>
-                      ${isCurrent ? `<span class="winter-scope-tag challenger">현재 구간</span>` : ""}
-                      ${isComplete ? `<span class="culvert-status-pill done">✓ 완료</span>` : ""}
-                    </div>
-                    <span class="section-sub">${sDone} / ${st.items.length} 완료</span>
-                  </div>
-                  <div class="winter-checklist">
-                    ${st.items.map(renderWinterCheckItemHtml).join("")}
-                  </div>
-                </div>`;
-            }).join("")}
+        <div class="w26-dyn-badges">
+          <span class="w26-badge ${jobBadge.cls}">${escapeHtml(jobBadge.text)}</span>
+          <span class="w26-badge ${posBadge.cls}">${escapeHtml(posBadge.text)}</span>
+        </div>
+      </div>
+
+      <div class="w26-alert danger">
+        <strong>⚠️ 핵심 주의:</strong> 레테(INT 마법사)와 히어로(STR 전사)는 주스탯·방어구 계열이 다르므로, <strong>Step 3에서 최종 직업을 확정하기 전까지는 절대 일반 고스펙 방어구·장신구·쿨뚝을 구매/직작하지 말 것!</strong> (아이템 버닝 PLUS 장비만 착용 유지 → 직변 후 UI 도움말 또는 '메이플 운영자' NPC에서 새 직업용으로 무료 재지급 가능)
+      </div>
+
+      <div class="w26-stepper">
+        <div class="w26-step-card">
+          <div class="w26-step-head">
+            <span class="w26-step-num">Step 1. 레테(INT 마법사) 스타트 & 1차 검증</span>
+            <button type="button" class="btn-tiny ${t.jobBranch === "trial_lete" ? "btn-primary" : ""}" data-w26-job="trial_lete">체험 중(레테)</button>
+          </div>
+          <div class="w26-sec-sub">12/17 오픈 ~ 에메랄드 티어</div>
+          <div class="w26-chk-list">
+            ${W26_WORKFLOW_TASKS.step1.map((x) => renderChkItem(x)).join("")}
           </div>
         </div>
-      </section>`
+
+        <div class="w26-step-card">
+          <div class="w26-step-head">
+            <span class="w26-step-num">Step 2. 무료 직변 1회차 → 히어로(STR 전사) 체험</span>
+            <button type="button" class="btn-tiny ${t.jobBranch === "trial_hero" ? "btn-primary" : ""}" data-w26-job="trial_hero">체험 중(히어로)</button>
+          </div>
+          <div class="w26-sec-sub">에메랄드 티어 달성 시</div>
+          <div class="w26-chk-list">
+            ${W26_WORKFLOW_TASKS.step2.map((x) => renderChkItem(x)).join("")}
+          </div>
+        </div>
+
+        <div class="w26-step-card">
+          <div class="w26-step-head">
+            <span class="w26-step-num">Step 3. 최종 직업 확정 분기</span>
+            <span class="w26-badge ${isHeroFixed ? "rose" : isLeteFixed ? "violet" : "sky"}">${isHeroFixed ? "분기 A 활성" : isLeteFixed ? "분기 B 활성" : "미확정 (선택 필요)"}</span>
+          </div>
+          <div class="w26-branch-btns">
+            <button type="button" class="w26-branch-btn ${isHeroFixed ? "active-hero" : ""}" data-w26-job="fixed_hero">⚔️ 히어로 최종 확정</button>
+            <button type="button" class="w26-branch-btn ${isLeteFixed ? "active-lete" : ""}" data-w26-job="fixed_lete">🔮 레테 복귀 확정</button>
+          </div>
+          <div class="w26-branch-panel ${isHeroFixed ? "is-active" : isLeteFixed ? "is-dimmed" : ""}">
+            <div style="font-size:11.8px;font-weight:800;color:#fecdd3;margin-bottom:6px;">분기 A — 히어로 확정</div>
+            <div class="w26-chk-list">
+              ${W26_WORKFLOW_TASKS.step3A.map((x) => renderChkItem(x)).join("")}
+            </div>
+          </div>
+          <div class="w26-branch-panel ${isLeteFixed ? "is-active" : isHeroFixed ? "is-dimmed" : ""}">
+            <div style="font-size:11.8px;font-weight:800;color:#ddd6fe;margin-bottom:6px;">분기 B — 레테 복귀 확정</div>
+            <div class="w26-chk-list">
+              ${W26_WORKFLOW_TASKS.step3B.map((x) => renderChkItem(x)).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="w26-step-card">
+          <div class="w26-step-head">
+            <span class="w26-step-num">Step 4. 본캐 승격 여부 최종 결정</span>
+            <span class="w26-badge ${posBadge.cls}">${escapeHtml(posBadge.text)}</span>
+          </div>
+          <div class="w26-sec-sub">그랜드마스터 달성 & 실전 보스 체감 후 선택</div>
+          <div class="w26-chk-list">
+            ${W26_WORKFLOW_TASKS.step4.map((x) => renderChkItem(x)).join("")}
+          </div>
+          <div class="w26-branch-btns" style="margin-top:4px;">
+            <button type="button" class="w26-branch-btn ${t.positionChoice === "new_main" ? "active-main" : ""}" data-w26-pos="new_main">👑 챌섭 캐릭 새 본캐로 승격</button>
+            <button type="button" class="w26-branch-btn ${t.positionChoice === "sub_main" ? "active-sub" : ""}" data-w26-pos="sub_main">🏹 보마 본캐 유지 · 챌섭 고스펙 부캐 확정</button>
+          </div>
+          <div class="w26-branch-panel ${t.positionChoice !== "reviewing" ? "is-active" : ""}">
+            ${
+              t.positionChoice === "new_main"
+                ? `<div style="font-size:12px;color:#a7f3d0;line-height:1.5;"><strong>👑 새 본캐 승격 확정 방침:</strong> 리프 후 향후 조각·신규 재화·사냥 우선순위를 챌섭 캐릭에 집중 배정하고, <strong>zI존효박(보마)</strong>는 초고스펙 2인격·주보 부캐로 현상유지합니다.</div>`
+                : t.positionChoice === "sub_main"
+                ? `<div style="font-size:12px;color:#fde68a;line-height:1.5;"><strong>🏹 보마 본캐 유지 확정 방침:</strong> <strong>zI존효박(보마)</strong> 292레벨 한계 수련(300+ 레벨링)을 메인으로 유지하고, 챌섭 캐릭은 유챔 SSS & 노흉·익스우 2인 주력 부캐로 안착시킵니다.</div>`
+                : `<div style="font-size:12px;color:var(--text-muted);line-height:1.5;">그랜드마스터 달성 후 위 두 버튼 중 최종 포지션을 선택하면 챌섭 캐릭 카드 배지와 운영 방침이 자동 전환됩니다.</div>`
+            }
+          </div>
+        </div>
+      </div>
+    </section>`
+    : "";
+
+  const secCHtml = showSec("weekly")
+    ? `
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">⏱️ C. 주간 보스 타임 트래커 & 요일별 분산 스케줄</div>
+          <div class="w26-sec-sub">목요일 00:00 KST 자동 초기화 연동 · 본섭 3캐릭 총 5시간 10분 (보마·렌 2인격 1h + 보마 1h30m + 렌 1h30m + 은월 1h10m) + 챌섭 주보</div>
+        </div>
+        <div class="w26-dyn-badges">
+          <span class="w26-badge amber">본섭 완료 ${formatWinterMinutes(doneMainMins)} / ${formatWinterMinutes(totalMainMins)}</span>
+          <span class="w26-badge ${remainMainMins === 0 ? "emerald" : "rose"}">남은 시간: ${remainMainMins === 0 ? "모두 완료!" : formatWinterMinutes(remainMainMins)}</span>
+        </div>
+      </div>
+
+      <div class="w26-chk-list">
+        ${W26_WEEKLY_BOSSES.map((b) => renderChkItem(b, b.timeLabel)).join("")}
+      </div>
+
+      <div style="font-size:12.5px;font-weight:800;color:var(--text-primary);margin-top:4px;">📅 요일별 분산 루틴 가이드 (주말 과부하 방지)</div>
+      <div class="w26-routine-grid">
+        <div class="w26-day-card ${kstDow === 4 ? "is-today" : ""}">
+          <div class="w26-day-head"><span>목요일 (초기화)</span>${kstDow === 4 ? `<span class="w26-badge sky">오늘</span>` : ""}</div>
+          <div>• 챌섭 캐릭 일퀘·몬파·에픽던전 + 레범몬 5,000마리</div>
+          <div>• <strong>은월 주보(1시간 10분)</strong> 선처리</div>
+        </div>
+        <div class="w26-day-card ${kstDow === 5 ? "is-today" : ""}">
+          <div class="w26-day-head"><span>금요일</span>${kstDow === 5 ? `<span class="w26-badge sky">오늘</span>` : ""}</div>
+          <div>• 챌섭 캐릭 일퀘 + 레범몬 5,000마리</div>
+          <div>• <strong>보마 또는 렌 잔여 주보 1캐릭(1시간 30분)</strong> 선처리</div>
+        </div>
+        <div class="w26-day-card ${kstDow === 6 ? "is-today" : ""}">
+          <div class="w26-day-head"><span>토요일</span>${kstDow === 6 ? `<span class="w26-badge sky">오늘</span>` : ""}</div>
+          <div>• <strong>보마·렌 2인격(1시간)</strong> + 남은 1캐릭 잔여 주보(1시간 30분)</div>
+          <div>• 챌섭 캐릭 주보 + 레범몬 5,000마리</div>
+        </div>
+        <div class="w26-day-card ${kstDow === 0 ? "is-today" : ""}">
+          <div class="w26-day-head"><span>일요일</span>${kstDow === 0 ? `<span class="w26-badge sky">오늘</span>` : ""}</div>
+          <div>• 주보 결정석 정산 → <strong>선데이 메이플 테마별 은월 강화</strong></div>
+          <div>• 챌섭 캐릭 레범몬 5,000마리</div>
+        </div>
+        <div class="w26-day-card ${kstDow >= 1 && kstDow <= 3 ? "is-today" : ""}">
+          <div class="w26-day-head"><span>월~수요일</span>${kstDow >= 1 && kstDow <= 3 ? `<span class="w26-badge sky">오늘</span>` : ""}</div>
+          <div>• 챌섭 일퀘 + 주간 레범몬(30,000~35,000마리) 마감</div>
+          <div>• 화요일 이후 스노우러시 열쇠 상자(부스터 11개) 소모</div>
+          <div>• <strong>사막의 함박눈 잠수 5시간</strong> 마감 / 여유 시 메카닉 1,000마리</div>
+        </div>
+      </div>
+    </section>`
+    : "";
+
+  const mobPct = Math.min(100, Math.round((t.weeklyMobs / 35000) * 100));
+  const afkCount = t.afkSlots.filter(Boolean).length;
+  const dvaPct = Math.min(100, Math.round((t.dvaDays / 20) * 100));
+  const arcPct = Math.min(100, Math.round((t.whiteArcsCount / 40) * 100));
+  const mechPct = Math.min(100, Math.round((t.mechanicDays / 14) * 100));
+
+  const secDHtml = showSec("events")
+    ? `
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">❄️ D. 2026 겨울 이벤트 & 레범몬 카운터 (12/17 오픈 기준)</div>
+          <div class="w26-sec-sub">사막에 눈이 내리면 · 스노우러시 · D.Va 긴급 구조 · 화이트 아르크스 통합 관리</div>
+        </div>
+      </div>
+
+      <div class="w26-alert info">
+        <strong>📌 핵심 안내:</strong> 12/17~1/20 구간은 <strong>주간 30,000마리(최소 필수) / 35,000마리(일 5,000마리 풀효율)</strong>, 1/21~2/17 구간은 <strong>주간 30,000마리</strong>로 통합 관리합니다. 보약 버프(스페셜 드링크)는 <strong>일반 월드와 챌린저스 월드 각각 접속해 스탯을 따로 찍을 것!</strong>
+      </div>
+
+      <div class="w26-event-grid">
+        <div class="w26-counter-card">
+          <div class="w26-counter-head">
+            <div>
+              <strong style="font-size:13.5px;">1. 주간 통합 레범몬 게이지</strong>
+              <div class="w26-sec-sub">목요일 주간 자동 초기화 연동</div>
+            </div>
+            <span class="w26-counter-val">${t.weeklyMobs.toLocaleString()} / 35,000마리</span>
+          </div>
+          <div class="w26-progress-track"><div class="w26-progress-fill" style="width:${mobPct}%;"></div></div>
+          <div class="w26-btn-row">
+            <button type="button" class="btn-ghost btn-xs" data-w26-mob="-1000">-1,000</button>
+            <button type="button" class="btn-secondary btn-xs" data-w26-mob="1000">+1,000</button>
+            <button type="button" class="btn-primary btn-xs" data-w26-mob="5000">+5,000 (일일)</button>
+            <button type="button" class="btn-tiny danger" style="margin-left:auto;" data-w26-mob="reset">리셋</button>
+          </div>
+          <div class="w26-milestones">
+            <div class="w26-ms-chip ${t.weeklyMobs >= 10000 ? "reached" : ""}">
+              <strong>10,000마리 ${t.weeklyMobs >= 10000 ? "✓" : ""}</strong>
+              스페셜 드링크 5,000코인+보약25pt &amp; 스노우러시 추가보약
+            </div>
+            <div class="w26-ms-chip ${t.weeklyMobs >= 20000 ? "reached" : ""}">
+              <strong>20,000마리 ${t.weeklyMobs >= 20000 ? "✓" : ""}</strong>
+              스노우러시 열쇠 1차 수령
+            </div>
+            <div class="w26-ms-chip ${t.weeklyMobs >= 30000 ? "reached" : ""}">
+              <strong>30,000마리 ${t.weeklyMobs >= 30000 ? "✓" : ""}</strong>
+              열쇠 30개 완료: VIP급 부스터 10개 + 800배 혹한 부스터 1개
+            </div>
+            <div class="w26-ms-chip ${t.weeklyMobs >= 35000 ? "reached" : ""}">
+              <strong>35,000마리 ${t.weeklyMobs >= 35000 ? "✓" : ""}</strong>
+              D.Va 7일 풀효율 달성
+            </div>
+          </div>
+        </div>
+
+        <div class="w26-counter-card">
+          <div class="w26-counter-head">
+            <div>
+              <strong style="font-size:13.5px;">2. 사막의 함박눈 주간 잠수 트래커</strong>
+              <div class="w26-sec-sub">1시간 단위 토글 · 목요일 초기화</div>
+            </div>
+            <span class="w26-counter-val" style="color:${afkCount >= 5 ? "#34d399" : "#fde68a"};">${afkCount} / 5시간</span>
+          </div>
+          <div class="w26-afk-slots">
+            ${t.afkSlots
+              .map(
+                (on, idx) => `
+              <button type="button" class="w26-afk-btn ${on ? "active" : ""}" data-w26-afk="${idx}">
+                ${idx + 1}시간<br/><small>${on ? "완료 ✓" : "미완료"}</small>
+              </button>`
+              )
+              .join("")}
+          </div>
+          <div class="w26-alert" style="padding:8px 10px;font-size:11.5px;">
+            <strong>⚠️ 미사용 시간 이월 불가!</strong> 수요일 밤 전까지 5시간 마감 필수 · 완료 보상 선택: 솔 에르다 1.5개 vs <strong>솔 에르다 조각 20개</strong>
+          </div>
+        </div>
+
+        <div class="w26-counter-card">
+          <div class="w26-counter-head">
+            <div>
+              <strong style="font-size:13.5px;">3. 단기 이벤트 누적 카운터 (5주 한정)</strong>
+              <div class="w26-sec-sub">12/17(목) ~ 1/20(수)</div>
+            </div>
+            <span class="w26-badge rose">기간 한정</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+              <strong>D.Va 긴급 구조 신호 (일 5,000마리 · 최대 5일 누적)</strong>
+              <strong style="color:#7dd3fc;">${t.dvaDays} / 20일 (${dvaPct}%)</strong>
+            </div>
+            <div class="w26-progress-track"><div class="w26-progress-fill" style="width:${dvaPct}%;"></div></div>
+            <div class="w26-btn-row">
+              <button type="button" class="btn-ghost btn-xs" data-w26-cnt="dvaDays:-1">-1일</button>
+              <button type="button" class="btn-secondary btn-xs" data-w26-cnt="dvaDays:1">+1일</button>
+              <button type="button" class="btn-primary btn-xs" data-w26-cnt="dvaDays:5">+5일</button>
+              <span class="hint-text" style="margin-left:auto;">20일 완료 시 D.Va 풀세트</span>
+            </div>
+          </div>
+          <div style="border-top:1px dashed rgba(148,163,184,0.18);padding-top:8px;">
+            <label class="w26-chk-item ${t.goldrichTicketDaily ? "is-done" : ""}">
+              <input type="checkbox" id="chkW26GoldRich" ${t.goldrichTicketDaily ? "checked" : ""} />
+              <span class="w26-chk-text"><strong>골드리치의 비밀 금고 (일일):</strong> 티켓 1회 첫 응모 → 무료 저금통 부스터(170배) 수령 (황금 일일 / 다이아 주간 응모)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="w26-counter-card">
+          <div class="w26-counter-head">
+            <div>
+              <strong style="font-size:13.5px;">4. 장기 이벤트 누적 출석 카운터 (9주)</strong>
+              <div class="w26-sec-sub">12/17(목) ~ 2/17(수)</div>
+            </div>
+            <span class="w26-badge violet">장기 누적</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+              <strong>화이트 아르크스 (자동 출석 · 주 최대 5회)</strong>
+              <strong style="color:#c4b5fd;">${t.whiteArcsCount} / 40회 (${arcPct}%)</strong>
+            </div>
+            <div class="w26-progress-track"><div class="w26-progress-fill" style="width:${arcPct}%;"></div></div>
+            <div class="w26-btn-row">
+              <button type="button" class="btn-ghost btn-xs" data-w26-cnt="whiteArcsCount:-1">-1회</button>
+              <button type="button" class="btn-secondary btn-xs" data-w26-cnt="whiteArcsCount:1">+1회</button>
+              <button type="button" class="btn-primary btn-xs" data-w26-cnt="whiteArcsCount:5">+5회 (1주)</button>
+              <span class="hint-text" style="margin-left:auto;">8주 완료: 블큐·화에큐 각 20개, 조각 선택권 6개</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;border-top:1px dashed rgba(148,163,184,0.18);padding-top:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+              <strong>메카닉 리마스터 (선택 · 일일 1,000마리)</strong>
+              <strong style="color:#6ee7b7;">${t.mechanicDays} / 14일 (${mechPct}%)</strong>
+            </div>
+            <div class="w26-progress-track"><div class="w26-progress-fill" style="width:${mechPct}%;"></div></div>
+            <div class="w26-btn-row">
+              <button type="button" class="btn-ghost btn-xs" data-w26-cnt="mechanicDays:-1">-1일</button>
+              <button type="button" class="btn-secondary btn-xs" data-w26-cnt="mechanicDays:1">+1일</button>
+              <span class="hint-text" style="margin-left:auto;">1일 D.Va스킨 · 2일 멀티펫 · 4일 체키로이드</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`
+    : "";
+
+  const secEHtml = f === "all" || f === "chars" || f === "roadmap"
+    ? `
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">💰 E. 초기 자금(300억 메소) 집행 & 6석펫 운영 체크리스트</div>
+          <div class="w26-sec-sub">12/17 오픈 초기 자금 배분 및 본섭·챌섭 6석펫 동선</div>
+        </div>
+        <span class="w26-badge amber">예산 300억 메소</span>
+      </div>
+      <div class="w26-chk-list">
+        ${W26_FUNDING_TASKS.map((x) => renderChkItem(x, x.tag)).join("")}
+      </div>
+    </section>`
+    : "";
+
+  const secFHtml = showSec("eunwol")
+    ? `
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">🦊 F. 은월(염박콩) 선데이 메이플 연계 스펙업 체크리스트</div>
+          <div class="w26-sec-sub">보유 현금 0원 → 주보 결정석 + 선데이 + 겨울 코인샵 큐브로 헥사 5.8만 달성</div>
+        </div>
+        <span class="w26-badge emerald">목표: 유챔 SSS + 익스우·노흉 2인 합류</span>
+      </div>
+      <div class="w26-alert danger">
+        <strong>⚠️ 이중 지출 주의:</strong> 에테르넬 3부위(12성·주흔70%작)와 도미네이터 펜던트(15성·0/5작)는 반드시 <strong>아크 이노센트·주문서작을 먼저 완료한 뒤 스타포스 진행</strong>할 것!
+      </div>
+      <div class="w26-priority-grid">
+        ${W26_EUNWOL_GROUPS.map(
+          (g) => `
+          <div class="w26-prio-card">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="w26-badge ${g.badgeCls}">${escapeHtml(g.prio)}</span>
+              <strong style="font-size:13px;">${escapeHtml(g.title)}</strong>
+            </div>
+            <div class="w26-chk-list">
+              ${g.items.map((x) => renderChkItem(x)).join("")}
+            </div>
+          </div>`
+        ).join("")}
+      </div>
+    </section>`
+    : "";
+
+  const secGHtml = showSec("roadmap")
+    ? `
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">🗓️ G. 겨울 시즌 통합 로드맵 타임라인 (2026.12.17 ~ 2027.03.18)</div>
+          <div class="w26-sec-sub">총 13주 시즌 마일스톤 · 오픈 → 2차 업뎃·본섭 3캐릭 완성 → 최종 확정·리프</div>
+        </div>
+      </div>
+      <div class="w26-roadmap-grid">
+        ${W26_ROADMAP_PHASES.map((p) => {
+          const pDone = p.items.filter((i) => checked[i.id]).length;
+          return `
+            <div class="w26-phase-card" style="--w26-phase-color:${p.color};">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                <div>
+                  <strong style="font-size:13.5px;color:var(--text-primary);">${escapeHtml(p.title)}</strong>
+                  <div class="w26-sec-sub" style="margin-top:2px;">${escapeHtml(p.period)}</div>
+                </div>
+                <span class="w26-badge ${pDone === p.items.length ? "emerald" : "sky"}">${pDone} / ${p.items.length}</span>
+              </div>
+              <div class="w26-chk-list">
+                ${p.items.map((x) => renderChkItem(x)).join("")}
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+    </section>`
     : "";
 
   root.innerHTML = `
-    <div class="winter-shell">
-      <!-- Top Hero + Overall Progress + Boss Time Badge + Category Filters -->
-      <section class="winter-hero">
-        <div class="winter-hero-top">
+    <div class="w26-stack">
+      <section class="w26-hero">
+        <div class="w26-hero-top">
           <div>
-            <div class="winter-hero-title">
-              <h2>❄️ 2026 겨울 챌섭 &amp; 유챔 SSS 4캐릭 + 사막에 눈이 내리면 통합 스케줄러</h2>
-              <span class="winter-season-pill">2026.12.17(목) ~ 2027.03.18(목)</span>
-              <span class="winter-dday-pill">${escapeHtml(ddayText)}</span>
-              <span class="winter-boss-time-pill" title="주간 보스 완료 시 남은 시간이 자동 차감됩니다">⏱️ 주간 보스 본섭 5시간 10분 (잔여 ${bossTime.remainLabel}) + 챌섭 아란</span>
-            </div>
-            <p class="section-sub" style="margin-top:4px;">본섭 3캐릭(보마·렌·은월) + 챌섭 아란 + 겨울 이벤트(레범몬·함박눈·D.Va·골드리치·화이트 아르크스·메카닉) 통합 관리 · 목요일 00:00 KST 주간 자동 리셋 및 클라우드 동기화 연동</p>
+            <div class="w26-hero-title">❄️ 2026 겨울 챌섭(레테→히어로 체험 & 본캐 승격 검토) · 유챔 SSS 4캐릭 · 사막에 눈이 내리면</div>
+            <div class="w26-hero-sub">본섭 3캐릭(보마·렌·은월) + 챌섭 1캐릭 유챔 SSS 4캐릭 마스터 플랜 · 클라우드 자동 동기화 연동</div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn-ghost btn-xs" id="btnResetWinterWeeklyTop">🔄 주간 항목 초기화</button>
-            <button type="button" class="btn-ghost btn-xs" id="btnResetWinterAll" style="color:var(--accent-rose);">전체 초기화</button>
+          <div class="w26-hero-badges">
+            <span class="w26-time-badge">⏱️ 주간 보스: 본섭 5시간 10분 (잔여 ${remainMainMins === 0 ? "완료" : formatWinterMinutes(remainMainMins)}) + 챌섭 캐릭</span>
+            <span class="w26-week-badge">🔄 목요일 주차: ${escapeHtml(t.weeklyResetKey)}</span>
+            <button type="button" class="btn-ghost btn-xs" id="btnW26ResetWeekly">주간 항목 수동 초기화</button>
           </div>
         </div>
 
-        <div class="winter-progress-box">
-          <div class="winter-progress-head">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <strong>전체 통합 스케줄러 진행률</strong>
-              <span class="section-sub">${stats.totalDone} / ${stats.totalCount} 완료 (체크리스트 ${stats.checklistDone}/${stats.checklistCount} · 이벤트 트래커 ${stats.byCat.event.done}/${stats.byCat.event.total})</span>
-            </div>
-            <span class="winter-progress-pct">${stats.totalPct}%</span>
+        <div class="w26-overall-bar-wrap">
+          <div class="w26-overall-meta">
+            <span><strong>전체 통합 진행률</strong> (${prog.totalDone} / ${prog.totalCount} 항목 완료)</span>
+            <strong style="color:#7dd3fc;font-size:14px;">${prog.totalPct}%</strong>
           </div>
-          <div class="winter-progress-track">
-            <div class="winter-progress-fill" style="width:${stats.totalPct}%"></div>
-          </div>
-          <div class="winter-cat-stats">
-            <span class="winter-cat-stat-chip">⏱️ 주간 보스 <strong>${stats.byCat.boss.done}/${stats.byCat.boss.total}</strong></span>
-            <span class="winter-cat-stat-chip">❄️ 겨울 이벤트 <strong>${weeklyMobs.toLocaleString()}/35,000 · 잠수 ${afkHours}/5h</strong></span>
-            <span class="winter-cat-stat-chip">💰 자금·6석펫 <strong>${stats.byCat.budget.done}/${stats.byCat.budget.total}</strong></span>
-            <span class="winter-cat-stat-chip">🦊 은월 스펙업 <strong>${stats.byCat.eunwol.done}/${stats.byCat.eunwol.total}</strong></span>
-            <span class="winter-cat-stat-chip">🗓️ 시즌 로드맵 <strong>${stats.byCat.roadmap.done}/${stats.byCat.roadmap.total}</strong></span>
+          <div class="w26-progress-track">
+            <div class="w26-progress-fill" style="width:${prog.totalPct}%;"></div>
           </div>
         </div>
 
-        <div class="winter-filter-bar">
-          <div class="winter-filter-pills" role="tablist" aria-label="카테고리 필터">
-            <button type="button" class="winter-filter-btn ${filter === "all" ? "active" : ""}" data-winter-filter="all">
-              전체 <span class="winter-filter-cnt">${stats.totalPct}%</span>
-            </button>
-            <button type="button" class="winter-filter-btn ${filter === "chars" ? "active" : ""}" data-winter-filter="chars">
-              🏆 4캐릭 현황 <span class="winter-filter-cnt">4</span>
-            </button>
-            <button type="button" class="winter-filter-btn ${filter === "boss" ? "active" : ""}" data-winter-filter="boss">
-              ⏱️ 주간 보스·일정 <span class="winter-filter-cnt">${stats.byCat.boss.done}/${stats.byCat.boss.total}</span>
-            </button>
-            <button type="button" class="winter-filter-btn ${filter === "event" ? "active" : ""}" data-winter-filter="event">
-              ❄️ 겨울 이벤트·레범몬 <span class="winter-filter-cnt">${stats.byCat.event.done}/${stats.byCat.event.total}</span>
-            </button>
-            <button type="button" class="winter-filter-btn ${filter === "eunwol" ? "active" : ""}" data-winter-filter="eunwol">
-              🦊 은월 스펙업 <span class="winter-filter-cnt">${stats.byCat.eunwol.done}/${stats.byCat.eunwol.total}</span>
-            </button>
-            <button type="button" class="winter-filter-btn ${filter === "roadmap" ? "active" : ""}" data-winter-filter="roadmap">
-              🗓️ 시즌 로드맵 <span class="winter-filter-cnt">${stats.byCat.roadmap.done}/${stats.byCat.roadmap.total}</span>
-            </button>
-          </div>
+        <div class="w26-filter-bar">
+          ${filters
+            .map(
+              (flt) =>
+                `<button type="button" class="w26-filter-btn ${f === flt.id ? "active" : ""}" data-w26-filter="${flt.id}">${escapeHtml(flt.label)}</button>`
+            )
+            .join("")}
         </div>
       </section>
 
-      ${sectionAHtml}
-      ${sectionBHtml}
-      ${sectionCHtml}
-      ${sectionDHtml}
-      ${sectionEHtml}
-      ${sectionFHtml}
+      ${secAHtml}
+      ${secBHtml}
+      ${secCHtml}
+      ${secDHtml}
+      ${secEHtml}
+      ${secFHtml}
+      ${secGHtml}
     </div>
   `;
 
-  const refreshWinterPreserveScroll = () => {
-    const prevScroll = root.scrollTop;
+  const saveAndRefresh = () => {
+    const sy = window.scrollY;
     saveExtraStore();
     renderSidebar();
     renderWinterGuideView();
-    root.scrollTop = prevScroll;
+    window.scrollTo(0, sy);
   };
 
-  // Category filter buttons
-  root.querySelectorAll("[data-winter-filter]").forEach((btn) => {
+  root.querySelectorAll("[data-w26-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.winterFilter = btn.dataset.winterFilter || "all";
+      state.winterFilter = btn.dataset.w26Filter;
       renderWinterGuideView();
     });
   });
 
-  // Checklist item toggles
-  root.querySelectorAll("[data-winter-check]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.winterCheck;
-      if (!id) return;
-      if (!state.winterChecklist || typeof state.winterChecklist !== "object") {
-        state.winterChecklist = {};
-      }
-      if (state.winterChecklist[id]) {
-        delete state.winterChecklist[id];
-      } else {
-        state.winterChecklist[id] = true;
-      }
-      refreshWinterPreserveScroll();
+  root.querySelectorAll("[data-w26-chk]").forEach((chk) => {
+    chk.addEventListener("change", () => {
+      state.winterChecklist[chk.dataset.w26Chk] = chk.checked;
+      saveAndRefresh();
     });
   });
 
-  // Weekly mob kill counter buttons
-  root.querySelectorAll("[data-winter-mob-delta]").forEach((btn) => {
+  root.querySelectorAll("[data-w26-job]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const raw = btn.dataset.winterMobDelta;
-      if (raw === "reset") {
-        state.winterTrackers.weeklyMobs = 0;
-      } else {
-        const delta = Number(raw) || 0;
-        const cur = Number(state.winterTrackers.weeklyMobs) || 0;
-        state.winterTrackers.weeklyMobs = Math.max(0, Math.min(35000, cur + delta));
-      }
-      refreshWinterPreserveScroll();
+      t.jobBranch = btn.dataset.w26Job;
+      saveAndRefresh();
+      showToast(`챌섭 직업 상태를 '${getW26JobBadge(t.jobBranch).text}'(으)로 변경했습니다.`, "success");
     });
   });
 
-  // 5-hour AFK toggle blocks
-  root.querySelectorAll("[data-winter-afk-hour]").forEach((btn) => {
+  root.querySelectorAll("[data-w26-pos]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const h = Number(btn.dataset.winterAfkHour) || 0;
-      if (h === 0) {
-        state.winterTrackers.afkHours = 0;
-      } else {
-        const cur = Number(state.winterTrackers.afkHours) || 0;
-        state.winterTrackers.afkHours = cur === h ? h - 1 : h;
-      }
-      refreshWinterPreserveScroll();
+      const nextPos = btn.dataset.w26Pos;
+      t.positionChoice = t.positionChoice === nextPos ? "reviewing" : nextPos;
+      saveAndRefresh();
     });
   });
 
-  // Attendance counters (D.Va, White Arcs, Mechanic)
-  root.querySelectorAll("[data-winter-counter]").forEach((btn) => {
+  root.querySelectorAll("[data-w26-mob]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const key = btn.dataset.winterCounter;
-      const delta = Number(btn.dataset.delta) || 0;
-      const maxVal = Number(btn.dataset.max) || 100;
-      if (!key) return;
-      const cur = Number(state.winterTrackers[key]) || 0;
-      state.winterTrackers[key] = Math.max(0, Math.min(maxVal, cur + delta));
-      refreshWinterPreserveScroll();
+      const val = btn.dataset.w26Mob;
+      if (val === "reset") t.weeklyMobs = 0;
+      else t.weeklyMobs = Math.max(0, Math.min(35000, (Number(t.weeklyMobs) || 0) + Number(val)));
+      saveAndRefresh();
     });
   });
 
-  // Boolean tracker flags (Goldrich daily/weekly, World drink buffs)
-  root.querySelectorAll("[data-winter-flag]").forEach((btn) => {
+  root.querySelectorAll("[data-w26-afk]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const key = btn.dataset.winterFlag;
-      if (!key) return;
-      state.winterTrackers[key] = !state.winterTrackers[key];
-      refreshWinterPreserveScroll();
+      const idx = Number(btn.dataset.w26Afk);
+      t.afkSlots[idx] = !t.afkSlots[idx];
+      t.afkHours = t.afkSlots.filter(Boolean).length;
+      saveAndRefresh();
     });
   });
 
-  // Manual weekly reset button (matches Thursday reset items)
-  const resetWeeklyFn = () => {
-    for (const item of WINTER_WEEKLY_BOSS_ITEMS) {
-      delete state.winterChecklist[item.id];
-    }
-    state.winterTrackers.weeklyMobs = 0;
-    state.winterTrackers.afkHours = 0;
-    state.winterTrackers.goldrichDiamondWeekly = false;
-    state.winterTrackers.drinkMainWorld = false;
-    state.winterTrackers.drinkChallengerWorld = false;
-    state.winterTrackers.weeklyResetKey = getCurrentResetWeekStartKst();
-    refreshWinterPreserveScroll();
-    showToast("주간 보스 · 레범몬 · 잠수 · 주간 보약 항목을 초기화했습니다.", "info");
-  };
-  document.getElementById("btnResetWinterWeeklyTop")?.addEventListener("click", resetWeeklyFn);
-  document.getElementById("btnResetWinterWeeklyPanel")?.addEventListener("click", resetWeeklyFn);
+  document.getElementById("chkW26GoldRich")?.addEventListener("change", (e) => {
+    t.goldrichTicketDaily = e.target.checked;
+    saveAndRefresh();
+  });
 
-  // Full winter scheduler reset
-  document.getElementById("btnResetWinterAll")?.addEventListener("click", () => {
-    if (!confirm("2026 겨울 챌섭 · 이벤트 통합 스케줄러의 모든 체크리스트와 누적 카운터를 초기화할까요?")) return;
-    state.winterChecklist = {};
-    state.winterTrackers = {
-      weeklyResetKey: getCurrentResetWeekStartKst(),
-      dailyResetKey: getKstDateString(0),
-      weeklyMobs: 0,
-      afkHours: 0,
-      dvaDays: 0,
-      whiteArcsCount: 0,
-      mechanicDays: 0,
-      goldrichTicketDaily: false,
-      goldrichGoldDaily: false,
-      goldrichDiamondWeekly: false,
-      drinkMainWorld: false,
-      drinkChallengerWorld: false,
-    };
-    refreshWinterPreserveScroll();
-    showToast("겨울 통합 스케줄러 전체 상태를 초기화했습니다.", "info");
+  root.querySelectorAll("[data-w26-cnt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [field, deltaStr] = btn.dataset.w26Cnt.split(":");
+      const maxMap = { dvaDays: 20, whiteArcsCount: 40, mechanicDays: 14 };
+      t[field] = Math.max(0, Math.min(maxMap[field] || 999, (Number(t[field]) || 0) + Number(deltaStr)));
+      saveAndRefresh();
+    });
+  });
+
+  document.getElementById("btnW26ResetWeekly")?.addEventListener("click", () => {
+    if (!confirm("이번 주 주간 보스 체크, 주간 레범몬(0마리), 사막의 함박눈 잠수(0시간)를 초기화할까요?")) return;
+    for (const wb of W26_WEEKLY_BOSSES) delete state.winterChecklist[wb.id];
+    t.weeklyMobs = 0;
+    t.afkHours = 0;
+    t.afkSlots = [false, false, false, false, false];
+    saveAndRefresh();
+    showToast("주간 항목을 초기화했습니다.", "info");
   });
 }
 
