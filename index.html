@@ -78,8 +78,28 @@ button, input, select {
   background: rgba(15, 22, 37, 0.92);
   border-right: 1px solid var(--border-subtle);
   padding: 18px 14px 14px;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
   backdrop-filter: blur(12px);
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 99px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
 }
 
 .brand {
@@ -126,10 +146,9 @@ button, input, select {
 }
 
 .nav-characters-section {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 
 .nav-label-row {
@@ -226,12 +245,11 @@ button, input, select {
 
 /* Character Sidebar List */
 .char-nav-list {
-  flex: 1;
-  overflow-y: auto;
+  flex: 0 0 auto;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-right: 2px;
 }
 
 .char-nav-btn {
@@ -331,7 +349,8 @@ button, input, select {
 
 /* Sidebar Footer */
 .sidebar-footer {
-  margin-top: 12px;
+  margin-top: auto;
+  flex-shrink: 0;
   padding-top: 12px;
   border-top: 1px solid var(--border-subtle);
   display: flex;
