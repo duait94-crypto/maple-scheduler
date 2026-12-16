@@ -6010,6 +6010,35 @@ button, input, select {
   .w26-char-grid, .w26-stepper, .w26-event-grid, .w26-priority-grid, .w26-routine-grid, .w26-milestones { grid-template-columns: 1fr; }
 }
 
+
+.w26-job-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.w26-job-card {
+  background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.2);
+  border-top: 3px solid var(--w26-job-accent, #38bdf8); border-radius: 13px; padding: 13px 14px;
+  display: flex; flex-direction: column; gap: 8px; transition: border-color 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+.w26-job-card.status-final { border-color: rgba(52, 211, 153, 0.72); box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35); background: rgba(16, 185, 129, 0.08); }
+.w26-job-card.status-trial { border-color: rgba(56, 189, 248, 0.65); background: rgba(56, 189, 248, 0.07); }
+.w26-job-card.status-drop { opacity: 0.48; }
+.w26-job-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.w26-job-name { font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
+.w26-job-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.w26-job-select {
+  background: rgba(9, 13, 22, 0.85); border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 7px;
+  color: var(--text-primary); font-size: 11.5px; font-weight: 700; padding: 4px 7px; cursor: pointer;
+}
+.w26-job-procon { font-size: 11.5px; line-height: 1.48; color: var(--text-secondary); display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.w26-job-pro { color: #a7f3d0; font-weight: 700; }
+.w26-job-con { color: #fda4af; font-weight: 700; }
+.w26-job-memo {
+  width: 100%; background: rgba(9, 13, 22, 0.78); border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px; color: var(--text-primary); font-size: 11.5px; padding: 6px 8px;
+}
+.w26-job-memo:focus { outline: none; border-color: rgba(56, 189, 248, 0.65); }
+.w26-step-select-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+@media (max-width: 1200px) { .w26-job-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .w26-job-grid { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -12926,7 +12955,7 @@ function renderTopbarHeader() {
   } else if (state.activeView === "__winter__") {
     pill.textContent = "2026 겨울 · 유챔 · 이벤트";
     pill.classList.add("winter-pill");
-    title.textContent = "2026 겨울 챌섭 & 유챔 SSS 4캐릭 + 사막에 눈이 내리면 통합 스케줄러";
+    title.textContent = "2026 겨울 챌섭(4직업 비교·결정) · 은월 유챔 SSS 5단계 · 사막에 눈이 내리면 통합 스케줄러";
   } else if (state.activeView === "__exp__") {
     pill.textContent = "성장 추이";
     pill.classList.add("exp-pill");
@@ -12959,118 +12988,162 @@ function renderTopbarHeader() {
 }
 
 // =========================================================================
-// 2026 Winter Challengers (Lete->Hero Trial & Main Review) · Union Champion SSS 4-Char Integrated Scheduler
+// 2026 Winter Challengers (4-Job Compare & Main Review) · Eunwol SSS 5-Stage · Desert Snowfall Scheduler
 // =========================================================================
+
+const W26_CANDIDATE_JOBS = [
+  {
+    id: "hero",
+    name: "히어로",
+    short: "히어로",
+    accent: "#fb7185",
+    meta: "STR 전사 / A티어 · 7만 DPS 106.87%",
+    pros: "단순·직관적 주력기, 9월 패치 돌진 캔슬·상향으로 쾌적한 보스전, 챌섭 민심 최상위 국밥 픽",
+    cons: "최소 2초 쿨뚝 권장, 힘(STR) 템값 부담, 인스팅트 중 딜 누수 주의",
+  },
+  {
+    id: "aran",
+    name: "아란",
+    short: "아란",
+    accent: "#38bdf8",
+    meta: "STR 전사 / S티어 · 7만 DPS 106.58%",
+    pros: "고스펙(Q3 11위)·저스펙(7위)·수로(3위) 전 구간 일관성 최강, 초압축 극딜 + 흡혈 + 스탯뚝 호환",
+    cons: "콤보·아드레날린 게이지 관리로 4직업 중 손 피로도 최상, 힘(STR) 템값 부담",
+  },
+  {
+    id: "lete",
+    name: "레테",
+    short: "레테",
+    accent: "#a78bfa",
+    meta: "INT 마법사 / 최대값 8위 · 7만 DPS 103.37%",
+    pros: "소환수 자동 공격 기반 극강 딸깍 편의성, 8방향 대각선 텔포·10회 상태이상 방어·사냥 원탑",
+    cons: "낮은 평균 체급(Q3 39위) 및 재사용(어빌 필수) 편차, 최소 3초 쿨뚝 권장, 폭등한 인트(INT) 템값, 마법사 텔포 이질감",
+  },
+  {
+    id: "mechanic",
+    name: "리마스터 메카닉",
+    short: "메카닉",
+    accent: "#34d399",
+    meta: "DEX 해적 / 12/17 본섭 재측정 필요",
+    pros: "역대급 비주얼·염색·D.Va 콜라보 스킨(전용 이펙트/성우), 탱크 단일화·오리진 즉발화·20초 쿨 정렬, 덱스 해적 템값 가성비",
+    cons: "12/17 본섭 패치 후 최종 실전 체급 미확정, 다다익쿨(고쿨뚝) 성향 잔존 여부 확인 필요",
+  },
+];
+
+const W26_WORKFLOW_STEPS = {
+  step0: [
+    { id: "wf4_s0_1", text: "본섭에서 메카닉 리마스터 이벤트(9주 중 14일, 일 1,000마리)를 돌리며 D.Va 스킨 획득 + 리마스터 조작감 및 커뮤니티 본섭 전분·고쿨뚝 평가 확인 (챌섭 무료 직변권 아끼기)" },
+  ],
+  step1: [
+    { id: "wf4_s1_1", text: "1차 스타트 직업 선택·생성 및 하이퍼 버닝 MAX(260) · 아이템 버닝 PLUS 장착 (일반 고스펙 템 구매 보류)" },
+    { id: "wf4_s1_2", text: "에메랄드 티어까지 보스·사냥 실전 플레이 후 위 4직업 평가 카드에 조작감·피로도 기록" },
+  ],
+  step2: [
+    { id: "wf4_s2_1", text: "에메랄드 티어 보상 「챌린저스 직업 변경 세트 (1회차)」 사용해 2순위 후보(예: 레테→히어로 또는 검증된 메카닉/아란)로 전환 (HEXA 재화 환급 + 제네시스 무기 체인지 스크롤 + 아이템 버닝 PLUS 무료 재지급)" },
+    { id: "wf4_s2_2", text: "2차 후보 보스전 실전 체험 및 1차 직업과 비교 평가" },
+  ],
+  step3: [
+    { id: "wf4_s3_1", text: "선택지 A: 현재 2차 체험 직업 최종 확정 (마스터 티어 2회차 무료 직변권 미사용 보존)" },
+    { id: "wf4_s3_2", text: "선택지 B: 마스터 티어 「챌린저스 직업 변경 세트 (2회차)」 사용해 1차 직업 복귀 또는 제3의 후보(리마 메카닉/아란 등)로 최종 확정 + 아이템 버닝 재지급 (2027.03.17 마감 전)" },
+    { id: "wf4_s3_3", text: "확정 직업 맞춤형 본격 고스펙 장비 투자 개시 (히어로 2초뚝 / 아란 스탯뚝 / 레테 3초뚝+재사용 / 메카닉 본섭 정석 세팅)" },
+  ],
+  step4: [
+    { id: "wf4_s4_1", text: "그랜드마스터 티어 달성 및 영구 솔 야누스 스킬 강화권(Lv.20) 확보" },
+  ],
+};
+
+const W26_EUNWOL_5STAGES = [
+  {
+    stage: "0단계",
+    title: "보유 재화 즉시 투입 (메소 0원 / 목표 헥사 5.1만~5.2만)",
+    badgeCls: "emerald",
+    items: [
+      { id: "ew5_0_1", text: "인벤토리 보유 솔 에르다 조각 2,065개 즉시 전량 소모" },
+      { id: "ew5_0_2", text: "공용 코어 솔 헤카테 Lv.1(125조각) 선개방" },
+      { id: "ew5_0_3", text: "Lv.1 5차 강화 코어 4종(귀문진·정령집속·진 귀참·파쇄연권) Lv.9~14 우선 강화 후 주력 마스터리 배분" },
+      { id: "ew5_0_4", text: "매주 사막의 함박눈 잠수맵 보상(솔 에르다 조각 20개) 은월 수급" },
+    ],
+  },
+  {
+    stage: "1단계",
+    title: "주문서작 정상화 (주흔 피버 / 주문의 흔적 반값 선데이)",
+    badgeCls: "sky",
+    items: [
+      { id: "ew5_1_1", text: "에테르넬 상의(파이렛코트, 12성·주흔70%) 아크 이노센트 → 주흔 30%작 완료" },
+      { id: "ew5_1_2", text: "에테르넬 하의(파이렛팬츠, 12성·주흔70%) 아크 이노센트 → 주흔 30%작 완료 (모자 12성·주흔30%작 유지)" },
+      { id: "ew5_1_3", text: "도미네이터 펜던트(15성·0/5작) 파편작(5/5작) 완료" },
+    ],
+  },
+  {
+    stage: "2단계",
+    title: "스타포스 체급 확보 (스타포스 30% 할인 / 샤타 선데이)",
+    badgeCls: "amber",
+    items: [
+      { id: "ew5_2_1", text: "작 완료된 에테르넬 3부위(모자·상의·하의) 12성 → 17~18성 달성" },
+      { id: "ew5_2_2", text: "파편작 완료된 도미네이터 펜던트 15성 → 17~18성 달성" },
+      { id: "ew5_2_3", text: "기존 17성 장신구·방어구 순차적 18성 정리 (spec-order 상위 28개 구간)" },
+    ],
+  },
+  {
+    stage: "3단계",
+    title: "겨울 무료 큐브 집중 투자 (미라클 타임 / 큐브 선데이 + 코인샵)",
+    badgeCls: "violet",
+    items: [
+      { id: "ew5_3_1", text: "spec-order 전체 1순위: 보조무기(블랙 여우구슬) 에디셔널(현재 에픽) → 공% 유효 옵션 (화이트 아르크스 화에큐 20개 + 보스 코인샵 주간 리필 활용)" },
+      { id: "ew5_3_2", text: "에테르넬 3부위(현재 에픽: 모자 8.4% / 상의 10.4% / 하의 15.9%) 유니크 이상(STR 15~21%+) 등업 (화이트 아르크스 카르마 블큐 20개 + 보스 코인샵 주간 리필 활용)" },
+    ],
+  },
+  {
+    stage: "4단계",
+    title: "내실·반지 마무리 & 유챔 SSS 클리어 (목표 헥사 5.8만)",
+    badgeCls: "rose",
+    items: [
+      { id: "ew5_4_1", text: "어센틱 심볼 레벨업: 카르시온(Lv.3→4→5), 오디움·도원경·아르테리아(Lv.6→7)" },
+      { id: "ew5_4_2", text: "1/21 어셈블 스킬(신규 6차) & HEXA 스탯 IV 개방" },
+      { id: "ew5_4_3", text: "이벤트 링(이터널 플레임 링) → 22성 마이스터링 등 교체" },
+      { id: "ew5_4_4", text: "노말 칼로스 20분 이내 솔격(유챔 SSS 달성) 및 노흉·익스우 2인 파티 합류" },
+    ],
+  },
+];
 
 const W26_WEEKLY_BOSSES = [
   { id: "wb_duo", text: "[2인격 파티] 보마 & 렌 — 노말 흉성 · 익스트림 스우", mins: 60, timeLabel: "1시간" },
   { id: "wb_bm", text: "[보마] 잔여 주간 보스 솔격", mins: 90, timeLabel: "1시간 30분" },
   { id: "wb_ren", text: "[렌] 잔여 주간 보스 솔격", mins: 90, timeLabel: "1시간 30분" },
   { id: "wb_eunwol", text: "[은월] 주간 보스 전체", mins: 70, timeLabel: "1시간 10분" },
-  { id: "wb_chal", text: "[챌섭 레테/히어로] 주간 보스 & 시즌 보스 '힐데'", mins: 0, timeLabel: "챌섭 주보" },
-  { id: "wb_coin", text: "[보스 코인샵] 아르크스의 보안관 주간 리필 카르마 블큐·화에큐 구매", mins: 0, timeLabel: "주간 리필" },
+  { id: "wb_chal", text: "[챌섭 캐릭] 주간 보스 & 시즌 보스 '힐데'", mins: 0, timeLabel: "챌섭 주보" },
+  { id: "wb_coin", text: "[보스 코인샵] 아르크스의 보안관 주간 리필 카르마 블큐·화에큐 구매 (은월 투입)", mins: 0, timeLabel: "주간 리필" },
 ];
-
-const W26_WORKFLOW_TASKS = {
-  step1: [
-    { id: "wf_s1_1", text: "레테 생성, 하이퍼 버닝 MAX(260) · 아이템 버닝 PLUS 장착 (7만 표 103.37% / 소환수 자동 공격 기반)" },
-    { id: "wf_s1_2", text: "에메랄드 티어까지 보스·사냥 직접 플레이하며 마법사 텔포·체공 조작감과 소환수 딜 구조 점검" },
-  ],
-  step2: [
-    { id: "wf_s2_1", text: "에메랄드 티어 보상 「챌린저스 직업 변경 세트 (1회차)」 수령 및 히어로 전직 (HEXA 재화 환급 + 제네시스 무기 체인지 스크롤 포함)" },
-    { id: "wf_s2_2", text: "아이템 버닝 PLUS 장비 히어로(STR 전사)용으로 무료 재지급 수령 후 6차 코어 재분배" },
-    { id: "wf_s2_3", text: "보스전 직접 플레이하며 단순 주력기·돌진 캔슬·플래시 점프 조작감과 체급(106.87%) 체감 비교" },
-  ],
-  step3A: [
-    { id: "wf_s3a_1", text: "히어로 최종 유지 확정 (마스터 티어 2회차 무료 직변권 미사용 보존)" },
-    { id: "wf_s3a_2", text: "STR 전사 본격 고스펙 투자 개시 (최소 2초 쿨뚝 고려, 리레/컨티 세팅 → 유챔 SSS 및 노흉·익스우 2인 컷 목표)" },
-  ],
-  step3B: [
-    { id: "wf_s3b_1", text: "마스터 티어 보상 「챌린저스 직업 변경 세트 (2회차)」 사용해 레테로 복귀 확정 (2027.03.17 마감 전 필수)" },
-    { id: "wf_s3b_2", text: "아이템 버닝 PLUS 장비 레테(INT 마법사)용으로 재지급 수령 후 6차 코어 재분배" },
-    { id: "wf_s3b_3", text: "INT 마법사 본격 고스펙 투자 개시 (2~3초 쿨뚝 + 컨티 4렙·웨펍-I 4렙 조합 + 재사용 어빌리티 → 유챔 SSS 및 노흉·익스우 2인 컷 목표)" },
-  ],
-  step4: [
-    { id: "wf_s4_1", text: "그랜드마스터 티어 달성 및 영구 솔 야누스 스킬 강화권(Lv.20) 확보 (야누스 매몰 비용 격차 해소)" },
-    { id: "wf_s4_2", text: "확정된 챌섭 직업으로 상위 보스(노칼·익스우·노흉) 실전 딜·손맛을 zI존효박(보마)와 비교 평가" },
-  ],
-};
 
 const W26_FUNDING_TASKS = [
-  { id: "fd_pet", text: "자석펫 1기 추가 구매 (약 150~170억 메소): 12/17 자석펫 물량 공급 시 구매해 6석펫(3석펫 × 2세트) 완성", tag: "150~170억" },
+  { id: "fd_pet", text: "자석펫 1기 추가 구매 (약 150~170억 메소): 12/17 콜라보 자석펫 물량 공급 시 구매해 6석펫(3석펫 × 2세트) 완성", tag: "150~170억" },
   { id: "fd_pass", text: "잔여 메소 현금화 & 챌섭 패스 구매 (약 130~150억 메소): 메소마켓 전환 후 챌린저스 패스(EXP 패스 2만 + 프리미엄 패스 2만 = 총 4만 캐시) 구매", tag: "총 4만 캐시" },
-  { id: "fd_route", text: "6석펫 배치 동선: 본섭 zI존효박(보마) 3석펫 고정 / 나머지 3석펫은 자석펫 이동권으로 챌섭 레테/히어로 육성 (리프 후 새 본캐 승격 시 챌섭 캐릭 3석펫 유지, 보마 본캐 유지 시 은월 인계 가능)", tag: "6석펫 동선" },
-];
-
-const W26_EUNWOL_GROUPS = [
-  {
-    prio: "0순위",
-    title: "보유 재화 즉시 투입 (메소 0원)",
-    badgeCls: "emerald",
-    items: [
-      { id: "ew_0_1", text: "인벤토리 보유 솔 에르다 조각 2,065개 즉시 소모 (솔 헤카테 Lv.1 125조각 + Lv.1 5차 강화코어 4종 Lv.9~14 + 주력 마스터리)" },
-    ],
-  },
-  {
-    prio: "1순위",
-    title: "주흔 피버 / 주문의 흔적 반값 선데이",
-    badgeCls: "sky",
-    items: [
-      { id: "ew_1_1", text: "에테르넬 상의·하의(12성·주흔70%작) 아크 이노센트 → 주흔 30%작 완료 (모자는 주흔30%작 유지)" },
-      { id: "ew_1_2", text: "도미네이터 펜던트(15성·0/5작) 파편작(5/5작) 완료" },
-    ],
-  },
-  {
-    prio: "2순위",
-    title: "스타포스 30% 할인 / 샤이닝 스타포스 선데이",
-    badgeCls: "amber",
-    items: [
-      { id: "ew_2_1", text: "작 완료된 에테르넬 3부위 & 도미네이터 펜던트 17~18성 달성" },
-    ],
-  },
-  {
-    prio: "3순위",
-    title: "미라클 타임 / 큐브 선데이 + 겨울 이벤트 카르마 큐브",
-    badgeCls: "violet",
-    items: [
-      { id: "ew_3_1", text: "에테르넬 3부위(현재 에픽) 유니크 이상 등업 (화이트 아르크스 각 20개 + 보스 코인샵 주간 리필)" },
-      { id: "ew_3_2", text: "보조무기(블랙 여우구슬, spec-order 1순위) 에디셔널(현재 에픽) → 공% 유효 옵션 확보" },
-    ],
-  },
-  {
-    prio: "4순위",
-    title: "내실 & 헥사 5.8만 마무리",
-    badgeCls: "rose",
-    items: [
-      { id: "ew_4_1", text: "어센틱 심볼 레벨업 (카르시온 Lv.3→4, 오디움·도원경·아르테리아 Lv.6→7) + 17성 장비 18성 정리" },
-      { id: "ew_4_2", text: "이벤트 링(이터널 플레임 링) → 22성 마이스터링 등 교체" },
-    ],
-  },
+  { id: "fd_route", text: "6석펫 배치 동선: 본섭 zI존효박(보마) 3석펫 고정 / 나머지 3석펫은 자석펫 이동권으로 챌섭 캐릭 육성 (리프 후 새 본캐 승격 시 챌섭 캐릭 유지, 보마 본캐 유지 시 은월 인계 가능)", tag: "6석펫 동선" },
 ];
 
 const W26_ROADMAP_PHASES = [
   {
     id: "phase1",
     color: "#38bdf8",
-    title: "1단계: 오픈 · 레테 스타트 & 단기 이벤트 집중",
+    title: "1단계: 오픈 · 4직업 검증 시작 & 은월 0~2단계",
     period: "12/17(목) ~ 1/20(수) · 5주",
     items: [
-      { id: "rm_1_1", text: "[자금] 300억 집행(자석펫 + 챌섭 패스) 및 6석펫 세팅 완료" },
-      { id: "rm_1_2", text: "[챌섭 Step 1] 레테 생성, 아이템 버닝 PLUS 장착(일반 장비 구매 보류), 에메랄드 티어 향해 육성" },
-      { id: "rm_1_3", text: "[이벤트] D.Va 20일치 달성(풀세트) & 골드리치 매일 첫 응모 저금통 부스터 활용" },
-      { id: "rm_1_4", text: "[본섭] zI존효박(보마) 현상유지(292 한계 수련 활용) / 은월 2,065조각 소모 + 선데이 에테르넬 정리(헥사 5.2~5.4만) / 렌(109%) 유챔 SSS 연습 모드 테스트" },
+      { id: "rm4_1_1", text: "[자금] 300억 집행(자석펫 + 챌섭 패스) 및 6석펫 세팅 완료" },
+      { id: "rm4_1_2", text: "[챌섭 Step 0~1] 챌섭 1차 스타트 직업 육성(아이템 버닝 PLUS 유지) + 본섭 메카닉 14일 이벤트로 리마스터 조작감·본섭 전분 검증" },
+      { id: "rm4_1_3", text: "[은월 0~2단계] 보유 2,065조각 즉시 소모 → 선데이 맞춰 에테르넬·도미 작 완료 후 17~18성 진행 (헥사 5.2~5.4만)" },
+      { id: "rm4_1_4", text: "[본섭/이벤트] 렌(109%) 유챔 SSS 연습 테스트 / D.Va 20일치 & 골드리치 매일 첫 응모 저금통 부스터 활용" },
     ],
   },
   {
     id: "phase2",
     color: "#a78bfa",
-    title: "2단계: 2차 업데이트 · 히어로 체험 & 본섭 3캐릭 완성",
+    title: "2단계: 2차 업데이트 · 무료 직변 체험 & 본섭 3캐릭 완성",
     period: "1/21(목) ~ 2/17(수) · 4주",
     items: [
-      { id: "rm_2_1", text: "[공통] 1/21 어셈블 스킬(신규 6차) 및 HEXA 스탯 IV 개방" },
-      { id: "rm_2_2", text: "[챌섭 Step 2] 에메랄드 티어 달성 시 무료 직변 1회차로 히어로 전환 체험 (아이템 버닝 재지급)" },
-      { id: "rm_2_3", text: "[본섭] 렌 유챔 SSS 클리어 & 은월 헥사 5.8만 달성 후 유챔 SSS 클리어 (본섭 3캐릭 완성)" },
-      { id: "rm_2_4", text: "[이벤트] 화이트 아르크스 40회(8주), 스노우러시 8주, 메카닉 리마스터 14일치 최종 수령 (2/17 종료)" },
+      { id: "rm4_2_1", text: "[공통] 1/21 어셈블 스킬(신규 6차) 및 HEXA 스탯 IV 개방" },
+      { id: "rm4_2_2", text: "[챌섭 Step 2] 에메랄드 티어 달성 시 무료 직변 1회차로 2순위 후보 전환 체험 (아이템 버닝 무료 재지급)" },
+      { id: "rm4_2_3", text: "[본섭 3캐릭 완성] 렌 유챔 SSS 클리어 & 은월 3~4단계(무료 큐브·심볼·22성 반지) 마무리 후 은월 유챔 SSS 클리어" },
+      { id: "rm4_2_4", text: "[이벤트] 화이트 아르크스 40회(8주), 스노우러시 8주, 메카닉 리마스터 14일치 최종 수령 (2/17 종료)" },
     ],
   },
   {
@@ -13079,10 +13152,10 @@ const W26_ROADMAP_PHASES = [
     title: "3단계: 직업·본캐 최종 확정 · 고스펙 투자 & 리프",
     period: "2/18(목) ~ 3/18(목) · 4주",
     items: [
-      { id: "rm_3_1", text: "[챌섭 Step 3] 히어로 유지 확정 또는 마스터 티어 무료 직변 2회차로 레테 복귀 확정 (3/17 마감 전)" },
-      { id: "rm_3_2", text: "[챌섭 Step 4] 그랜드마스터 티어 달성(영구 솔 야누스 Lv.20 강화권 확보) 후 챌섭 캐릭 새 본캐 승격 vs 보마 본캐 유지 최종 결정" },
-      { id: "rm_3_3", text: "[챌섭 고스펙] 확정된 직업·포지션에 맞춰 장비 투자 → 노말 칼로스 20분 이내 솔격 (4번째 유챔 SSS 최종 달성) 및 노흉·익스우 2인 라인업 합류" },
-      { id: "rm_3_4", text: "[공통] 챌린저스 월드 리프 준비 및 본섭 정착 세팅" },
+      { id: "rm4_3_1", text: "[챌섭 Step 3] 최종 직업 확정 (2차 체험 유지 또는 마스터 티어 무료 직변 2회차 사용, 3/17 마감 전)" },
+      { id: "rm4_3_2", text: "[챌섭 Step 4] 그랜드마스터 티어 달성(영구 솔 야누스 Lv.20 강화권) 후 챌섭 캐릭 새 본캐 승격 vs 보마 본캐 유지 최종 결정" },
+      { id: "rm4_3_3", text: "[챌섭 고스펙] 확정 직업에 맞춰 본격 장비 투자 → 노말 칼로스 20분 이내 솔격 (4번째 유챔 SSS 완성) 및 노흉·익스우 2인 라인업 합류" },
+      { id: "rm4_3_4", text: "[공통] 챌린저스 월드 리프 준비 및 본섭 정착 세팅" },
     ],
   },
 ];
@@ -13096,7 +13169,15 @@ function ensureWinterTrackerResets(autoSave = true) {
     const legacyHrs = Math.max(0, Math.min(5, Number(t.afkHours) || 0));
     t.afkSlots = [0, 1, 2, 3, 4].map((i) => i < legacyHrs);
   }
-  if (!t.jobBranch) t.jobBranch = "trial_lete";
+  if (!t.jobEvals || typeof t.jobEvals !== "object") t.jobEvals = {};
+  for (const job of W26_CANDIDATE_JOBS) {
+    if (!t.jobEvals[job.id] || typeof t.jobEvals[job.id] !== "object") {
+      t.jobEvals[job.id] = { status: "candidate", memo: "" };
+    }
+  }
+  if (typeof t.firstTrialJob !== "string") t.firstTrialJob = "";
+  if (typeof t.secondTrialJob !== "string") t.secondTrialJob = "";
+  if (typeof t.finalJob !== "string") t.finalJob = "";
   if (!t.positionChoice) t.positionChoice = "reviewing";
   if (typeof t.weeklyMobs !== "number") t.weeklyMobs = Number(t.weeklyMobs) || 0;
   if (typeof t.dvaDays !== "number") t.dvaDays = Number(t.dvaDays) || 0;
@@ -13147,11 +13228,25 @@ function formatWinterMinutes(min) {
   return `${rem}분`;
 }
 
-function getW26JobBadge(branch) {
-  if (branch === "fixed_hero") return { text: "직업 확정: 히어로", cls: "rose" };
-  if (branch === "fixed_lete") return { text: "직업 확정: 레테", cls: "violet" };
-  if (branch === "trial_hero") return { text: "체험 중(히어로)", cls: "amber" };
-  return { text: "체험 중(레테)", cls: "sky" };
+function getW26JobNameById(id) {
+  return W26_CANDIDATE_JOBS.find((j) => j.id === id)?.name || "";
+}
+
+function getW26DynamicJobBadge(t) {
+  const finalCard = W26_CANDIDATE_JOBS.find((j) => t.jobEvals?.[j.id]?.status === "final");
+  const finalId = t.finalJob || finalCard?.id || "";
+  if (finalId) {
+    return { text: `최종 확정: ${getW26JobNameById(finalId)}`, cls: "emerald" };
+  }
+  if (t.secondTrialJob) {
+    return { text: `2차 체험 중 (${getW26JobNameById(t.secondTrialJob)})`, cls: "amber" };
+  }
+  const trialCard = W26_CANDIDATE_JOBS.find((j) => t.jobEvals?.[j.id]?.status === "trial");
+  if (t.firstTrialJob || trialCard) {
+    const nm = getW26JobNameById(t.firstTrialJob || trialCard.id);
+    return { text: `1차 체험 중 (${nm})`, cls: "sky" };
+  }
+  return { text: "후보 고민 중", cls: "violet" };
 }
 
 function getW26PosBadge(pos) {
@@ -13163,15 +13258,15 @@ function getW26PosBadge(pos) {
 function getWinterChecklistStats() {
   ensureWinterTrackerResets(false);
   const checked = state.winterChecklist || {};
-  const t = state.winterTrackers || {};
   const ids = [
-    ...W26_WORKFLOW_TASKS.step1.map((x) => x.id),
-    ...W26_WORKFLOW_TASKS.step2.map((x) => x.id),
-    ...(t.jobBranch === "fixed_lete" ? W26_WORKFLOW_TASKS.step3B : W26_WORKFLOW_TASKS.step3A).map((x) => x.id),
-    ...W26_WORKFLOW_TASKS.step4.map((x) => x.id),
+    ...W26_WORKFLOW_STEPS.step0.map((x) => x.id),
+    ...W26_WORKFLOW_STEPS.step1.map((x) => x.id),
+    ...W26_WORKFLOW_STEPS.step2.map((x) => x.id),
+    ...W26_WORKFLOW_STEPS.step3.map((x) => x.id),
+    ...W26_WORKFLOW_STEPS.step4.map((x) => x.id),
+    ...W26_EUNWOL_5STAGES.flatMap((g) => g.items.map((x) => x.id)),
     ...W26_WEEKLY_BOSSES.map((x) => x.id),
     ...W26_FUNDING_TASKS.map((x) => x.id),
-    ...W26_EUNWOL_GROUPS.flatMap((g) => g.items.map((x) => x.id)),
     ...W26_ROADMAP_PHASES.flatMap((p) => p.items.map((x) => x.id)),
   ];
   const totalDone = ids.filter((id) => Boolean(checked[id])).length;
@@ -13186,7 +13281,7 @@ function getWinterChecklistStats() {
 function renderWinterGuideView() {
   ensureWinterTrackerResets(true);
   const root = document.getElementById("contentRoot");
-  const validFilters = new Set(["all", "chars", "workflow", "weekly", "events", "eunwol", "roadmap"]);
+  const validFilters = new Set(["all", "chars", "workflow", "eunwol", "weekly", "events", "roadmap"]);
   const f = validFilters.has(state.winterFilter) ? state.winterFilter : "all";
   const t = state.winterTrackers;
   const checked = state.winterChecklist || {};
@@ -13202,7 +13297,7 @@ function renderWinterGuideView() {
   const doneMainMins = W26_WEEKLY_BOSSES.reduce((s, b) => s + (checked[b.id] ? b.mins : 0), 0);
   const remainMainMins = Math.max(0, totalMainMins - doneMainMins);
 
-  const jobBadge = getW26JobBadge(t.jobBranch);
+  const jobBadge = getW26DynamicJobBadge(t);
   const posBadge = getW26PosBadge(t.positionChoice);
   const showSec = (key) => f === "all" || f === key;
 
@@ -13216,14 +13311,20 @@ function renderWinterGuideView() {
       </label>`;
   };
 
+  const buildJobOpts = (selectedId) =>
+    `<option value="">— 미선택 —</option>` +
+    W26_CANDIDATE_JOBS.map(
+      (j) => `<option value="${j.id}" ${j.id === selectedId ? "selected" : ""}>${escapeHtml(j.name)}</option>`
+    ).join("");
+
   const kstDow = new Date(Date.now() + 9 * 3600 * 1000).getUTCDay();
   const filters = [
     { id: "all", label: "전체" },
     { id: "chars", label: "4캐릭 현황" },
-    { id: "workflow", label: "챌섭 직업·본캐 결정" },
+    { id: "workflow", label: "챌섭 4직업 고민·결정" },
+    { id: "eunwol", label: "은월 SSS 5단계" },
     { id: "weekly", label: "주간 보스·일정" },
     { id: "events", label: "겨울 이벤트·레범몬" },
-    { id: "eunwol", label: "은월 스펙업" },
     { id: "roadmap", label: "시즌 로드맵" },
   ];
 
@@ -13231,13 +13332,14 @@ function renderWinterGuideView() {
   const renAvatar = findAvatar(["염박콩이"]);
   const ewAvatar = findAvatar(["염박콩"]);
 
+  // --- Section A: 4-Char SSS Goal Grid ---
   const secAHtml = showSec("chars")
     ? `
     <section class="w26-section">
       <div class="w26-sec-head">
         <div>
           <div class="w26-sec-title">🏆 A. 유챔 SSS 4캐릭 목표 현황</div>
-          <div class="w26-sec-sub">본섭 3캐릭(보마·렌·은월) + 2026 겨울 챌섭 신규 캐릭(레테→히어로 체험 후 최종 확정)</div>
+          <div class="w26-sec-sub">본섭 3캐릭(보마·렌·은월) + 챌섭 4번째 유챔(히어로·아란·레테·리마스터 메카닉 중 최종 결정)</div>
         </div>
         <span class="w26-badge emerald">목표: 유니온 챔피언 SSS 4캐릭 완성</span>
       </div>
@@ -13260,7 +13362,7 @@ function renderWinterGuideView() {
             <div><strong>주간 보스:</strong> 2인격(렌 합산 1시간) + 잔여 솔격 <strong>1시간 30분</strong></div>
           </div>
           <div class="w26-policy-box">
-            <strong>운영 방침:</strong> 자유전직 없이 현상유지 (292레벨 한계 수련·야누스 30·결혼 이력·DEX 궁수 템 보존). 챌섭 캐릭을 새 본캐로 승격하더라도 초고스펙 주보·사냥캐로 계속 운용.
+            <strong>운영 방침:</strong> 자유전직 없이 현상유지 (292레벨 한계 수련·야누스 30·결혼 이력·DEX 궁수 템 보존). 챌섭 캐릭이 새 본캐로 승격하더라도 초고스펙 2인격·사냥캐로 계속 운용.
           </div>
         </article>
 
@@ -13291,7 +13393,7 @@ function renderWinterGuideView() {
             <div class="w26-char-avatar">${ewAvatar ? `<img src="${escapeHtml(ewAvatar)}" alt="염박콩" />` : "🦊"}</div>
             <div>
               <div class="w26-char-name">염박콩</div>
-              <div class="w26-char-role">은월 · 부캐 2 · 집중 스펙업 대상</div>
+              <div class="w26-char-role">은월 · 부캐 2 · 유챔 SSS 집중 육성</div>
             </div>
           </div>
           <div class="w26-dyn-badges">
@@ -13304,7 +13406,7 @@ function renderWinterGuideView() {
             <div><strong>주간 보스:</strong> <strong>1시간 10분</strong> (이지 카링 150.5% · 하드 세렌 175.9% 솔격 중)</div>
           </div>
           <div class="w26-policy-box">
-            <strong>목표:</strong> 보유 현금 0원 출발 → 주보 결정석 + 선데이 메이플 + 겨울 코인샵 큐브로 <strong>헥사 5.8만</strong> 달성 후 <strong>유챔 SSS + 익스우·노흉 2인 합류</strong>.
+            <strong>목표:</strong> 현금 0원 출발 → 보유 2,065조각 + 주보 결정석 + 선데이 메이플 + 겨울 무료 큐브로 <strong>헥사 5.8만</strong> 달성 후 <strong>유챔 SSS + 익스우·노흉 2인 합류</strong>.
           </div>
         </article>
 
@@ -13312,13 +13414,13 @@ function renderWinterGuideView() {
           <div class="w26-char-top">
             <div class="w26-char-avatar">❄️</div>
             <div>
-              <div class="w26-char-name">챌섭 캐릭 (새 본캐 후보)</div>
-              <div class="w26-char-role">레테 출발 → 히어로 체험 → 최종 확정</div>
+              <div class="w26-char-name">챌섭 4번째 유챔</div>
+              <div class="w26-char-role">후보: 히어로 · 아란 · 레테 · 리마스터 메카닉</div>
             </div>
           </div>
           <div class="w26-dyn-badges">
-            <span class="w26-badge ${jobBadge.cls}">직업: ${escapeHtml(jobBadge.text)}</span>
-            <span class="w26-badge ${posBadge.cls}">포지션: ${escapeHtml(posBadge.text)}</span>
+            <span class="w26-badge ${jobBadge.cls}">${escapeHtml(jobBadge.text)}</span>
+            <span class="w26-badge ${posBadge.cls}">${escapeHtml(posBadge.text)}</span>
           </div>
           <div class="w26-spec-lines">
             <div><strong>오픈일:</strong> 2026.12.17(목)</div>
@@ -13326,22 +13428,21 @@ function renderWinterGuideView() {
             <div><strong>핵심 보상:</strong> 그랜드마스터 티어 (영구 솔 야누스 Lv.20 강화권)</div>
           </div>
           <div class="w26-policy-box">
-            <strong>목표:</strong> 유챔 SSS(노말 칼로스 20분) + 노흉·익스우 2인 이상 고스펙 투자 → 시즌 중 손맛·체급 검증 후 <strong>새 본캐 승격 여부 최종 결정</strong>.
+            <strong>목표:</strong> 유챔 SSS(노말 칼로스 20분) + 노흉·익스우 2인 이상 고스펙 투자 → 시즌 중 <strong>새 본캐 승격 여부 최종 결정</strong>.
           </div>
         </article>
       </div>
     </section>`
     : "";
 
-  const isHeroFixed = t.jobBranch === "fixed_hero";
-  const isLeteFixed = t.jobBranch === "fixed_lete";
+  // --- Section B: 4-Job Comparison Board & 2 Free Job-Change Workflow ---
   const secBHtml = showSec("workflow")
     ? `
     <section class="w26-section">
       <div class="w26-sec-head">
         <div>
-          <div class="w26-sec-title">🧭 B. 챌섭 직업 확정 & 본캐 승격 결정 워크플로우</div>
-          <div class="w26-sec-sub">레테(INT) 스타트 → 에메랄드 무료 직변 히어로(STR) 체험 → 최종 직업·본캐 분기 확정</div>
+          <div class="w26-sec-title">🧭 B. 챌섭 4직업 고민 해결 보드 & 무료 직변 2회 워크플로우</div>
+          <div class="w26-sec-sub">히어로 · 아란 · 레테 · 리마스터 메카닉 실시간 비교 평가 및 무손실 검증 4단계 스텝퍼</div>
         </div>
         <div class="w26-dyn-badges">
           <span class="w26-badge ${jobBadge.cls}">${escapeHtml(jobBadge.text)}</span>
@@ -13350,52 +13451,89 @@ function renderWinterGuideView() {
       </div>
 
       <div class="w26-alert danger">
-        <strong>⚠️ 핵심 주의:</strong> 레테(INT 마법사)와 히어로(STR 전사)는 주스탯·방어구 계열이 다르므로, <strong>Step 3에서 최종 직업을 확정하기 전까지는 절대 일반 고스펙 방어구·장신구·쿨뚝을 구매/직작하지 말 것!</strong> (아이템 버닝 PLUS 장비만 착용 유지 → 직변 후 UI 도움말 또는 '메이플 운영자' NPC에서 새 직업용으로 무료 재지급 가능)
+        <strong>⚠️ 핵심 주의:</strong> 4개 후보 직업은 주스탯·방어구 계열이 서로 다르므로(STR 전사 / INT 마법사 / DEX 해적), <strong>Step 3에서 최종 직업을 확정하기 전까지는 절대 일반 고스펙 방어구·장신구·쿨뚝을 구매/직작하지 말 것!</strong> (아이템 버닝 PLUS 장비만 착용 유지 → 직변 후 UI 도움말 또는 '메이플 운영자' NPC에서 새 직업용으로 무료 재지급 가능)
       </div>
 
+      <div style="font-size:12.5px;font-weight:800;color:var(--text-primary);">1. 4직업 실시간 비교 & 직접 체험 평가 카드</div>
+      <div class="w26-job-grid">
+        ${W26_CANDIDATE_JOBS.map((job) => {
+          const ev = t.jobEvals[job.id] || { status: "candidate", memo: "" };
+          const statusCls =
+            ev.status === "final" ? "status-final" : ev.status === "trial" ? "status-trial" : ev.status === "drop" ? "status-drop" : "";
+          return `
+            <article class="w26-job-card ${statusCls}" style="--w26-job-accent:${job.accent};">
+              <div class="w26-job-head">
+                <div>
+                  <div class="w26-job-name">${escapeHtml(job.name)}</div>
+                  <div class="w26-job-meta">${escapeHtml(job.meta)}</div>
+                </div>
+                <select class="w26-job-select" data-w26-jstatus="${job.id}" title="직업 평가 상태">
+                  <option value="candidate" ${ev.status === "candidate" ? "selected" : ""}>후보</option>
+                  <option value="trial" ${ev.status === "trial" ? "selected" : ""}>체험 중</option>
+                  <option value="drop" ${ev.status === "drop" ? "selected" : ""}>탈락</option>
+                  <option value="final" ${ev.status === "final" ? "selected" : ""}>최종 선택</option>
+                </select>
+              </div>
+              <div class="w26-job-procon">
+                <div><span class="w26-job-pro">장점:</span> ${escapeHtml(job.pros)}</div>
+                <div><span class="w26-job-con">단점:</span> ${escapeHtml(job.cons)}</div>
+              </div>
+              <input type="text" class="w26-job-memo" data-w26-jmemo="${job.id}" value="${escapeHtml(ev.memo || "")}" placeholder="한 줄 소감 메모 (조작감·피로도·체급 등)" />
+            </article>`;
+        }).join("")}
+      </div>
+
+      <div style="font-size:12.5px;font-weight:800;color:var(--text-primary);margin-top:4px;">2. 무손실 검증 4단계 스텝퍼 (무료 직변 2회 + 메카닉 본섭 이벤트 활용)</div>
       <div class="w26-stepper">
-        <div class="w26-step-card">
+        <div class="w26-step-card" style="grid-column: 1 / -1;">
           <div class="w26-step-head">
-            <span class="w26-step-num">Step 1. 레테(INT 마법사) 스타트 & 1차 검증</span>
-            <button type="button" class="btn-tiny ${t.jobBranch === "trial_lete" ? "btn-primary" : ""}" data-w26-job="trial_lete">체험 중(레테)</button>
+            <span class="w26-step-num">Step 0. 메카닉 본섭 무비용 검증 (12/17 오픈 즉시 병행)</span>
+            <span class="w26-badge emerald">무료 직변권 절약</span>
           </div>
-          <div class="w26-sec-sub">12/17 오픈 ~ 에메랄드 티어</div>
           <div class="w26-chk-list">
-            ${W26_WORKFLOW_TASKS.step1.map((x) => renderChkItem(x)).join("")}
+            ${W26_WORKFLOW_STEPS.step0.map((x) => renderChkItem(x)).join("")}
           </div>
         </div>
 
         <div class="w26-step-card">
           <div class="w26-step-head">
-            <span class="w26-step-num">Step 2. 무료 직변 1회차 → 히어로(STR 전사) 체험</span>
-            <button type="button" class="btn-tiny ${t.jobBranch === "trial_hero" ? "btn-primary" : ""}" data-w26-job="trial_hero">체험 중(히어로)</button>
+            <span class="w26-step-num">Step 1. 챌섭 스타트 & 1차 체험</span>
+            <span class="w26-badge sky">12/17 ~ 에메랄드</span>
           </div>
-          <div class="w26-sec-sub">에메랄드 티어 달성 시</div>
+          <div class="w26-step-select-row">
+            <span>1차 스타트 직업:</span>
+            <select class="w26-job-select" id="selW26FirstJob">${buildJobOpts(t.firstTrialJob)}</select>
+          </div>
           <div class="w26-chk-list">
-            ${W26_WORKFLOW_TASKS.step2.map((x) => renderChkItem(x)).join("")}
+            ${W26_WORKFLOW_STEPS.step1.map((x) => renderChkItem(x)).join("")}
+          </div>
+        </div>
+
+        <div class="w26-step-card">
+          <div class="w26-step-head">
+            <span class="w26-step-num">Step 2. 무료 직변 1회차 → 2차 후보 체험</span>
+            <span class="w26-badge amber">에메랄드 티어 달성 시</span>
+          </div>
+          <div class="w26-step-select-row">
+            <span>2차 체험 직업:</span>
+            <select class="w26-job-select" id="selW26SecondJob">${buildJobOpts(t.secondTrialJob)}</select>
+          </div>
+          <div class="w26-chk-list">
+            ${W26_WORKFLOW_STEPS.step2.map((x) => renderChkItem(x)).join("")}
           </div>
         </div>
 
         <div class="w26-step-card">
           <div class="w26-step-head">
             <span class="w26-step-num">Step 3. 최종 직업 확정 분기</span>
-            <span class="w26-badge ${isHeroFixed ? "rose" : isLeteFixed ? "violet" : "sky"}">${isHeroFixed ? "분기 A 활성" : isLeteFixed ? "분기 B 활성" : "미확정 (선택 필요)"}</span>
+            <span class="w26-badge violet">마스터 티어 · 2027.03.17 마감 전</span>
           </div>
-          <div class="w26-branch-btns">
-            <button type="button" class="w26-branch-btn ${isHeroFixed ? "active-hero" : ""}" data-w26-job="fixed_hero">⚔️ 히어로 최종 확정</button>
-            <button type="button" class="w26-branch-btn ${isLeteFixed ? "active-lete" : ""}" data-w26-job="fixed_lete">🔮 레테 복귀 확정</button>
+          <div class="w26-step-select-row">
+            <span>최종 확정 직업:</span>
+            <select class="w26-job-select" id="selW26FinalJob">${buildJobOpts(t.finalJob)}</select>
           </div>
-          <div class="w26-branch-panel ${isHeroFixed ? "is-active" : isLeteFixed ? "is-dimmed" : ""}">
-            <div style="font-size:11.8px;font-weight:800;color:#fecdd3;margin-bottom:6px;">분기 A — 히어로 확정</div>
-            <div class="w26-chk-list">
-              ${W26_WORKFLOW_TASKS.step3A.map((x) => renderChkItem(x)).join("")}
-            </div>
-          </div>
-          <div class="w26-branch-panel ${isLeteFixed ? "is-active" : isHeroFixed ? "is-dimmed" : ""}">
-            <div style="font-size:11.8px;font-weight:800;color:#ddd6fe;margin-bottom:6px;">분기 B — 레테 복귀 확정</div>
-            <div class="w26-chk-list">
-              ${W26_WORKFLOW_TASKS.step3B.map((x) => renderChkItem(x)).join("")}
-            </div>
+          <div class="w26-chk-list">
+            ${W26_WORKFLOW_STEPS.step3.map((x) => renderChkItem(x)).join("")}
           </div>
         </div>
 
@@ -13404,21 +13542,21 @@ function renderWinterGuideView() {
             <span class="w26-step-num">Step 4. 본캐 승격 여부 최종 결정</span>
             <span class="w26-badge ${posBadge.cls}">${escapeHtml(posBadge.text)}</span>
           </div>
-          <div class="w26-sec-sub">그랜드마스터 달성 & 실전 보스 체감 후 선택</div>
+          <div class="w26-sec-sub">그랜드마스터 티어 달성 후 선택</div>
           <div class="w26-chk-list">
-            ${W26_WORKFLOW_TASKS.step4.map((x) => renderChkItem(x)).join("")}
+            ${W26_WORKFLOW_STEPS.step4.map((x) => renderChkItem(x)).join("")}
           </div>
           <div class="w26-branch-btns" style="margin-top:4px;">
-            <button type="button" class="w26-branch-btn ${t.positionChoice === "new_main" ? "active-main" : ""}" data-w26-pos="new_main">👑 챌섭 캐릭 새 본캐로 승격</button>
-            <button type="button" class="w26-branch-btn ${t.positionChoice === "sub_main" ? "active-sub" : ""}" data-w26-pos="sub_main">🏹 보마 본캐 유지 · 챌섭 고스펙 부캐 확정</button>
+            <button type="button" class="w26-branch-btn ${t.positionChoice === "new_main" ? "active-main" : ""}" data-w26-pos="new_main">👑 챌섭 캐릭 새 본캐 승격</button>
+            <button type="button" class="w26-branch-btn ${t.positionChoice === "sub_main" ? "active-sub" : ""}" data-w26-pos="sub_main">🏹 보마(Lv.292) 본캐 유지 · 챌섭 고스펙 부캐 확정</button>
           </div>
           <div class="w26-branch-panel ${t.positionChoice !== "reviewing" ? "is-active" : ""}">
             ${
               t.positionChoice === "new_main"
-                ? `<div style="font-size:12px;color:#a7f3d0;line-height:1.5;"><strong>👑 새 본캐 승격 확정 방침:</strong> 리프 후 향후 조각·신규 재화·사냥 우선순위를 챌섭 캐릭에 집중 배정하고, <strong>zI존효박(보마)</strong>는 초고스펙 2인격·주보 부캐로 현상유지합니다.</div>`
+                ? `<div style="font-size:12px;color:#a7f3d0;line-height:1.5;"><strong>👑 새 본캐 승격 확정:</strong> 리프 후 향후 조각·신규 재화·사냥 우선순위를 챌섭 캐릭에 집중 배정하고, <strong>zI존효박(보마)</strong>는 초고스펙 2인격·사냥캐로 현상유지합니다.</div>`
                 : t.positionChoice === "sub_main"
-                ? `<div style="font-size:12px;color:#fde68a;line-height:1.5;"><strong>🏹 보마 본캐 유지 확정 방침:</strong> <strong>zI존효박(보마)</strong> 292레벨 한계 수련(300+ 레벨링)을 메인으로 유지하고, 챌섭 캐릭은 유챔 SSS & 노흉·익스우 2인 주력 부캐로 안착시킵니다.</div>`
-                : `<div style="font-size:12px;color:var(--text-muted);line-height:1.5;">그랜드마스터 달성 후 위 두 버튼 중 최종 포지션을 선택하면 챌섭 캐릭 카드 배지와 운영 방침이 자동 전환됩니다.</div>`
+                ? `<div style="font-size:12px;color:#fde68a;line-height:1.5;"><strong>🏹 보마(Lv.292) 본캐 유지 확정:</strong> <strong>zI존효박(보마)</strong> 292레벨 한계 수련 메인 유지, 챌섭 캐릭은 유챔 SSS & 노흉·익스우 2인 주력 부캐로 안착시킵니다.</div>`
+                : `<div style="font-size:12px;color:var(--text-muted);line-height:1.5;">그랜드마스터 티어 달성 및 영구 솔 야누스 Lv.20 확보 후 위 토글로 최종 포지션을 확정하세요.</div>`
             }
           </div>
         </div>
@@ -13426,12 +13564,52 @@ function renderWinterGuideView() {
     </section>`
     : "";
 
-  const secCHtml = showSec("weekly")
+  // --- Section C: Eunwol SSS 5-Stage Guide ---
+  const secCHtml = showSec("eunwol")
     ? `
     <section class="w26-section">
       <div class="w26-sec-head">
         <div>
-          <div class="w26-sec-title">⏱️ C. 주간 보스 타임 트래커 & 요일별 분산 스케줄</div>
+          <div class="w26-sec-title">🦊 C. 은월(염박콩) 유챔 SSS 랭크 달성 5단계 재정비 가이드</div>
+          <div class="w26-sec-sub">현금 0원 출발 → 보유 2,065조각 + 선데이 메이플 + 겨울 무료 큐브로 헥사 5.8만 달성</div>
+        </div>
+        <span class="w26-badge emerald">목표: 유챔 SSS + 익스우·노흉 2인 합류</span>
+      </div>
+
+      <div class="w26-alert danger">
+        <strong>⚠️ 절대 준수 원칙:</strong><br/>
+        1) 에테르넬 상·하의(12성·주흔70%작)와 도미네이터 펜던트(15성·0/5작)는 <strong>반드시 아크 이노센트·주문서작을 먼저 끝낸 뒤 스타포스 진행</strong> (이중 지출 방지).<br/>
+        2) <strong>손대지 말 것(유지 부위):</strong> 제네시스 클로(보35/공30/힘), 엠블렘(공33%), 어빌리티(보20/상추7/공15), 컨티 4렙. 아케인 신발·망토(17성·70%작)는 이노센트 금지(추후 완성품 교체).
+      </div>
+
+      <div class="w26-priority-grid">
+        ${W26_EUNWOL_5STAGES.map((g) => {
+          const doneCnt = g.items.filter((i) => checked[i.id]).length;
+          return `
+            <div class="w26-prio-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <span class="w26-badge ${g.badgeCls}">${escapeHtml(g.stage)}</span>
+                  <strong style="font-size:12.8px;">${escapeHtml(g.title)}</strong>
+                </div>
+                <span class="w26-badge ${doneCnt === g.items.length ? "emerald" : "sky"}">${doneCnt}/${g.items.length}</span>
+              </div>
+              <div class="w26-chk-list">
+                ${g.items.map((x) => renderChkItem(x)).join("")}
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+    </section>`
+    : "";
+
+  // --- Section D: Weekly Boss Time Tracker & Weekday Routine ---
+  const secDHtml = showSec("weekly")
+    ? `
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">⏱️ D. 주간 보스 타임 트래커 & 요일별 분산 스케줄</div>
           <div class="w26-sec-sub">목요일 00:00 KST 자동 초기화 연동 · 본섭 3캐릭 총 5시간 10분 (보마·렌 2인격 1h + 보마 1h30m + 렌 1h30m + 은월 1h10m) + 챌섭 주보</div>
         </div>
         <div class="w26-dyn-badges">
@@ -13463,32 +13641,33 @@ function renderWinterGuideView() {
         </div>
         <div class="w26-day-card ${kstDow === 0 ? "is-today" : ""}">
           <div class="w26-day-head"><span>일요일</span>${kstDow === 0 ? `<span class="w26-badge sky">오늘</span>` : ""}</div>
-          <div>• 주보 결정석 정산 → <strong>선데이 메이플 테마별 은월 강화</strong></div>
+          <div>• 주보 결정석 정산 → <strong>선데이 메이플 테마별 은월 1~3단계 강화 집행</strong></div>
           <div>• 챌섭 캐릭 레범몬 5,000마리</div>
         </div>
         <div class="w26-day-card ${kstDow >= 1 && kstDow <= 3 ? "is-today" : ""}">
           <div class="w26-day-head"><span>월~수요일</span>${kstDow >= 1 && kstDow <= 3 ? `<span class="w26-badge sky">오늘</span>` : ""}</div>
           <div>• 챌섭 일퀘 + 주간 레범몬(30,000~35,000마리) 마감</div>
           <div>• 화요일 이후 스노우러시 열쇠 상자(부스터 11개) 소모</div>
-          <div>• <strong>사막의 함박눈 잠수 5시간</strong> 마감 / 여유 시 메카닉 1,000마리</div>
+          <div>• <strong>사막의 함박눈 잠수 5시간</strong> 마감 / 여유 시 본섭 메카닉 1,000마리</div>
         </div>
       </div>
     </section>`
     : "";
 
+  // --- Section E: 2026 Winter Event & Mob Counters ---
   const mobPct = Math.min(100, Math.round((t.weeklyMobs / 35000) * 100));
   const afkCount = t.afkSlots.filter(Boolean).length;
   const dvaPct = Math.min(100, Math.round((t.dvaDays / 20) * 100));
   const arcPct = Math.min(100, Math.round((t.whiteArcsCount / 40) * 100));
   const mechPct = Math.min(100, Math.round((t.mechanicDays / 14) * 100));
 
-  const secDHtml = showSec("events")
+  const secEHtml = showSec("events")
     ? `
     <section class="w26-section">
       <div class="w26-sec-head">
         <div>
-          <div class="w26-sec-title">❄️ D. 2026 겨울 이벤트 & 레범몬 카운터 (12/17 오픈 기준)</div>
-          <div class="w26-sec-sub">사막에 눈이 내리면 · 스노우러시 · D.Va 긴급 구조 · 화이트 아르크스 통합 관리</div>
+          <div class="w26-sec-title">❄️ E. 2026 겨울 이벤트 & 레범몬 카운터 (12/17 오픈 기준)</div>
+          <div class="w26-sec-sub">사막에 눈이 내리면 · 스노우러시 · D.Va 긴급 구조 · 화이트 아르크스 · 메카닉 리마스터</div>
         </div>
       </div>
 
@@ -13551,7 +13730,7 @@ function renderWinterGuideView() {
               .join("")}
           </div>
           <div class="w26-alert" style="padding:8px 10px;font-size:11.5px;">
-            <strong>⚠️ 미사용 시간 이월 불가!</strong> 수요일 밤 전까지 5시간 마감 필수 · 완료 보상 선택: 솔 에르다 1.5개 vs <strong>솔 에르다 조각 20개</strong>
+            <strong>⚠️ 미사용 시간 이월 불가!</strong> 수요일 밤 전까지 5시간 마감 필수 · 완료 보상: 솔 에르다 1.5개 vs <strong>솔 에르다 조각 20개 (은월 우선)</strong>
           </div>
         </div>
 
@@ -13607,7 +13786,7 @@ function renderWinterGuideView() {
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;border-top:1px dashed rgba(148,163,184,0.18);padding-top:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-              <strong>메카닉 리마스터 (선택 · 일일 1,000마리)</strong>
+              <strong>메카닉 리마스터 (본섭 검증 겸용 · 일일 1,000마리)</strong>
               <strong style="color:#6ee7b7;">${t.mechanicDays} / 14일 (${mechPct}%)</strong>
             </div>
             <div class="w26-progress-track"><div class="w26-progress-fill" style="width:${mechPct}%;"></div></div>
@@ -13622,13 +13801,14 @@ function renderWinterGuideView() {
     </section>`
     : "";
 
-  const secEHtml = f === "all" || f === "chars" || f === "roadmap"
+  // --- Section F: Initial 300억 Funding & 6 Magnet Pets ---
+  const secFHtml = f === "all" || f === "chars" || f === "roadmap"
     ? `
     <section class="w26-section">
       <div class="w26-sec-head">
         <div>
-          <div class="w26-sec-title">💰 E. 초기 자금(300억 메소) 집행 & 6석펫 운영 체크리스트</div>
-          <div class="w26-sec-sub">12/17 오픈 초기 자금 배분 및 본섭·챌섭 6석펫 동선</div>
+          <div class="w26-sec-title">💰 F. 초기 자금(300억 메소) 집행 & 6석펫 운영 체크리스트</div>
+          <div class="w26-sec-sub">12/17 콜라보 자석펫 물량 공급 시 6석펫 완성 및 챌섭 패스 구매</div>
         </div>
         <span class="w26-badge amber">예산 300억 메소</span>
       </div>
@@ -13638,43 +13818,14 @@ function renderWinterGuideView() {
     </section>`
     : "";
 
-  const secFHtml = showSec("eunwol")
-    ? `
-    <section class="w26-section">
-      <div class="w26-sec-head">
-        <div>
-          <div class="w26-sec-title">🦊 F. 은월(염박콩) 선데이 메이플 연계 스펙업 체크리스트</div>
-          <div class="w26-sec-sub">보유 현금 0원 → 주보 결정석 + 선데이 + 겨울 코인샵 큐브로 헥사 5.8만 달성</div>
-        </div>
-        <span class="w26-badge emerald">목표: 유챔 SSS + 익스우·노흉 2인 합류</span>
-      </div>
-      <div class="w26-alert danger">
-        <strong>⚠️ 이중 지출 주의:</strong> 에테르넬 3부위(12성·주흔70%작)와 도미네이터 펜던트(15성·0/5작)는 반드시 <strong>아크 이노센트·주문서작을 먼저 완료한 뒤 스타포스 진행</strong>할 것!
-      </div>
-      <div class="w26-priority-grid">
-        ${W26_EUNWOL_GROUPS.map(
-          (g) => `
-          <div class="w26-prio-card">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="w26-badge ${g.badgeCls}">${escapeHtml(g.prio)}</span>
-              <strong style="font-size:13px;">${escapeHtml(g.title)}</strong>
-            </div>
-            <div class="w26-chk-list">
-              ${g.items.map((x) => renderChkItem(x)).join("")}
-            </div>
-          </div>`
-        ).join("")}
-      </div>
-    </section>`
-    : "";
-
+  // --- Section G: Season Roadmap Timeline ---
   const secGHtml = showSec("roadmap")
     ? `
     <section class="w26-section">
       <div class="w26-sec-head">
         <div>
           <div class="w26-sec-title">🗓️ G. 겨울 시즌 통합 로드맵 타임라인 (2026.12.17 ~ 2027.03.18)</div>
-          <div class="w26-sec-sub">총 13주 시즌 마일스톤 · 오픈 → 2차 업뎃·본섭 3캐릭 완성 → 최종 확정·리프</div>
+          <div class="w26-sec-sub">총 13주 시즌 마일스톤 · 4직업 검증·은월 0~2단계 → 무료 직변·본섭 3캐릭 완성 → 최종 확정·리프</div>
         </div>
       </div>
       <div class="w26-roadmap-grid">
@@ -13703,8 +13854,8 @@ function renderWinterGuideView() {
       <section class="w26-hero">
         <div class="w26-hero-top">
           <div>
-            <div class="w26-hero-title">❄️ 2026 겨울 챌섭(레테→히어로 체험 & 본캐 승격 검토) · 유챔 SSS 4캐릭 · 사막에 눈이 내리면</div>
-            <div class="w26-hero-sub">본섭 3캐릭(보마·렌·은월) + 챌섭 1캐릭 유챔 SSS 4캐릭 마스터 플랜 · 클라우드 자동 동기화 연동</div>
+            <div class="w26-hero-title">❄️ 2026 겨울 챌섭(4직업 비교·결정 & 본캐 검토) · 은월 유챔 SSS 5단계 · 사막에 눈이 내리면</div>
+            <div class="w26-hero-sub">히어로·아란·레테·리마스터 메카닉 무손실 검증 & 본섭 3캐릭 + 챌섭 1캐릭 유챔 SSS 통합 스케줄러 · 클라우드 자동 동기화 연동</div>
           </div>
           <div class="w26-hero-badges">
             <span class="w26-time-badge">⏱️ 주간 보스: 본섭 5시간 10분 (잔여 ${remainMainMins === 0 ? "완료" : formatWinterMinutes(remainMainMins)}) + 챌섭 캐릭</span>
@@ -13765,12 +13916,65 @@ function renderWinterGuideView() {
     });
   });
 
-  root.querySelectorAll("[data-w26-job]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      t.jobBranch = btn.dataset.w26Job;
+  // 4-Job status dropdowns (synced with finalJob)
+  root.querySelectorAll("[data-w26-jstatus]").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const jid = sel.dataset.w26Jstatus;
+      const val = sel.value;
+      if (val === "final") {
+        for (const j of W26_CANDIDATE_JOBS) {
+          if (j.id !== jid && t.jobEvals[j.id]?.status === "final") {
+            t.jobEvals[j.id].status = "candidate";
+          }
+        }
+        t.finalJob = jid;
+      } else if (t.finalJob === jid) {
+        t.finalJob = "";
+      }
+      t.jobEvals[jid].status = val;
       saveAndRefresh();
-      showToast(`챌섭 직업 상태를 '${getW26JobBadge(t.jobBranch).text}'(으)로 변경했습니다.`, "success");
     });
+  });
+
+  // 4-Job one-line review memo inputs (debounced save without losing focus!)
+  let memoTimer = null;
+  root.querySelectorAll("[data-w26-jmemo]").forEach((inp) => {
+    inp.addEventListener("input", () => {
+      const jid = inp.dataset.w26Jmemo;
+      if (!t.jobEvals[jid]) t.jobEvals[jid] = { status: "candidate", memo: "" };
+      t.jobEvals[jid].memo = inp.value;
+      clearTimeout(memoTimer);
+      memoTimer = setTimeout(() => saveExtraStore(), 280);
+    });
+    inp.addEventListener("blur", () => {
+      clearTimeout(memoTimer);
+      saveExtraStore();
+    });
+  });
+
+  // Stepper 1st / 2nd / Final job selectors
+  document.getElementById("selW26FirstJob")?.addEventListener("change", (e) => {
+    t.firstTrialJob = e.target.value;
+    if (t.firstTrialJob && t.jobEvals[t.firstTrialJob]?.status === "candidate") {
+      t.jobEvals[t.firstTrialJob].status = "trial";
+    }
+    saveAndRefresh();
+  });
+  document.getElementById("selW26SecondJob")?.addEventListener("change", (e) => {
+    t.secondTrialJob = e.target.value;
+    if (t.secondTrialJob && t.jobEvals[t.secondTrialJob]?.status === "candidate") {
+      t.jobEvals[t.secondTrialJob].status = "trial";
+    }
+    saveAndRefresh();
+  });
+  document.getElementById("selW26FinalJob")?.addEventListener("change", (e) => {
+    const val = e.target.value;
+    t.finalJob = val;
+    for (const j of W26_CANDIDATE_JOBS) {
+      if (j.id === val) t.jobEvals[j.id].status = "final";
+      else if (t.jobEvals[j.id]?.status === "final") t.jobEvals[j.id].status = "candidate";
+    }
+    saveAndRefresh();
   });
 
   root.querySelectorAll("[data-w26-pos]").forEach((btn) => {
