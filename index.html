@@ -6088,6 +6088,32 @@ button, input, select {
 @media (max-width: 1050px) { .w26-job-grid-3 { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .w26-budget-calc { grid-template-columns: 1fr; } }
 
+
+.w26-urgent-card {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(251, 146, 60, 0.1) 55%, rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(251, 113, 133, 0.48);
+  border-radius: 15px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px;
+}
+.w26-urgent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.w26-patch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.w26-patch-card {
+  background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
+  font-size: 11.8px; line-height: 1.5; color: var(--text-secondary);
+}
+.w26-patch-card ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+.w26-patch-card strong { color: var(--text-primary); }
+.w26-mine-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.w26-link-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.w26-ext-link {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px;
+  font-size: 11.5px; font-weight: 700; text-decoration: none;
+  background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd;
+}
+.w26-ext-link:hover { background: rgba(56, 189, 248, 0.24); }
+@media (max-width: 1150px) { .w26-patch-grid { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .w26-urgent-grid { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -13199,6 +13225,34 @@ const W26_ROADMAP_PHASES = [
   },
 ];
 
+
+const W26_DEC16_URGENT_TASKS = [
+  { id: "urg_ba", text: "[블루 아카이브] 시즌 미션·출석 보상 수령 + 크레딧 샵 소모 + 캐릭터별 의자 보상 수령", tag: "12/16 23:59" },
+  { id: "urg_wc", text: "[윈터 카운트다운] 카운트다운 선물 + 데일리 미션 부스터 / 스페셜 미션 비약 수령", tag: "12/16 23:59" },
+  { id: "urg_cafe", text: "[두근두근! 카페 메이플] 보상 마감 (최애선물: 카링 팥빙수·복숭아 / 오르카 파티베어·솜사탕 / 세렌 조각케이크·쁘띠로즈)", tag: "12/16 23:59" },
+  { id: "urg_hand", text: "[손자국메달] 진흙 위치: 에우렐 요정의 샘 — 오늘 마감 수령", tag: "12/16 23:59" },
+  { id: "urg_show", text: "[SELECTION 쇼케이스 시청 이벤트] VIP 사우나 이용권 수령", tag: "12/16 23:59" },
+  { id: "urg_sauna", text: "[몬스터파크 핸즈 / VIP 사우나] 쌓인 시간 오늘까지 미사용 시 증발 — 전부 소모!", tag: "증발 주의" },
+  { id: "urg_mech_old", text: "[구 메카닉 라이딩] 12/17 0시 이전 생성된 메카닉 캐릭터 확인 (패치 후 구 메카닉 라이딩 수령 가능)", tag: "0시 전 생성" },
+  { id: "urg_potion", text: "[물약 상점가 변경] 12/17 점검 후 신규 드롭 물약 상점가 1메소화 (점검 전 보유분은 기존가 유지)", tag: "참고" },
+];
+
+const W26_OPEN_DAY_TASKS = [
+  { id: "od_accept", text: "이벤트 리스트에서 모든 이벤트 빠짐없이 수락 (주보·레범몬·몬파/일퀘/에픽던전 전부 자동 병행!)", tag: "12/17 오픈" },
+  { id: "od_260", text: "260레벨 달성 즉시: [버닝 BEYOND MAX] 지정(284 1+1 + 285 비약) & 6차 전직 후 [챌린저스 패스 / HEXA 버닝] 추가 수락", tag: "260 필수" },
+  { id: "od_gene", text: "255레벨 달성 후 주간 보스 퇴치 전 [제네시스 해방 퀘스트] 수령 (어둠의 흔적 한도 6,000)", tag: "255 필수" },
+  { id: "od_warmup", text: "[워밍업 챌린지 (신규 캐릭, ~3/17)] 생성(30일 기간제 자석펫 '달콤한 정령') / 5차 / 250 / 6차 / 카벨 / 이루시 1인(연습 인정)", tag: "기간제 자석펫" },
+  { id: "od_express", text: "[챌린저스 닉네임·뷰티 익스프레스 (무료 5회, ~1/20)] 필요 시 닉네임·마네킹 뷰티 추출 후 챌섭 캐릭터에 무료 적용", tag: "무료 5회" },
+  { id: "od_limit", text: "[zI존효박(Lv.292) 한계 수련 개방] 탈라하트 이후 [한계수련] 퀘스트 완료 → 일퀘(290+ 100마리)로 매일 에리온의 동력석(9,000마리 경험치 곱적용) 수급", tag: "본캐 필수" },
+];
+
+const W26_CHALLENGERS_WEEKLY_TASKS = [
+  { id: "cw_ibp", text: "[아이템 버닝 PLUS] 주간 1만 마리(도전의 문장 500개) + 세렌/칼로스/대적자/힐데 퇴치 시 각 50개 추가 (연습 인정 · 2주 단축)", tag: "챌섭 주간" },
+  { id: "cw_arti", text: "[챌린저스 아티팩트 (의문의 결계 대체)] 주간 필수 미션 공훈 최대 20개 + 메소샵 주간 10개(개당 1천만 메소) 강화 (최대 Lv.36)", tag: "챌섭 보약" },
+  { id: "cw_supply", text: "[챌린저스 서플라이] 주간 보스(12마리+시즌보스, 연습 미인정)+사냥 포인트 누적 → 목 0시 일반 월드에서도 수령 가능 (주 최대 상급EXP 7,200 / 기운 240 / 조각 40)", tag: "본섭 수령 가능" },
+  { id: "cw_guild", text: "[챌린저스 길드 아레나] 주간 길드 펀치킹 점령전 참여 또는 토너먼트 승부 예측 이벤트 참여", tag: "길드/예측" },
+];
+
 function ensureWinterTrackerResets(autoSave = true) {
   if (!state.winterTrackers || typeof state.winterTrackers !== "object") {
     state.winterTrackers = {};
@@ -13230,6 +13284,12 @@ function ensureWinterTrackerResets(autoSave = true) {
   if (typeof t.whiteArcsCount !== "number") t.whiteArcsCount = Number(t.whiteArcsCount) || 0;
   if (typeof t.mechanicDays !== "number") t.mechanicDays = Number(t.mechanicDays) || 0;
   if (typeof t.goldrichTicketDaily !== "boolean") t.goldrichTicketDaily = Boolean(t.goldrichTicketDaily);
+  if (typeof t.limitTrainingDaily !== "boolean") t.limitTrainingDaily = Boolean(t.limitTrainingDaily);
+  if (typeof t.drinkMainWorld !== "boolean") t.drinkMainWorld = Boolean(t.drinkMainWorld);
+  if (typeof t.drinkChallengerWorld !== "boolean") t.drinkChallengerWorld = Boolean(t.drinkChallengerWorld);
+  if (!Array.isArray(t.hexaMineSlots) || t.hexaMineSlots.length !== 4) {
+    t.hexaMineSlots = [false, false, false, false];
+  }
   if (!state.winterChecklist || typeof state.winterChecklist !== "object") {
     state.winterChecklist = {};
   }
@@ -13246,7 +13306,13 @@ function ensureWinterTrackerResets(autoSave = true) {
     t.weeklyMobs = 0;
     t.afkHours = 0;
     t.afkSlots = [false, false, false, false, false];
+    t.drinkMainWorld = false;
+    t.drinkChallengerWorld = false;
+    t.hexaMineSlots = [false, false, false, false];
     for (const item of W26_WEEKLY_BOSSES) {
+      delete state.winterChecklist[item.id];
+    }
+    for (const item of W26_CHALLENGERS_WEEKLY_TASKS) {
       delete state.winterChecklist[item.id];
     }
     changed = true;
@@ -13258,6 +13324,7 @@ function ensureWinterTrackerResets(autoSave = true) {
   } else if (t.dailyResetKey !== currentDayKey) {
     t.dailyResetKey = currentDayKey;
     t.goldrichTicketDaily = false;
+    t.limitTrainingDaily = false;
     changed = true;
   }
 
@@ -13302,6 +13369,8 @@ function getWinterChecklistStats() {
     ...W26_WORKFLOW_STEPS.step4.map((x) => x.id),
     ...W26_EUNWOL_5STAGES.flatMap((g) => g.items.map((x) => x.id)),
     ...W26_WEEKLY_BOSSES.map((x) => x.id),
+    ...W26_OPEN_DAY_TASKS.map((x) => x.id),
+    ...W26_CHALLENGERS_WEEKLY_TASKS.map((x) => x.id),
     ...W26_PET_FUNDING_TASKS.map((x) => x.id),
     ...W26_ROADMAP_PHASES.flatMap((p) => p.items.map((x) => x.id)),
   ];
@@ -13317,7 +13386,7 @@ function getWinterChecklistStats() {
 function renderWinterGuideView() {
   ensureWinterTrackerResets(true);
   const root = document.getElementById("contentRoot");
-  const validFilters = new Set(["all", "chars", "workflow", "funding", "eunwol", "weekly", "events", "roadmap"]);
+  const validFilters = new Set(["all", "patch", "chars", "workflow", "funding", "eunwol", "weekly", "events", "roadmap"]);
   const f = validFilters.has(state.winterFilter) ? state.winterFilter : "all";
   const t = state.winterTrackers;
   const checked = state.winterChecklist || {};
@@ -13350,6 +13419,7 @@ function renderWinterGuideView() {
   const kstDow = new Date(Date.now() + 9 * 3600 * 1000).getUTCDay();
   const filters = [
     { id: "all", label: "전체" },
+    { id: "patch", label: "🔥 12/16 마감·패치 요약" },
     { id: "chars", label: "4캐릭 현황" },
     { id: "workflow", label: "챌섭 3직업 결정" },
     { id: "funding", label: "6석펫·자금 세팅" },
@@ -13767,7 +13837,7 @@ function renderWinterGuideView() {
               .join("")}
           </div>
           <div class="w26-alert" style="padding:8px 10px;font-size:11.5px;">
-            <strong>⚠️ 미사용 시간 이월 불가!</strong> 수요일 밤 전까지 5시간 마감 필수 · 완료 보상: 솔 에르다 1.5개 vs <strong>솔 에르다 조각 20개 (은월 우선)</strong>
+            <strong>⚠️ 미사용 시간 이월 불가!</strong> 10분당 눈꽃 100개(5시간=3,000개씩) → <strong>매주 기운 1.5개(1,500) + 조각 20개 모두 교환 가능!</strong> (9주 개근 총 기운 13.5개 + 조각 180개)
           </div>
         </div>
 
@@ -13830,10 +13900,66 @@ function renderWinterGuideView() {
             <div class="w26-btn-row">
               <button type="button" class="btn-ghost btn-xs" data-w26-cnt="mechanicDays:-1">-1일</button>
               <button type="button" class="btn-secondary btn-xs" data-w26-cnt="mechanicDays:1">+1일</button>
-              <span class="hint-text" style="margin-left:auto;color:#fda4af;">⚠️ 1일차 D.Va 스킨 수령 전 귀속 범위 확인 필수</span>
+              <span class="hint-text" style="margin-left:auto;color:#6ee7b7;">✓ 테섭 기준: 전 보상 월드 내 이동 가능 · 완료 후 원하는 캐릭터 수령</span>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- 5. 챌린저스 시즌 5 전용 주간 이벤트 & HEXA 버닝 광산 · 보약/한계수련 -->
+      <div class="w26-event-grid" style="margin-top:2px;">
+        <div class="w26-counter-card">
+          <div class="w26-counter-head">
+            <div>
+              <strong style="font-size:13.5px;">5. 챌섭 HEXA 버닝 · 솔 에르다 광산 티켓</strong>
+              <div class="w26-sec-sub">주간 흔적 1,000개 = 티켓 4장 (미수령 이월 가능 · 13주 총 에르다 123 / 조각 3,800)</div>
+            </div>
+            <span class="w26-counter-val" style="color:#c4b5fd;">${(t.hexaMineSlots || []).filter(Boolean).length} / 4장</span>
+          </div>
+          <div class="w26-mine-slots">
+            ${(t.hexaMineSlots || [false, false, false, false])
+              .map(
+                (on, idx) => `
+              <button type="button" class="w26-afk-btn ${on ? "active" : ""}" data-w26-mine="${idx}">
+                티켓 ${idx + 1}<br/><small>${on ? "사용 ✓" : "미사용"}</small>
+              </button>`
+              )
+              .join("")}
+          </div>
+          <div style="font-size:11.3px;color:var(--text-muted);line-height:1.45;">
+            • 6차 강화 페이백: 에르다 20단위 최대 20개 + 조각 1천단위 최대 1,200개 + 스탯 1~4 20레벨 총 에르다 25개<br/>
+            • 주간 보스 미격파 시에도 레범몬 5만 마리로 주간 최대치 달성 가능 (챌섭 전용)
+          </div>
+        </div>
+
+        <div class="w26-counter-card">
+          <div class="w26-counter-head">
+            <div>
+              <strong style="font-size:13.5px;">6. 보약 별도 적용 · 한계 수련(Lv.290+) 체크</strong>
+              <div class="w26-sec-sub">스페셜 드링크 200 SP 추천 분배: 66532 / 655432</div>
+            </div>
+            <span class="w26-badge sky">일일/주간 필수</span>
+          </div>
+          <div class="w26-chk-list">
+            <label class="w26-chk-item ${t.drinkMainWorld ? "is-done" : ""}">
+              <input type="checkbox" id="chkW26DrinkMain" ${t.drinkMainWorld ? "checked" : ""} />
+              <span class="w26-chk-text"><strong>[주간] 일반 월드</strong> 스페셜 드링크 보약 SP 적용 완료</span>
+            </label>
+            <label class="w26-chk-item ${t.drinkChallengerWorld ? "is-done" : ""}">
+              <input type="checkbox" id="chkW26DrinkChal" ${t.drinkChallengerWorld ? "checked" : ""} />
+              <span class="w26-chk-text"><strong>[주간] 챌린저스 월드</strong> 스페셜 드링크 보약 SP 별도 적용 완료</span>
+            </label>
+            <label class="w26-chk-item ${t.limitTrainingDaily ? "is-done" : ""}">
+              <input type="checkbox" id="chkW26LimitDaily" ${t.limitTrainingDaily ? "checked" : ""} />
+              <span class="w26-chk-text"><strong>[일일] zI존효박(Lv.292) 한계 수련:</strong> 290+ 100마리 일퀘 → 에리온의 동력석(9,000마리 경험치 곱적용) 수령</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;font-weight:800;color:var(--text-primary);margin-top:2px;">🛡️ 챌린저스 월드 시즌 5 주간 필수 체크 (목요일 초기화 연동)</div>
+      <div class="w26-chk-list">
+        ${W26_CHALLENGERS_WEEKLY_TASKS.map((x) => renderChkItem(x, x.tag)).join("")}
       </div>
     </section>`
     : "";
@@ -13916,6 +14042,95 @@ function renderWinterGuideView() {
     </section>`
     : "";
 
+  // --- Urgent Section: 12/16(수) 23:59 Expiring Events & Pre-Patch Checklist ---
+  const urgDone = W26_DEC16_URGENT_TASKS.filter((x) => checked[x.id]).length;
+  const secUrgentHtml = f === "all" || f === "patch"
+    ? `
+    <section class="w26-urgent-card">
+      <div class="w26-sec-head" style="border-bottom-color:rgba(251,113,133,0.28);">
+        <div>
+          <div class="w26-sec-title" style="color:#ffe4e6;">🔥 오늘(12/16 수 23:59) 마감 긴급 체크리스트 (12/17 점검 03:00~09:00)</div>
+          <div class="w26-sec-sub" style="color:#fecdd3;">인벤 [12422] SELECTION 1차 업데이트 정리 기준 — 자정 전 미수령·미사용 시 즉시 증발하는 항목</div>
+        </div>
+        <span class="w26-badge ${urgDone === W26_DEC16_URGENT_TASKS.length ? "emerald" : "rose"}">${urgDone} / ${W26_DEC16_URGENT_TASKS.length} 확인</span>
+      </div>
+      <div class="w26-urgent-grid">
+        ${W26_DEC16_URGENT_TASKS.map((x) => renderChkItem(x, x.tag)).join("")}
+      </div>
+    </section>`
+    : "";
+
+  // --- Section H: SELECTION 1차 업데이트 전체 이벤트·패스·시스템 변경 종합 요약 ---
+  const secHHtml = f === "all" || f === "patch"
+    ? `
+    <section class="w26-section">
+      <div class="w26-sec-head">
+        <div>
+          <div class="w26-sec-title">📋 H. SELECTION 1차 업데이트(12/17) 필수 수락 · 캐시/패스 · 시스템 변경 총정리</div>
+          <div class="w26-sec-sub">인벤 [12422] 요약 반영 · 다음 2차 업데이트 일정: 테섭 2027.01.14(목) → 본섭 2027.01.21(목)</div>
+        </div>
+        <div class="w26-link-row">
+          <a class="w26-ext-link" href="https://www.inven.co.kr/board/maple/5974/7547650?my=chu" target="_blank" rel="noopener noreferrer">인벤 원문 &#8599;</a>
+          <a class="w26-ext-link" href="https://meaegi.com/calc/challengers-world-mission/season5" target="_blank" rel="noopener noreferrer">챌섭 S5 티어 계산기 &#8599;</a>
+          <a class="w26-ext-link" href="https://mapleroad.kr/utils/janus20" target="_blank" rel="noopener noreferrer">야누스 20 강화권 계산기 &#8599;</a>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;font-weight:800;color:var(--text-primary);">1. 12/17(목) 오픈 직후 필수 수락 &amp; 초기 세팅 체크리스트</div>
+      <div class="w26-chk-list">
+        ${W26_OPEN_DAY_TASKS.map((x) => renderChkItem(x, x.tag)).join("")}
+      </div>
+
+      <div class="w26-patch-grid">
+        <div class="w26-patch-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13px;color:#fde68a;">💳 캐시 · 이벤트 패스 3종</strong>
+            <span class="w26-badge amber">12/17 출시</span>
+          </div>
+          <ul>
+            <li><strong>챌린저스 패스 (각 19,800 캐시):</strong> 260+, 6주 완료. EXP 패스(경험치+20%·일몹뎀+200%, 블루베리 24·사우나 12·상급EXP 6,000) 구매 후 프리미엄 패스(4배 경쿠 12·코젬 2,000·심볼 600·블큐/화에큐 각 20) 구매 가능</li>
+            <li><strong>제네시스 패스 / PLUS (각 3만 캐시):</strong> 어둠의 흔적 3배(한도 6,000), 255 달성 후 주보 전 수령 필수. 대적자 코인샵은 제네·데스티니 무기 전용(아스트라 제외)</li>
+            <li><strong>웰컴 메이플 패키지 (9,900 캐시):</strong> ID당 구매 횟수 초기화</li>
+            <li><strong>크레딧 샵 프라임 큐브 (~3/17):</strong> 프라임 12,000 / 프라임 에디 24,000 (가격 인상)</li>
+            <li><strong>MVP 일퀘 퀵패스 상향:</strong> 레드 14→15회, 블랙 28→30회</li>
+          </ul>
+        </div>
+
+        <div class="w26-patch-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13px;color:#7dd3fc;">🎁 단독 · 선택 이벤트 요약</strong>
+            <span class="w26-badge sky">병행 체크</span>
+          </div>
+          <ul>
+            <li><strong>워밍업 챌린지 (~3/17):</strong> 12/17 점검 후 신규 캐릭터 전용 (생성 시 30일 기간제 자석펫 '달콤한 정령' + 일러스트 티켓)</li>
+            <li><strong>챌섭 닉네임·뷰티 익스프레스 (~1/20):</strong> 챌섭 무료 5회 (일반 월드는 각 3만 메포 · 뷰티는 동일 직업/성별 조건)</li>
+            <li><strong>뉴네임 옥션:</strong> 12/23(수) 10시 ~ 1/13(수) 메포 거래</li>
+            <li><strong>PC방 이벤트:</strong> 경험치 +50% (~1/20), 기프트샵 주 750코인, 접속보상(12/18~1/21, 90분 조각 10/주말 15 + 검은 양 세트)</li>
+            <li><strong>직업 변경권 (1월 업뎃 후 본섭 판매):</strong> 직변권 5만 / 제네 스크롤 5만 / 데스티니 20만 캐시 (12월은 챌섭 티어 보상만)</li>
+          </ul>
+        </div>
+
+        <div class="w26-patch-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13px;color:#6ee7b7;">⚙️ 주요 시스템 변경·개선 10선</strong>
+            <span class="w26-badge emerald">본섭/챌섭 공통</span>
+          </div>
+          <ul>
+            <li><strong>최고 레벨 300→350 확장:</strong> 300+ 울티마 폴리스(포스 850~920)·프라임 어센틱심볼·어센틱 스펙트럼, 291~299 상급EXP 효율↑</li>
+            <li><strong>290+ 신규 &lt;한계 수련&gt;:</strong> 최종뎀↓ 대신 사냥 경험치 곱적용↑ (일퀘 100마리 동력석 1일 1개=9,000마리, 메포 주 50개)</li>
+            <li><strong>HEXA 스탯 IV 개방:</strong> 오픈 비용 기운 20 + 조각 550</li>
+            <li><strong>일퀘 심볼 상향:</strong> 아르크스·오디움·도원경 30개 / 탈라하트·기어드락 그랜드 어센틱 드롭↑</li>
+            <li><strong>노블레스 길드 스킬 패시브화:</strong> 전투력에 자동 합산!</li>
+            <li><strong>챔피언 럼블:</strong> 챔피언 레이드 삭제 → 40초 펀치킹 교체 (프리셋 변경 가능)</li>
+            <li><strong>유니온 아티팩트 영구화:</strong> 캐릭터별 3프리셋, 변경/초기화 1천만 메소</li>
+            <li><strong>플가 5회 추가:</strong> 불멸의 유산·핑크빛 성배·마도서·최종 해방 아스트라 (블랙/트레저/데이모스/타임리스는 취소)</li>
+            <li><strong>통합 옥션 &amp; 펫 외형:</strong> 소비/설치/기타 그룹 월드 거래(수수료 10%) + 루나 쁘띠 링크 &amp; 루나 셰이프</li>
+          </ul>
+        </div>
+      </div>
+    </section>`
+    : "";
+
   root.innerHTML = `
     <div class="w26-stack">
       <section class="w26-hero">
@@ -13951,6 +14166,7 @@ function renderWinterGuideView() {
         </div>
       </section>
 
+      ${secUrgentHtml}
       ${secAHtml}
       ${secBHtml}
       ${secCHtml}
@@ -13958,6 +14174,7 @@ function renderWinterGuideView() {
       ${secEHtml}
       ${secFHtml}
       ${secGHtml}
+      ${secHHtml}
     </div>
   `;
 
@@ -14088,6 +14305,32 @@ function renderWinterGuideView() {
     saveAndRefresh();
   });
 
+  document.getElementById("chkW26DrinkMain")?.addEventListener("change", (e) => {
+    t.drinkMainWorld = e.target.checked;
+    saveAndRefresh();
+  });
+
+  document.getElementById("chkW26DrinkChal")?.addEventListener("change", (e) => {
+    t.drinkChallengerWorld = e.target.checked;
+    saveAndRefresh();
+  });
+
+  document.getElementById("chkW26LimitDaily")?.addEventListener("change", (e) => {
+    t.limitTrainingDaily = e.target.checked;
+    saveAndRefresh();
+  });
+
+  root.querySelectorAll("[data-w26-mine]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.w26Mine);
+      if (!Array.isArray(t.hexaMineSlots) || t.hexaMineSlots.length !== 4) {
+        t.hexaMineSlots = [false, false, false, false];
+      }
+      t.hexaMineSlots[idx] = !t.hexaMineSlots[idx];
+      saveAndRefresh();
+    });
+  });
+
   root.querySelectorAll("[data-w26-cnt]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const [field, deltaStr] = btn.dataset.w26Cnt.split(":");
@@ -14100,9 +14343,13 @@ function renderWinterGuideView() {
   document.getElementById("btnW26ResetWeekly")?.addEventListener("click", () => {
     if (!confirm("이번 주 주간 보스 체크, 주간 레범몬(0마리), 사막의 함박눈 잠수(0시간)를 초기화할까요?")) return;
     for (const wb of W26_WEEKLY_BOSSES) delete state.winterChecklist[wb.id];
+    for (const cw of W26_CHALLENGERS_WEEKLY_TASKS) delete state.winterChecklist[cw.id];
     t.weeklyMobs = 0;
     t.afkHours = 0;
     t.afkSlots = [false, false, false, false, false];
+    t.hexaMineSlots = [false, false, false, false];
+    t.drinkMainWorld = false;
+    t.drinkChallengerWorld = false;
     saveAndRefresh();
     showToast("주간 항목을 초기화했습니다.", "info");
   });
