@@ -609,6 +609,10 @@
         ctx.showToast("기본값(6종 Lv.10, 교환권 2,560개)으로 복원했습니다.", "info");
       }
     });
+
+    if (typeof ctx.onAfterChange === "function") {
+      ctx.onAfterChange(calc);
+    }
   }
 
   global.ArcaneSymbolView = {
