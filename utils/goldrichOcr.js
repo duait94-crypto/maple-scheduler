@@ -385,13 +385,14 @@
     if (arr.length < 10) return outlierSet;
 
     const q1 = arr[Math.floor((arr.length - 1) * 0.25)];
+    const med = arr[Math.floor((arr.length - 1) * 0.5)];
     const q3 = arr[Math.floor((arr.length - 1) * 0.75)];
-    const iqr = Math.max(500, q3 - q1);
-    const lowFence = Math.max(1, q1 - iqr * 2.4);
-    const highFence = q3 + iqr * 2.4;
+    const iqr = Math.max(1000, q3 - q1);
+    const lowFence = med >= 1000 ? Math.min(q1 - iqr * 3.0, Math.round(med * 0.12)) : 0;
+    const highFence = Math.max(q3 + iqr * 3.2, Math.round(med * 2.2));
 
     for (const n of arr) {
-      if (n < lowFence || n > highFence) {
+      if ((med >= 1000 && n < 100) || n < lowFence || n > highFence) {
         outlierSet.add(n);
       }
     }
