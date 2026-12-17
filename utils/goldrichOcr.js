@@ -16,7 +16,7 @@
         URL.revokeObjectURL(url);
         resolve(img);
       };
-      img.onerror = (err) => {
+      img.onerror = () => {
         URL.revokeObjectURL(url);
         reject(new Error("이미지를 불러오지 못했습니다."));
       };
@@ -26,7 +26,9 @@
 
   /**
    * Detects golden (Gold Vault) or icy-blue (Diamond Vault) number plates
-   * via fast 4-connected component labeling on pixel color mask.
+   * via fast 4-connected component labeling.
+   * Explicitly bridges the bright diagonal gloss stripe (e.g. RGB 255,249,206)
+   * while rejecting white stitch lines (R-B < 24) and brick-red background (G < 145).
    */
   function detectVaultPlates(canvas, vaultHint) {
     const W = canvas.width;
@@ -43,10 +45,18 @@
       const r = data[i];
       const g = data[i + 1];
       const b = data[i + 2];
-      // Gold plate yellow/amber pixels (excludes brick-red background & white stitch lines)
-      const isGold = r >= 185 && g >= 145 && b <= 155 && r - b >= 45 && g - b >= 25;
-      // Diamond plate cyan/ice-blue pixels
-      const isDia = b >= 180 && g >= 170 && r <= 215 && b - r >= 22;
+
+      // Gold plate yellow + bright diagonal gloss stripe (excludes white lines & red BG)
+      const isGold =
+        r >= 185 &&
+        g >= 145 &&
+        b <= 225 &&
+        r - b >= 24 &&
+        g - b >= 18 &&
+        r - g <= 75;
+
+      // Diamond plate icy cyan/blue pixels
+      const isDia = b >= 175 && g >= 165 && r <= 230 && b - r >= 18;
 
       if (isGold) {
         mask[p] = 1;
@@ -60,7 +70,6 @@
       }
     }
 
-    // Decide dominant plate color if auto
     const targetCode =
       vaultHint === "diamond" && diaPx > goldPx * 0.4
         ? 1
@@ -101,7 +110,6 @@
           if (cy < minY) minY = cy;
           if (cy > maxY) maxY = cy;
 
-          // 4-neighbors
           if (cx > 0) {
             const n = idx - 1;
             if (!visited[n] && mask[n] === targetCode) {
@@ -137,8 +145,7 @@
         const aspect = bw / Math.max(1, bh);
         const fillRatio = area / Math.max(1, bw * bh);
 
-        // In-game number plates: ~3.2:1 ~ 3.8:1 aspect ratio, decent area & rectangular fill
-        if (bw >= 28 && bh >= 9 && aspect >= 1.8 && aspect <= 5.5 && fillRatio >= 0.42) {
+        if (bw >= 28 && bh >= 9 && aspect >= 1.8 && aspect <= 5.5 && fillRatio >= 0.4) {
           rawBoxes.push({ x: minX, y: minY, w: bw, h: bh, area });
         }
       }
@@ -146,17 +153,16 @@
 
     if (rawBoxes.length === 0) return [];
 
-    // Filter out non-plate stray yellow shapes by comparing against median plate width & height
+    // Filter stray shapes using median plate geometry
     const sortedW = rawBoxes.map((b) => b.w).sort((a, b) => a - b);
     const sortedH = rawBoxes.map((b) => b.h).sort((a, b) => a - b);
     const medW = sortedW[(sortedW.length / 2) | 0];
     const medH = sortedH[(sortedH.length / 2) | 0];
 
     const filtered = rawBoxes.filter(
-      (b) => b.w >= medW * 0.65 && b.w <= medW * 1.38 && b.h >= medH * 0.62 && b.h <= medH * 1.42
+      (b) => b.w >= medW * 0.7 && b.w <= medW * 1.35 && b.h >= medH * 0.65 && b.h <= medH * 1.38
     );
 
-    // Sort top-to-bottom (row-clustered) then left-to-right
     const rowTol = Math.max(6, medH * 0.65);
     filtered.sort((a, b) => {
       if (Math.abs(a.y - b.y) > rowTol) return a.y - b.y;
@@ -167,12 +173,13 @@
   }
 
   /**
-   * Renders a single plate crop into a clean upscaled black-on-white canvas
-   * stripping rivets, yellow background, and red/white cursor overlays.
+   * Renders a single plate interior into a clean upscaled black-on-white canvas.
+   * Uses adaptive luminance thresholding (captures dark brown/amber digits like RGB 70,55,0
+   * on bright yellow RGB 255,231,67 while rejecting red cursor arrows where R-G >= 65).
    */
   function renderCleanPlateCrop(srcCanvas, box, scale) {
-    const padX = Math.max(2, Math.round(box.w * 0.11));
-    const padY = Math.max(1, Math.round(box.h * 0.12));
+    const padX = Math.max(3, Math.round(box.w * 0.12));
+    const padY = Math.max(2, Math.round(box.h * 0.14));
     const sx = box.x + padX;
     const sy = box.y + padY;
     const sw = Math.max(8, box.w - padX * 2);
@@ -191,19 +198,38 @@
     const imgData = ctx.getImageData(0, 0, upW, upH);
     const d = imgData.data;
 
-    for (let i = 0; i < d.length; i += 4) {
+    // Measure 85th-percentile background luminance inside this plate
+    const lums = new Uint8Array(upW * upH);
+    const hist = new Int32Array(256);
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+      const lum = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+      lums[p] = lum;
+      hist[lum]++;
+    }
+    const target85 = Math.floor(lums.length * 0.85);
+    let acc = 0;
+    let bgLum = 225;
+    for (let v = 0; v < 256; v++) {
+      acc += hist[v];
+      if (acc >= target85) {
+        bgLum = v;
+        break;
+      }
+    }
+
+    // Adaptive ink threshold (~65 lum below plate yellow, clamped 135..175)
+    const inkThresh = Math.max(135, Math.min(175, bgLum - 62));
+
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
       const r = d[i];
       const g = d[i + 1];
-      const b = d[i + 2];
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-
-      // Keep crisp dark neutral text ink; discard yellow background, red cursor arrows, white glove
-      const isInk = lum < 128 && chroma < 62;
-      const v = isInk ? 0 : 255;
-      d[i] = v;
-      d[i + 1] = v;
-      d[i + 2] = v;
+      const lum = lums[p];
+      // Dark digit ink (black or dark brown/amber on yellow) — reject bright red cursor arrows (r - g >= 68)
+      const isInk = lum < inkThresh && r - g < 68;
+      const out = isInk ? 0 : 255;
+      d[i] = out;
+      d[i + 1] = out;
+      d[i + 2] = out;
       d[i + 3] = 255;
     }
     ctx.putImageData(imgData, 0, 0);
@@ -211,13 +237,12 @@
   }
 
   /**
-   * Packs a batch of clean plate canvases vertically (1 plate per row) onto a single white sheet
-   * for ultra-fast Tesseract PSM 6 line-by-line recognition.
+   * Packs a batch of clean plate canvases vertically (1 plate per line) with generous whitespace.
    */
   function packVerticalStrip(plateCanvases) {
-    const padX = 28;
-    const padY = 18;
-    const rowGap = 20;
+    const padX = 36;
+    const padY = 24;
+    const rowGap = 24;
     const maxW = Math.max(...plateCanvases.map((c) => c.width));
     const totalH =
       padY * 2 +
@@ -248,10 +273,6 @@
     return val;
   }
 
-  /**
-   * Recognizes all winning numbers from a single File/Blob screenshot.
-   * Uses host's `getWorkerFn("eng")` (reuses MapleScheduler's lazy Tesseract v5 worker).
-   */
   async function recognizeScreenshot(file, options) {
     const opts = options || {};
     const getWorkerFn = opts.getWorkerFn;
@@ -273,7 +294,6 @@
     const worker = await getWorkerFn("eng");
 
     if (boxes.length === 0) {
-      // Fallback: full-image high-contrast OCR for non-standard cropped screenshots
       onProgress({ phase: "fallback", done: 0, total: 1 });
       await worker.setParameters({
         tessedit_char_whitelist: "0123456789 \n",
@@ -293,12 +313,11 @@
       };
     }
 
-    // Target ~48px plate interior height for optimal Tesseract 5 LSTM accuracy
     const medH = boxes.map((b) => b.h).sort((a, b) => a - b)[(boxes.length / 2) | 0];
-    const scale = Math.max(2.2, Math.min(4.2, 52 / Math.max(10, medH)));
+    const scale = Math.max(3.0, Math.min(4.8, 56 / Math.max(10, medH)));
     const cleanCrops = boxes.map((box) => renderCleanPlateCrop(srcCanvas, box, scale));
 
-    const BATCH_SIZE = 20;
+    const BATCH_SIZE = 15;
     const extracted = [];
     const totalBatches = Math.ceil(cleanCrops.length / BATCH_SIZE);
 
@@ -325,7 +344,6 @@
           if (val !== null) extracted.push(val);
         }
       } else {
-        // Line mismatch (e.g. cursor-occluded plate): run per-plate PSM 7 for this batch only
         await worker.setParameters({
           tessedit_char_whitelist: "0123456789",
           tessedit_pageseg_mode: "7",
@@ -343,7 +361,6 @@
       }
     }
 
-    // Reset worker parameters so MapleScouter OCR isn't affected
     try {
       await worker.setParameters({
         tessedit_char_whitelist: "",
@@ -362,10 +379,6 @@
     };
   }
 
-  /**
-   * Flags likely OCR glitch outliers (e.g. stray 1-digit header or extra concatenated digit)
-   * based on interquartile range of the sorted round numbers.
-   */
   function detectOutliers(sortedNumbers) {
     const arr = (sortedNumbers || []).slice().sort((a, b) => a - b);
     const outlierSet = new Set();
