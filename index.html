@@ -6755,6 +6755,722 @@ button, input, select {
   }
 }
 
+/* ---------- Goldrich's Secret Vault Optimal Recommendation & Self-Refining Dashboard ---------- */
+.view-pill.goldrich-pill {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(56, 189, 248, 0.2));
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.gr-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gr-hero {
+  background:
+    radial-gradient(640px 260px at 96% 0%, rgba(251, 191, 36, 0.16), transparent 65%),
+    radial-gradient(500px 240px at 4% 100%, rgba(56, 189, 248, 0.12), transparent 65%),
+    var(--bg-card);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gr-hero.is-diamond {
+  background:
+    radial-gradient(640px 260px at 96% 0%, rgba(56, 189, 248, 0.2), transparent 65%),
+    radial-gradient(500px 240px at 4% 100%, rgba(167, 139, 250, 0.14), transparent 65%),
+    var(--bg-card);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.gr-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gr-hero-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.gr-hero-title h2 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.gr-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gr-stage-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.gr-stage-pill.initial {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+
+.gr-stage-pill.refined {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.48);
+}
+
+.gr-btn-sim-active {
+  background: rgba(139, 92, 246, 0.22) !important;
+  border-color: rgba(167, 139, 250, 0.55) !important;
+  color: #ede9fe !important;
+}
+
+.gr-vault-bar {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 12px;
+}
+
+.gr-vault-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gr-vault-tab {
+  text-align: left;
+  background: rgba(9, 13, 22, 0.62);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: all 0.15s ease;
+}
+
+.gr-vault-tab:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.gr-vault-tab.gold.active {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(15, 23, 42, 0.88));
+  border-color: rgba(251, 191, 36, 0.72);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.25);
+}
+
+.gr-vault-tab.diamond.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.88));
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+
+.gr-vt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13.5px;
+}
+
+.gr-vt-cut {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+}
+
+.gr-vt-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-timer-chip {
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.gr-status-card {
+  background: rgba(9, 13, 22, 0.62);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gr-ticket-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gr-piggy-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fef3c7;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.gr-piggy-check input {
+  width: 15px;
+  height: 15px;
+  accent-color: #34d399;
+  cursor: pointer;
+}
+
+.gr-piggy-check.is-done {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+
+.gr-model-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.gr-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gr-zone-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gr-zone-card.tier-agg { border-top: 3px solid #fb923c; }
+.gr-zone-card.tier-core { border-top: 3px solid #34d399; background: linear-gradient(160deg, rgba(52, 211, 153, 0.08), var(--bg-card)); }
+.gr-zone-card.tier-ins { border-top: 3px solid #38bdf8; }
+
+.gr-zone-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.gr-zone-cnt {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.gr-zone-range {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-zone-card.tier-core .gr-zone-range { color: #6ee7b7; }
+.gr-zone-card.tier-agg .gr-zone-range { color: #fdba74; }
+.gr-zone-card.tier-ins .gr-zone-range { color: #7dd3fc; }
+
+.gr-tier-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+.gr-tier-dot.agg { background: #fb923c; }
+.gr-tier-dot.core { background: #34d399; }
+.gr-tier-dot.ins { background: #38bdf8; }
+
+.gr-feedback-banner {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.gr-feedback-banner.status-low { border-color: rgba(251, 146, 60, 0.5); background: rgba(251, 146, 60, 0.09); }
+.gr-feedback-banner.status-high { border-color: rgba(244, 63, 94, 0.48); background: rgba(244, 63, 94, 0.09); }
+.gr-feedback-banner.status-good,
+.gr-feedback-banner.status-refined { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); }
+
+.gr-fb-icon { font-size: 22px; flex-shrink: 0; }
+.gr-fb-head { font-size: 13.5px; font-weight: 800; color: var(--text-primary); }
+.gr-fb-detail { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.48; }
+.gr-fb-sub { font-size: 11.2px; color: var(--text-muted); margin-top: 4px; }
+
+.gr-conf-box {
+  text-align: center;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(9, 13, 22, 0.65);
+  border: 1px solid var(--border-subtle);
+  min-width: 112px;
+}
+
+.gr-conf-val {
+  font-size: 21px;
+  font-weight: 800;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-main-split {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.gr-control-box {
+  background: rgba(9, 13, 22, 0.56);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gr-ratio-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.9);
+  gap: 2px;
+}
+
+.gr-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gr-slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.gr-slider-item input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.gr-antibias-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.18);
+}
+
+.gr-ab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.2px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+.gr-ab-chip input {
+  width: 13px;
+  height: 13px;
+  accent-color: #34d399;
+}
+
+.gr-rec-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gr-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.gr-rec-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.gr-rec-card:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.gr-rec-card.is-selected {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(52, 211, 153, 0.62);
+}
+
+.gr-rec-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.gr-rec-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.gr-rec-chk {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #064e3b;
+}
+
+.gr-rec-card.is-selected .gr-rec-chk {
+  background: #34d399;
+  border-color: #34d399;
+}
+
+.gr-rec-num {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-rec-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.gr-rec-mini-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.gr-icon-btn {
+  border: 1px solid var(--border-subtle);
+  background: rgba(9, 13, 22, 0.72);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.gr-icon-btn:hover {
+  background: rgba(56, 189, 248, 0.18);
+  color: #fff;
+}
+
+.gr-icon-btn.danger:hover {
+  background: rgba(244, 63, 94, 0.25);
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fecdd3;
+}
+
+.gr-ab-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 99px;
+}
+
+.gr-ab-badge.pass {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+.gr-ab-badge.warn {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+.gr-manual-row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.gr-entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.gr-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border-subtle);
+}
+
+.gr-entry-idx {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  min-width: 24px;
+}
+
+.gr-entry-num-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-entry-num-btn:hover {
+  color: #7dd3fc;
+  text-decoration: underline;
+}
+
+.gr-empty-box {
+  padding: 22px 14px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  border: 1px dashed rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  background: rgba(9, 13, 22, 0.45);
+}
+
+.gr-chart-wrap {
+  background: rgba(9, 13, 22, 0.62);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gr-chart-svg {
+  width: 100%;
+  height: auto;
+  max-height: 270px;
+  display: block;
+}
+
+.gr-chart-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.gr-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gr-leg-box {
+  display: inline-block;
+  width: 12px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1.5px solid;
+}
+
+.gr-leg-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+}
+
+.gr-collect-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.gr-collect-card {
+  background: rgba(9, 13, 22, 0.56);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 13px 14px;
+}
+
+.gr-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gr-form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gr-textarea {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 9px;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+  font-family: inherit;
+}
+
+.gr-textarea:focus {
+  border-color: var(--accent-sky);
+}
+
+.gr-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.gr-hist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border-subtle);
+}
+
+.gr-hist-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gr-hist-nums {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-hist-nums b {
+  color: var(--text-primary);
+}
+
+@media (max-width: 1180px) {
+  .gr-vault-bar,
+  .gr-main-split,
+  .gr-collect-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .gr-zone-grid,
+  .gr-rec-grid,
+  .gr-sliders-grid,
+  .gr-vault-tabs,
+  .gr-form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -6819,6 +7535,13 @@ button, input, select {
           </span>
           <span class="nav-title">아케인심볼 계산기</span>
           <span class="nav-badge" id="arcaneCalcBadge" style="background:rgba(52,211,153,0.2);color:#6ee7b7;">+426</span>
+        </button>
+        <button class="nav-item" id="navGoldrich" data-view="__goldrich__">
+          <span class="nav-icon" style="color:#fbbf24;">
+            <svg viewBox="0 0 20 20" fill="currentColor" style="color:#fbbf24;"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm6 3a3 3 0 100 6 3 3 0 000-6zm-1.5 3a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z" clip-rule="evenodd"/></svg>
+          </span>
+          <span class="nav-title">골드리치 비밀금고</span>
+          <span class="nav-badge" id="goldrichNavBadge" style="background:rgba(251,191,36,0.2);color:#fde68a;">0/15</span>
         </button>
         <button class="nav-item" id="navExp" data-view="__exp__">
           <span class="nav-icon">
@@ -7322,6 +8045,11 @@ button, input, select {
   <script src="./utils/arcaneSymbolCalc.js"></script>
   <script src="./components/arcaneSymbolView.js"></script>
 
+  <!-- Separated Goldrich Secret Vault Engine, Store & Dashboard UI -->
+  <script src="./utils/goldrichEngine.js"></script>
+  <script src="./utils/goldrichStore.js"></script>
+  <script src="./components/goldrichView.js"></script>
+
   <script>
 const state = {
   config: {
@@ -7340,10 +8068,11 @@ const state = {
   },
   ratios: {}, // { [characterName]: { scouter_score, solo_image, party_image, pinned_bosses: [], entries: { [bossKey]: { solo, party } }, updated_at } }
   dashboard: null,
-  activeView: "overview", // 'overview' | '__winter__' | '__arcane__' | '__exp__' | '__hunting__' | '__spec__' | '__planner__' | '__info__' | '__union__' | character_name
+  activeView: "overview", // 'overview' | '__winter__' | '__arcane__' | '__goldrich__' | '__exp__' | '__hunting__' | '__spec__' | '__planner__' | '__info__' | '__union__' | character_name
   winterFilter: "all", // 'all' | 'chars' | 'boss' | 'event' | 'eunwol' | 'roadmap'
   winterChecklist: {}, // { [itemId]: true }
   arcaneCalc: typeof window !== "undefined" && window.ArcaneSymbolCalc ? window.ArcaneSymbolCalc.createDefaultState() : null,
+  goldrich: typeof window !== "undefined" && window.GoldrichStore ? window.GoldrichStore.createDefaultState() : null,
   winterTrackers: {
     weeklyResetKey: "",
     dailyResetKey: "",
@@ -9861,6 +10590,10 @@ function loadExtraStore() {
       window.ArcaneSymbolCalc
         ? window.ArcaneSymbolCalc.normalizeState(parsed.arcaneCalc)
         : parsed.arcaneCalc || null;
+    state.goldrich =
+      window.GoldrichStore
+        ? window.GoldrichStore.normalizeState(parsed.goldrich)
+        : parsed.goldrich || null;
     if (typeof parsed.calOpen === "boolean") state.calOpen = parsed.calOpen;
   } catch (_) {
     state.fragmentPriceMan = 1200;
@@ -9870,6 +10603,7 @@ function loadExtraStore() {
     state.calendarEntries = {};
     state.winterChecklist = {};
     state.arcaneCalc = window.ArcaneSymbolCalc ? window.ArcaneSymbolCalc.createDefaultState() : null;
+    state.goldrich = window.GoldrichStore ? window.GoldrichStore.createDefaultState() : null;
     state.winterTrackers = {
       weeklyResetKey: "",
       dailyResetKey: "",
@@ -9906,6 +10640,7 @@ function saveExtraStore() {
         winterChecklist: state.winterChecklist,
         winterTrackers: state.winterTrackers,
         arcaneCalc: state.arcaneCalc,
+        goldrich: state.goldrich,
         calOpen: state.calOpen,
       })
     );
@@ -11606,6 +12341,7 @@ async function exportFullBackupJson() {
         winterChecklist: state.winterChecklist,
         winterTrackers: state.winterTrackers,
         arcaneCalc: state.arcaneCalc,
+        goldrich: state.goldrich,
       },
       hunting: {
         burning: state.huntBurning,
@@ -11666,6 +12402,11 @@ async function importFullBackupJson(file) {
         state.arcaneCalc = window.ArcaneSymbolCalc
           ? window.ArcaneSymbolCalc.normalizeState(data.extras.arcaneCalc)
           : data.extras.arcaneCalc;
+      }
+      if (data.extras.goldrich && typeof data.extras.goldrich === "object") {
+        state.goldrich = window.GoldrichStore
+          ? window.GoldrichStore.normalizeState(data.extras.goldrich)
+          : data.extras.goldrich;
       }
       saveExtraStore();
     }
@@ -12020,6 +12761,7 @@ async function buildCloudPayloads(includeImages = true) {
       winterChecklist: state.winterChecklist,
       winterTrackers: state.winterTrackers,
       arcaneCalc: state.arcaneCalc,
+      goldrich: state.goldrich,
       calOpen: state.calOpen,
     },
     hunting_meta: {
@@ -12106,6 +12848,11 @@ async function applyCloudPayloadsLocally(dataPayload, capturesPayload) {
           ? window.ArcaneSymbolCalc.normalizeState(ex.arcaneCalc)
           : ex.arcaneCalc;
       }
+      if (ex.goldrich && typeof ex.goldrich === "object") {
+        state.goldrich = window.GoldrichStore
+          ? window.GoldrichStore.normalizeState(ex.goldrich)
+          : ex.goldrich;
+      }
       if (typeof ex.calOpen === "boolean") state.calOpen = ex.calOpen;
       try {
         localStorage.setItem(
@@ -12119,6 +12866,7 @@ async function applyCloudPayloadsLocally(dataPayload, capturesPayload) {
             winterChecklist: state.winterChecklist,
             winterTrackers: state.winterTrackers,
             arcaneCalc: state.arcaneCalc,
+            goldrich: state.goldrich,
             calOpen: state.calOpen,
           })
         );
@@ -13504,6 +14252,7 @@ async function loadDashboard(silent = false) {
       state.activeView !== "overview" &&
       state.activeView !== "__winter__" &&
       state.activeView !== "__arcane__" &&
+      state.activeView !== "__goldrich__" &&
       state.activeView !== "__exp__" &&
       state.activeView !== "__hunting__" &&
       state.activeView !== "__spec__" &&
@@ -13585,6 +14334,8 @@ function renderAll() {
     renderWinterGuideView();
   } else if (state.activeView === "__arcane__") {
     renderArcaneCalcView();
+  } else if (state.activeView === "__goldrich__") {
+    renderGoldrichView();
   } else if (state.activeView === "__exp__") {
     renderExpView();
   } else if (state.activeView === "__hunting__") {
@@ -13612,6 +14363,7 @@ function renderSidebar() {
   document.getElementById("navOverview").classList.toggle("active", state.activeView === "overview");
   document.getElementById("navWinter")?.classList.toggle("active", state.activeView === "__winter__");
   document.getElementById("navArcane")?.classList.toggle("active", state.activeView === "__arcane__");
+  document.getElementById("navGoldrich")?.classList.toggle("active", state.activeView === "__goldrich__");
   document.getElementById("navExp")?.classList.toggle("active", state.activeView === "__exp__");
   document.getElementById("navHunting")?.classList.toggle("active", state.activeView === "__hunting__");
   document.getElementById("navSpec")?.classList.toggle("active", state.activeView === "__spec__");
@@ -13627,6 +14379,13 @@ function renderSidebar() {
   if (arcBadge && window.ArcaneSymbolCalc) {
     const ac = window.ArcaneSymbolCalc.calculateDistribution(state.arcaneCalc);
     arcBadge.textContent = ac.maxedCountAfter === 6 ? "MAX" : ac.isUniformAdded ? `+${ac.uniformAddedCount}` : `+${ac.usedCoupons}`;
+  }
+  const grBadge = document.getElementById("goldrichNavBadge");
+  if (grBadge && window.GoldrichEngine && window.GoldrichStore) {
+    const grState = window.GoldrichStore.normalizeState(state.goldrich);
+    const info = window.GoldrichEngine.getVaultRoundInfo(grState.activeVault);
+    const used = window.GoldrichStore.getEntriesForRound(grState, info.roundKey).length;
+    grBadge.textContent = `${used}/15`;
   }
   const expBadge = document.getElementById("expDaysBadge");
   if (expBadge) expBadge.textContent = `${state.expDays || 7}일`;
@@ -13704,7 +14463,7 @@ function renderSidebar() {
 function renderTopbarHeader() {
   const pill = document.getElementById("viewSectionPill");
   const title = document.getElementById("pageTitle");
-  pill.classList.remove("individual", "winter-pill", "arcane-pill", "exp-pill", "hunt-pill", "spec-pill", "planner-pill", "info-pill", "union-pill");
+  pill.classList.remove("individual", "winter-pill", "arcane-pill", "goldrich-pill", "exp-pill", "hunt-pill", "spec-pill", "planner-pill", "info-pill", "union-pill");
   if (state.activeView === "overview") {
     pill.textContent = "전체 대시보드";
     title.textContent = "계정 전체 스케줄러 현황";
@@ -13716,6 +14475,10 @@ function renderTopbarHeader() {
     pill.textContent = "아케인심볼 계산기";
     pill.classList.add("arcane-pill");
     title.textContent = "아케인심볼 6종 균등 분배 계산기";
+  } else if (state.activeView === "__goldrich__") {
+    pill.textContent = "골드리치의 비밀금고";
+    pill.classList.add("goldrich-pill");
+    title.textContent = "골드리치의 비밀금고 최적 번호 추천 & 자가 고도화 대시보드";
   } else if (state.activeView === "__exp__") {
     pill.textContent = "성장 추이";
     pill.classList.add("exp-pill");
@@ -15067,6 +15830,46 @@ function renderArcaneCalcView() {
       const arcBadge = document.getElementById("arcaneCalcBadge");
       if (arcBadge) {
         arcBadge.textContent = calc.maxedCountAfter === 6 ? "MAX" : calc.isUniformAdded ? `+${calc.uniformAddedCount}` : `+${calc.usedCoupons}`;
+      }
+    },
+  });
+}
+
+function renderGoldrichView() {
+  const root = document.getElementById("contentRoot");
+  if (!window.GoldrichEngine || !window.GoldrichStore || !window.GoldrichView) {
+    root.innerHTML = `
+      <div class="winter-section-panel">
+        <div class="winter-panel-head"><h3>🏦 골드리치의 비밀금고 대시보드</h3></div>
+        <div class="winter-panel-body">
+          <div class="winter-caution-banner">
+            <span>⚠️</span>
+            <div>골드리치 모듈 파일(<code>utils/goldrichEngine.js</code>, <code>utils/goldrichStore.js</code>, <code>components/goldrichView.js</code>)을 불러오지 못했습니다.</div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+  if (typeof ensureWinterTrackerResets === "function") ensureWinterTrackerResets(false);
+  window.GoldrichView.mount(root, {
+    getState: () => state.goldrich || window.GoldrichStore.createDefaultState(),
+    setState: (nextState, shouldSave) => {
+      state.goldrich = nextState;
+      if (shouldSave) saveExtraStore();
+    },
+    getPiggyChecked: () => Boolean(state.winterTrackers?.goldrichTicketDaily),
+    setPiggyChecked: (checked) => {
+      if (state.winterTrackers) {
+        state.winterTrackers.goldrichTicketDaily = Boolean(checked);
+      }
+    },
+    showToast,
+    onAfterChange: (st, model, activeInfo, usedCount) => {
+      const grBadge = document.getElementById("goldrichNavBadge");
+      if (grBadge) grBadge.textContent = `${usedCount}/15`;
+      const wBadge = document.getElementById("winterGuideBadge");
+      if (wBadge && typeof getWinterChecklistStats === "function") {
+        wBadge.textContent = `${getWinterChecklistStats().totalPct}%`;
       }
     },
   });
@@ -22625,6 +23428,9 @@ function updateResetTimers() {
   const mh = String(Math.floor((monthlyDiff % 86400) / 3600)).padStart(2, "0");
   const mm = String(Math.floor((monthlyDiff % 3600) / 60)).padStart(2, "0");
   document.getElementById("timerMonthly").textContent = `${md}일 ${mh}:${mm}`;
+  if (state.activeView === "__goldrich__" && window.GoldrichView?.tickTimers) {
+    window.GoldrichView.tickTimers();
+  }
 }
 
 // ---------- Toast ----------
@@ -22848,6 +23654,11 @@ function bindEvents() {
 
   document.getElementById("navArcane")?.addEventListener("click", () => {
     state.activeView = "__arcane__";
+    renderAll();
+  });
+
+  document.getElementById("navGoldrich")?.addEventListener("click", () => {
+    state.activeView = "__goldrich__";
     renderAll();
   });
 
