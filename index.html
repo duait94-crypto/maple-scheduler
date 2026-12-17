@@ -5900,7 +5900,6 @@ button, input, select {
   }
 }
 
-
 /* ---------- 2026 Winter Challengers (Lete->Hero) · Union Champion SSS 4-Char Integrated Scheduler ---------- */
 .w26-stack { display: flex; flex-direction: column; gap: 16px; }
 .w26-hero {
@@ -6114,6 +6113,648 @@ button, input, select {
 @media (max-width: 1150px) { .w26-patch-grid { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .w26-urgent-grid { grid-template-columns: 1fr; } }
 
+/* ---------- Arcane Symbol 6-Type Equal Distribution Calculator ---------- */
+.view-pill.arcane-pill {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.18));
+  color: #a7f3d0;
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.arc-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.arc-hero {
+  background:
+    radial-gradient(620px 260px at 96% 0%, rgba(56, 189, 248, 0.16), transparent 65%),
+    radial-gradient(500px 240px at 4% 100%, rgba(52, 211, 153, 0.12), transparent 65%),
+    var(--bg-card);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.arc-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.arc-hero-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arc-hero-title h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.arc-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arc-input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.arc-input-card {
+  background: rgba(9, 13, 22, 0.56);
+  border: 1px solid var(--border-subtle);
+  border-radius: 13px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arc-input-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arc-input-head h3 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.arc-mode-toggle {
+  display: inline-flex;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.arc-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.arc-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.arc-mode-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(52, 211, 153, 0.2));
+  color: #e0f2fe;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.arc-bulk-body,
+.arc-coupon-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arc-bulk-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.arc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.arc-field-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.arc-num-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.arc-input {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 9px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 12px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.arc-input:focus {
+  border-color: var(--accent-sky);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.arc-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.arc-expr-input {
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+.arc-unit {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.arc-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.arc-hint-line,
+.arc-expr-preview {
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.arc-expr-ok strong,
+.arc-hint-line strong {
+  color: #7dd3fc;
+}
+
+.arc-expr-ok code {
+  background: rgba(56, 189, 248, 0.12);
+  color: #bae6fd;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11.5px;
+}
+
+.arc-expr-err {
+  color: #fda4af;
+  font-weight: 700;
+}
+
+.arc-indiv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.arc-indiv-item {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--arc-color, var(--accent-sky));
+  border-radius: 10px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arc-indiv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.arc-indiv-req {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.arc-indiv-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.arc-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.arc-mini-field input {
+  width: 100%;
+  background: rgba(9, 13, 22, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 6px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-mini-field input:focus {
+  border-color: var(--arc-color, var(--accent-sky));
+}
+
+.arc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.arc-kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-card);
+}
+
+.arc-kpi-card.accent-sky { border-top: 3px solid var(--accent-sky); }
+.arc-kpi-card.accent-violet { border-top: 3px solid var(--accent-violet); }
+.arc-kpi-card.accent-emerald { border-top: 3px solid var(--accent-emerald); }
+.arc-kpi-card.accent-amber { border-top: 3px solid var(--maple-amber); }
+
+.arc-kpi-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.arc-kpi-value {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-kpi-card.accent-sky .arc-kpi-value { color: #7dd3fc; }
+.arc-kpi-card.accent-violet .arc-kpi-value { color: #ddd6fe; }
+.arc-kpi-card.accent-emerald .arc-kpi-value { color: #6ee7b7; }
+.arc-kpi-card.accent-amber .arc-kpi-value { color: #fde68a; }
+
+.arc-kpi-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.arc-kpi-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.arc-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.arc-pill.warn {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.arc-pill.overflow {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+}
+
+.arc-pill.exact {
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.arc-pill.muted {
+  background: rgba(148, 163, 184, 0.1);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.arc-notice-bar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.arc-notice-bar.warn {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fef3c7;
+}
+
+.arc-notice-bar.overflow {
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: #d1fae5;
+}
+
+/* 2x3 In-Game Symbol Equipment Window Grid */
+.arc-sym-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.arc-sym-card {
+  background:
+    radial-gradient(240px 120px at 100% 0%, color-mix(in srgb, var(--arc-color, #38bdf8) 14%, transparent), transparent 72%),
+    rgba(9, 13, 22, 0.62);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--arc-color, var(--accent-sky));
+  border-radius: 13px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.arc-sym-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--arc-color, #38bdf8) 55%, transparent);
+}
+
+.arc-sym-card.is-maxed {
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.25);
+}
+
+.arc-sym-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.arc-sym-emblem {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid color-mix(in srgb, var(--arc-color, #38bdf8) 45%, transparent);
+  flex-shrink: 0;
+}
+
+.arc-sym-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.arc-sym-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.arc-req-lv {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+
+.arc-sym-full {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.arc-add-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.arc-add-badge.is-max {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.arc-add-badge.is-zero {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+}
+
+.arc-lv-transition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border-subtle);
+}
+
+.arc-lv-pair {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-lv-before {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.arc-lv-arrow {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.arc-lv-after {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.arc-lv-up {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+
+.arc-lv-up.is-max {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+}
+
+.arc-lv-up.is-same {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted);
+}
+
+.arc-prog-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.arc-prog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-prog-meta strong {
+  color: var(--text-primary);
+}
+
+.arc-pct-txt {
+  font-weight: 800;
+  color: var(--arc-color, #7dd3fc);
+}
+
+.arc-prog-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.arc-prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--arc-color, #38bdf8), #34d399);
+  transition: width 0.22s ease;
+}
+
+.arc-sym-stats-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-sym-stats-foot strong {
+  color: #6ee7b7;
+}
+
+.arc-sym-stats-foot small {
+  color: var(--text-muted);
+}
+
+.arc-sym-max-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1240px) {
+  .arc-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arc-input-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .arc-sym-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arc-indiv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .arc-sym-grid,
+  .arc-kpi-grid,
+  .arc-bulk-fields,
+  .arc-indiv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -6171,6 +6812,13 @@ button, input, select {
           </span>
           <span class="nav-title">2026 겨울 챌섭 · 유챔</span>
           <span class="nav-badge" id="winterGuideBadge" style="background:rgba(56,189,248,0.2);color:#7dd3fc;">0%</span>
+        </button>
+        <button class="nav-item" id="navArcane" data-view="__arcane__">
+          <span class="nav-icon" style="color:#34d399;">
+            <svg viewBox="0 0 20 20" fill="currentColor" style="color:#34d399;"><path d="M10 1.5L17.5 6v8L10 18.5 2.5 14V6L10 1.5zm0 2.3L4.5 7.1v5.8L10 16.2l5.5-3.3V7.1L10 3.8zm0 2.4l3 1.8v3.6l-3 1.8-3-1.8V8l3-1.8z"/></svg>
+          </span>
+          <span class="nav-title">아케인심볼 계산기</span>
+          <span class="nav-badge" id="arcaneCalcBadge" style="background:rgba(52,211,153,0.2);color:#6ee7b7;">+426</span>
         </button>
         <button class="nav-item" id="navExp" data-view="__exp__">
           <span class="nav-icon">
@@ -6670,6 +7318,10 @@ button, input, select {
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
+  <!-- Separated Arcane Symbol Calculator Utility & UI Component -->
+  <script src="./utils/arcaneSymbolCalc.js"></script>
+  <script src="./components/arcaneSymbolView.js"></script>
+
   <script>
 const state = {
   config: {
@@ -6688,9 +7340,10 @@ const state = {
   },
   ratios: {}, // { [characterName]: { scouter_score, solo_image, party_image, pinned_bosses: [], entries: { [bossKey]: { solo, party } }, updated_at } }
   dashboard: null,
-  activeView: "overview", // 'overview' | '__winter__' | '__exp__' | '__hunting__' | '__spec__' | '__planner__' | '__info__' | '__union__' | character_name
+  activeView: "overview", // 'overview' | '__winter__' | '__arcane__' | '__exp__' | '__hunting__' | '__spec__' | '__planner__' | '__info__' | '__union__' | character_name
   winterFilter: "all", // 'all' | 'chars' | 'boss' | 'event' | 'eunwol' | 'roadmap'
   winterChecklist: {}, // { [itemId]: true }
+  arcaneCalc: typeof window !== "undefined" && window.ArcaneSymbolCalc ? window.ArcaneSymbolCalc.createDefaultState() : null,
   winterTrackers: {
     weeklyResetKey: "",
     dailyResetKey: "",
@@ -9204,6 +9857,10 @@ function loadExtraStore() {
       drinkChallengerWorld: false,
       ...(parsed.winterTrackers && typeof parsed.winterTrackers === "object" ? parsed.winterTrackers : {}),
     };
+    state.arcaneCalc =
+      window.ArcaneSymbolCalc
+        ? window.ArcaneSymbolCalc.normalizeState(parsed.arcaneCalc)
+        : parsed.arcaneCalc || null;
     if (typeof parsed.calOpen === "boolean") state.calOpen = parsed.calOpen;
   } catch (_) {
     state.fragmentPriceMan = 1200;
@@ -9212,6 +9869,7 @@ function loadExtraStore() {
     state.liberation = {};
     state.calendarEntries = {};
     state.winterChecklist = {};
+    state.arcaneCalc = window.ArcaneSymbolCalc ? window.ArcaneSymbolCalc.createDefaultState() : null;
     state.winterTrackers = {
       weeklyResetKey: "",
       dailyResetKey: "",
@@ -9247,6 +9905,7 @@ function saveExtraStore() {
         calendarEntries: state.calendarEntries,
         winterChecklist: state.winterChecklist,
         winterTrackers: state.winterTrackers,
+        arcaneCalc: state.arcaneCalc,
         calOpen: state.calOpen,
       })
     );
@@ -10946,6 +11605,7 @@ async function exportFullBackupJson() {
         calendarEntries: state.calendarEntries,
         winterChecklist: state.winterChecklist,
         winterTrackers: state.winterTrackers,
+        arcaneCalc: state.arcaneCalc,
       },
       hunting: {
         burning: state.huntBurning,
@@ -11001,6 +11661,11 @@ async function importFullBackupJson(file) {
       state.winterChecklist = data.extras.winterChecklist && typeof data.extras.winterChecklist === "object" ? data.extras.winterChecklist : {};
       if (data.extras.winterTrackers && typeof data.extras.winterTrackers === "object") {
         state.winterTrackers = { ...state.winterTrackers, ...data.extras.winterTrackers };
+      }
+      if (data.extras.arcaneCalc && typeof data.extras.arcaneCalc === "object") {
+        state.arcaneCalc = window.ArcaneSymbolCalc
+          ? window.ArcaneSymbolCalc.normalizeState(data.extras.arcaneCalc)
+          : data.extras.arcaneCalc;
       }
       saveExtraStore();
     }
@@ -11354,6 +12019,7 @@ async function buildCloudPayloads(includeImages = true) {
       calendarEntries: state.calendarEntries,
       winterChecklist: state.winterChecklist,
       winterTrackers: state.winterTrackers,
+      arcaneCalc: state.arcaneCalc,
       calOpen: state.calOpen,
     },
     hunting_meta: {
@@ -11435,6 +12101,11 @@ async function applyCloudPayloadsLocally(dataPayload, capturesPayload) {
       if (ex.winterTrackers && typeof ex.winterTrackers === "object") {
         state.winterTrackers = { ...state.winterTrackers, ...ex.winterTrackers };
       }
+      if (ex.arcaneCalc && typeof ex.arcaneCalc === "object") {
+        state.arcaneCalc = window.ArcaneSymbolCalc
+          ? window.ArcaneSymbolCalc.normalizeState(ex.arcaneCalc)
+          : ex.arcaneCalc;
+      }
       if (typeof ex.calOpen === "boolean") state.calOpen = ex.calOpen;
       try {
         localStorage.setItem(
@@ -11447,6 +12118,7 @@ async function applyCloudPayloadsLocally(dataPayload, capturesPayload) {
             calendarEntries: state.calendarEntries,
             winterChecklist: state.winterChecklist,
             winterTrackers: state.winterTrackers,
+            arcaneCalc: state.arcaneCalc,
             calOpen: state.calOpen,
           })
         );
@@ -12831,6 +13503,7 @@ async function loadDashboard(silent = false) {
     if (
       state.activeView !== "overview" &&
       state.activeView !== "__winter__" &&
+      state.activeView !== "__arcane__" &&
       state.activeView !== "__exp__" &&
       state.activeView !== "__hunting__" &&
       state.activeView !== "__spec__" &&
@@ -12910,6 +13583,8 @@ function renderAll() {
     renderOverview();
   } else if (state.activeView === "__winter__") {
     renderWinterGuideView();
+  } else if (state.activeView === "__arcane__") {
+    renderArcaneCalcView();
   } else if (state.activeView === "__exp__") {
     renderExpView();
   } else if (state.activeView === "__hunting__") {
@@ -12936,6 +13611,7 @@ function renderSidebar() {
   document.getElementById("overviewCountBadge").textContent = chars.length;
   document.getElementById("navOverview").classList.toggle("active", state.activeView === "overview");
   document.getElementById("navWinter")?.classList.toggle("active", state.activeView === "__winter__");
+  document.getElementById("navArcane")?.classList.toggle("active", state.activeView === "__arcane__");
   document.getElementById("navExp")?.classList.toggle("active", state.activeView === "__exp__");
   document.getElementById("navHunting")?.classList.toggle("active", state.activeView === "__hunting__");
   document.getElementById("navSpec")?.classList.toggle("active", state.activeView === "__spec__");
@@ -12946,6 +13622,11 @@ function renderSidebar() {
   if (wBadge && typeof getWinterChecklistStats === "function") {
     const ws = getWinterChecklistStats();
     wBadge.textContent = `${ws.totalPct}%`;
+  }
+  const arcBadge = document.getElementById("arcaneCalcBadge");
+  if (arcBadge && window.ArcaneSymbolCalc) {
+    const ac = window.ArcaneSymbolCalc.calculateDistribution(state.arcaneCalc);
+    arcBadge.textContent = ac.maxedCountAfter === 6 ? "MAX" : ac.isUniformAdded ? `+${ac.uniformAddedCount}` : `+${ac.usedCoupons}`;
   }
   const expBadge = document.getElementById("expDaysBadge");
   if (expBadge) expBadge.textContent = `${state.expDays || 7}일`;
@@ -13023,7 +13704,7 @@ function renderSidebar() {
 function renderTopbarHeader() {
   const pill = document.getElementById("viewSectionPill");
   const title = document.getElementById("pageTitle");
-  pill.classList.remove("individual", "winter-pill", "exp-pill", "hunt-pill", "spec-pill", "planner-pill", "info-pill", "union-pill");
+  pill.classList.remove("individual", "winter-pill", "arcane-pill", "exp-pill", "hunt-pill", "spec-pill", "planner-pill", "info-pill", "union-pill");
   if (state.activeView === "overview") {
     pill.textContent = "전체 대시보드";
     title.textContent = "계정 전체 스케줄러 현황";
@@ -13031,6 +13712,10 @@ function renderTopbarHeader() {
     pill.textContent = "2026 겨울 · 유챔 · 이벤트";
     pill.classList.add("winter-pill");
     title.textContent = "2026 겨울 챌섭(레테·메카닉·아란 3파전) · 은월 유챔 SSS 5단계 · 6석펫 & 사막에 눈이 내리면";
+  } else if (state.activeView === "__arcane__") {
+    pill.textContent = "아케인심볼 계산기";
+    pill.classList.add("arcane-pill");
+    title.textContent = "아케인심볼 6종 균등 분배 계산기";
   } else if (state.activeView === "__exp__") {
     pill.textContent = "성장 추이";
     pill.classList.add("exp-pill");
@@ -14352,6 +15037,38 @@ function renderWinterGuideView() {
     t.drinkChallengerWorld = false;
     saveAndRefresh();
     showToast("주간 항목을 초기화했습니다.", "info");
+  });
+}
+
+function renderArcaneCalcView() {
+  const root = document.getElementById("contentRoot");
+  if (!window.ArcaneSymbolCalc || !window.ArcaneSymbolView) {
+    root.innerHTML = `
+      <div class="winter-section-panel">
+        <div class="winter-panel-head"><h3>💠 아케인심볼 6종 균등 분배 계산기</h3></div>
+        <div class="winter-panel-body">
+          <div class="winter-caution-banner">
+            <span>⚠️</span>
+            <div>계산기 모듈 파일(<code>utils/arcaneSymbolCalc.js</code>, <code>components/arcaneSymbolView.js</code>)을 불러오지 못했습니다. 저장소 폴더 또는 웹 배포 주소에서 실행해주세요.</div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+  window.ArcaneSymbolView.mount(root, {
+    getState: () => state.arcaneCalc || window.ArcaneSymbolCalc.createDefaultState(),
+    setState: (nextState, shouldSave) => {
+      state.arcaneCalc = nextState;
+      if (shouldSave) saveExtraStore();
+    },
+    getCharacters: () => state.dashboard?.characters || [],
+    showToast,
+    onAfterChange: (calc) => {
+      const arcBadge = document.getElementById("arcaneCalcBadge");
+      if (arcBadge) {
+        arcBadge.textContent = calc.maxedCountAfter === 6 ? "MAX" : calc.isUniformAdded ? `+${calc.uniformAddedCount}` : `+${calc.usedCoupons}`;
+      }
+    },
   });
 }
 
@@ -22126,6 +22843,11 @@ function bindEvents() {
 
   document.getElementById("navWinter")?.addEventListener("click", () => {
     state.activeView = "__winter__";
+    renderAll();
+  });
+
+  document.getElementById("navArcane")?.addEventListener("click", () => {
+    state.activeView = "__arcane__";
     renderAll();
   });
 
