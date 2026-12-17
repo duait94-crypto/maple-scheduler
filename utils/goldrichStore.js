@@ -1,15 +1,31 @@
 // =========================================================================
 // MapleStory 'Goldrich Secret Vault' Round Data Store & Backup Utility
-// Depends on: window.GoldrichEngine
+// Depends on: window.GoldrichEngine, window.GoldrichSeedData (optional)
 // =========================================================================
 (function (global) {
   "use strict";
 
   const STORAGE_KEY_FALLBACK = "maple_scheduler_goldrich_v1";
 
+  function getSeedRecords() {
+    if (global.GoldrichSeedData && global.GoldrichSeedData.ROUND1_GOLD_RECORD) {
+      return [
+        {
+          ...global.GoldrichSeedData.ROUND1_GOLD_RECORD,
+          rawNumbers: global.GoldrichSeedData.ROUND1_GOLD_RECORD.rawNumbers.slice(),
+          userEntries: [],
+        },
+      ];
+    }
+    return [];
+  }
+
   function createDefaultState() {
     return {
       activeVault: "gold", // "gold" | "diamond"
+      activeSubTab: "dashboard", // "dashboard" | "worksheet"
+      metaShiftPct: 12, // Next-round meta shift % when 1 real round exists (-20..40)
+      useEmpiricalWeights: true, // Use empirical density & last-digit weights from real captures
       portfolio: {
         aggressive: 3,
         core: 9,
@@ -22,12 +38,9 @@
         avoidSequential: true,
         avoidMeme: true,
       },
-      // { [roundKey]: number[] } — e.g. { "G-2026-12-17": [24813, 39127, ...] }
       entriesByRound: {},
-      // Array of historical round winning records:
-      // { id, vaultType, roundKey, roundLabel, dateLabel, minWin, medianWin, maxWin, rawNumbers, userEntries, isSimulation, memo, savedAt }
-      historyRounds: [],
-      // Daily piggy-bank check keyed by YYYY-MM-DD (also synced with state.winterTrackers.goldrichTicketDaily)
+      historyRounds: getSeedRecords(),
+      dismissedSeedIds: [],
       piggyBankCheckedDate: "",
     };
   }
@@ -37,6 +50,12 @@
     if (!raw || typeof raw !== "object") return def;
 
     const activeVault = raw.activeVault === "diamond" ? "diamond" : "gold";
+    const activeSubTab = raw.activeSubTab === "worksheet" ? "worksheet" : "dashboard";
+    const metaShiftPct = Number.isFinite(Number(raw.metaShiftPct))
+      ? Math.max(-20, Math.min(40, Math.round(Number(raw.metaShiftPct))))
+      : def.metaShiftPct;
+    const useEmpiricalWeights = raw.useEmpiricalWeights !== false;
+
     const pRaw = raw.portfolio && typeof raw.portfolio === "object" ? raw.portfolio : {};
     const agg = Math.max(0, Math.min(15, Math.floor(Number(pRaw.aggressive ?? def.portfolio.aggressive))));
     const core = Math.max(0, Math.min(15, Math.floor(Number(pRaw.core ?? def.portfolio.core))));
@@ -68,6 +87,10 @@
       }
     }
 
+    const dismissedSeedIds = Array.isArray(raw.dismissedSeedIds)
+      ? raw.dismissedSeedIds.map(String)
+      : [];
+
     const historyRounds = Array.isArray(raw.historyRounds)
       ? raw.historyRounds
           .filter((r) => r && (r.vaultType === "gold" || r.vaultType === "diamond") && Number(r.minWin) > 0 && Number(r.maxWin) >= Number(r.minWin))
@@ -84,23 +107,38 @@
                 : Math.round((Number(r.minWin) + Number(r.maxWin)) / 2),
             maxWin: Math.floor(Number(r.maxWin)),
             rawNumbers: Array.isArray(r.rawNumbers)
-              ? r.rawNumbers.map((x) => Math.floor(Number(x))).filter((n) => n >= 1 && n <= 9999999)
+              ? r.rawNumbers.map((x) => Math.floor(Number(x))).filter((n) => n >= 1 && n <= 9999999).slice(0, 1200)
               : [],
             userEntries: Array.isArray(r.userEntries)
               ? r.userEntries.map((x) => Math.floor(Number(x))).filter((n) => n >= 1 && n <= 9999999)
               : [],
             isSimulation: Boolean(r.isSimulation),
+            isPreloaded: Boolean(r.isPreloaded),
             memo: String(r.memo || ""),
             savedAt: String(r.savedAt || ""),
           }))
       : [];
 
+    // Ensure preloaded Round 1 real dataset is present unless explicitly dismissed or already saved
+    for (const seed of getSeedRecords()) {
+      const alreadyExists = historyRounds.some(
+        (r) => r.id === seed.id || (r.vaultType === seed.vaultType && r.roundKey === seed.roundKey)
+      );
+      if (!alreadyExists && !dismissedSeedIds.includes(seed.id)) {
+        historyRounds.unshift(seed);
+      }
+    }
+
     return {
       activeVault,
+      activeSubTab,
+      metaShiftPct,
+      useEmpiricalWeights,
       portfolio: { aggressive: agg, core, insurance: ins },
       antiBias,
       entriesByRound,
       historyRounds,
+      dismissedSeedIds,
       piggyBankCheckedDate: String(raw.piggyBankCheckedDate || ""),
     };
   }
@@ -110,10 +148,6 @@
     return Array.isArray(arr) ? arr.slice() : [];
   }
 
-  /**
-   * Adds one or more candidate numbers to a round.
-   * Enforces 1..9,999,999 range, uniqueness (no duplicates), and max 15 tickets per round.
-   */
   function addEntriesToRound(storeState, roundKey, candidateNums) {
     const existing = getEntriesForRound(storeState, roundKey);
     const existingSet = new Set(existing);
@@ -188,6 +222,14 @@
         ? record.userEntries
         : getEntriesForRound(storeState, roundKey);
 
+    const cleanRaw = Array.isArray(record.rawNumbers)
+      ? Array.from(
+          new Set(record.rawNumbers.map((x) => Math.floor(Number(x))).filter((n) => n >= 1 && n <= 9999999))
+        )
+          .sort((a, b) => a - b)
+          .slice(0, 1200)
+      : [];
+
     const cleanRec = {
       id: String(record.id || `${vaultType}_${roundKey}`),
       vaultType,
@@ -197,14 +239,17 @@
       minWin,
       medianWin,
       maxWin,
-      rawNumbers: Array.isArray(record.rawNumbers) ? record.rawNumbers.slice(0, 1000) : [],
+      rawNumbers: cleanRaw,
       userEntries: linkedEntries,
       isSimulation: Boolean(record.isSimulation),
+      isPreloaded: Boolean(record.isPreloaded),
       memo: String(record.memo || "").trim(),
       savedAt: new Date().toISOString(),
     };
 
-    const idx = storeState.historyRounds.findIndex((r) => r.id === cleanRec.id || (r.vaultType === cleanRec.vaultType && r.roundKey === cleanRec.roundKey));
+    const idx = storeState.historyRounds.findIndex(
+      (r) => r.id === cleanRec.id || (r.vaultType === cleanRec.vaultType && r.roundKey === cleanRec.roundKey)
+    );
     if (idx >= 0) {
       storeState.historyRounds[idx] = cleanRec;
     } else {
@@ -216,7 +261,22 @@
 
   function deleteHistoryRound(storeState, id) {
     if (!Array.isArray(storeState.historyRounds)) return;
+    const target = storeState.historyRounds.find((r) => r.id === id);
+    if (target && target.isPreloaded) {
+      if (!Array.isArray(storeState.dismissedSeedIds)) storeState.dismissedSeedIds = [];
+      if (!storeState.dismissedSeedIds.includes(id)) storeState.dismissedSeedIds.push(id);
+    }
     storeState.historyRounds = storeState.historyRounds.filter((r) => r.id !== id);
+  }
+
+  function restoreRound1Seed(storeState) {
+    const seeds = getSeedRecords();
+    if (!seeds.length) return false;
+    storeState.dismissedSeedIds = (storeState.dismissedSeedIds || []).filter((id) => !seeds.some((s) => s.id === id));
+    for (const seed of seeds) {
+      upsertHistoryRound(storeState, seed);
+    }
+    return true;
   }
 
   function hasSimulationData(storeState) {
@@ -227,7 +287,6 @@
     const Engine = global.GoldrichEngine;
     if (!Engine) return 0;
     const presets = Engine.getSimulationPresetRounds();
-    // Remove older simulation entries first to prevent dupes
     storeState.historyRounds = (storeState.historyRounds || []).filter((r) => !r.isSimulation);
     for (const p of presets) {
       storeState.historyRounds.push({ ...p, savedAt: new Date().toISOString() });
@@ -244,7 +303,7 @@
   function buildExportPayload(storeState) {
     return {
       app: "MapleScheduler_GoldrichVault",
-      version: 1,
+      version: 2,
       exported_at: new Date().toISOString(),
       goldrich: normalizeState(storeState),
     };
@@ -272,6 +331,7 @@
     clearEntriesForRound,
     upsertHistoryRound,
     deleteHistoryRound,
+    restoreRound1Seed,
     hasSimulationData,
     injectSimulationData,
     removeSimulationData,
