@@ -22579,7 +22579,9 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
       };
       const considerDps = (v) => {
         if (!v || !isLikelyDpsValue(v, apiCp)) return;
-        if (scoreUnitVal(v) > scoreUnitVal(parsed.scouter_dps)) parsed.scouter_dps = v;
+        // MapleScouter DPS always ends with '만' after '억 XXXX' (e.g. "6105억 9971" -> "6105억 9971만")
+        const fixed = /^\d[\d,]*억\s+\d{1,4}$/.test(v) ? `${v}만` : v;
+        if (scoreUnitVal(fixed) > scoreUnitVal(parsed.scouter_dps)) parsed.scouter_dps = fixed;
       };
 
       try {
