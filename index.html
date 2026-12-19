@@ -19759,7 +19759,7 @@ const BOSS_REF_HP_TABLE = {
   "선택받은 세렌|normal": 242,
   "루시드|hard": 225,
   "가디언 엔젤 슬라임|chaos": 152,
-  "진 힐라|hard": 216,
+  "진 힐라|hard": 150,
   "듄켈|hard": 132,
   "더스크|chaos": 125,
   "윌|hard": 106,
@@ -19988,8 +19988,8 @@ function detectCardStatusBadge(img, rect, specialMode = "normal") {
       } else if (r >= 90 && r - g >= 65 && r - b >= 65 && g - b <= 14 && g <= 65) {
         // Pure crimson red ('솔플 여유컷' pill has g ≈ b, g - b <= 14)
         redPx++;
-      } else if (r >= 85 && g >= 38 && r - b >= 42 && g - b >= 16 && r - g >= 18 && r - g <= 95) {
-        // Amber / orange ('솔플 최소컷' / '솔플 가능' 100~135% pill has clear g - b >= 16)
+      } else if (r >= 80 && g >= 30 && r - b >= 34 && g - b >= 12 && r - g >= 14 && r - g <= 135) {
+        // Amber / orange ('솔플 최소컷' / '솔플 가능' 90~149% pill has clear g - b >= 12)
         orangePx++;
       } else if (mx >= 80 && sat <= 42) {
         grayPx++;
@@ -20012,10 +20012,10 @@ function detectCardStatusBadge(img, rect, specialMode = "normal") {
   let confidence = fracs[pillColor];
 
   if (confidence < 0.085) {
-    // MapleScouter '솔플 가능'/'솔플 최소컷' (100~140%) uses thin orange text on a dark pill (fracs.orange ~0.035..0.08)
-    if (pillColor === "orange" && fracs.orange >= 0.032 && fracs.orange >= fracs.gray * 0.55) {
+    // MapleScouter '솔플 가능'/'솔플 최소컷' (90~149%) uses thin orange text on a dark pill (fracs.orange ~0.025..0.08)
+    if (pillColor === "orange" && fracs.orange >= 0.025 && fracs.orange >= fracs.gray * 0.45) {
       // keep pillColor = "orange"
-    } else if (pillColor === "green" && fracs.green >= 0.035 && fracs.green >= fracs.gray * 0.55) {
+    } else if (pillColor === "green" && fracs.green >= 0.032 && fracs.green >= fracs.gray * 0.5) {
       // keep pillColor = "green"
     } else {
       pillColor = "gray";
@@ -20053,8 +20053,8 @@ function resolveCardStatusLabel(card) {
   if (pill === "gray") {
     // No boss on MapleScouter with ratio >= 100% is ever '불가능' (guards thin amber/green text pills)
     if (ratio !== null && ratio >= 100) {
-      if (ratio >= 200) return "솔플 여유컷";
-      if (ratio >= 115) return "솔플 가능";
+      if (ratio > 200.5) return "솔플 여유컷";
+      if (ratio >= 110) return "솔플 가능";
       return "솔플 최소컷";
     }
     return "불가능";
@@ -20062,24 +20062,25 @@ function resolveCardStatusLabel(card) {
   if (pill === "purple") return "파티 최소컷";
   if (pill === "blue") return "파티격 가능";
   if (pill === "red") {
-    if (ratio !== null && ratio < 190) {
-      return ratio < 115 ? "솔플 최소컷" : "솔플 가능";
+    if (ratio !== null && ratio <= 200.5) {
+      return ratio < 110 ? "솔플 최소컷" : "솔플 가능";
     }
     return "솔플 여유컷";
   }
   if (pill === "orange") {
-    if (ratio !== null) return ratio < 115 ? "솔플 최소컷" : "솔플 가능";
-    return widthFrac >= 0.62 ? "솔플 최소컷" : "솔플 가능";
+    if (ratio !== null) return ratio < 110 ? "솔플 최소컷" : "솔플 가능";
+    return widthFrac >= 0.68 ? "솔플 최소컷" : "솔플 가능";
   }
   if (pill === "green") {
-    if (ratio !== null) return ratio >= 200 ? "솔플 여유컷" : "솔플 가능";
-    return widthFrac >= 0.66 ? "솔플 여유컷" : "솔플 가능";
+    // On MapleScouter, GREEN pill (150%~200.0%, e.g. 하드 세렌 200.0%) is ALWAYS '솔플 가능'
+    // Crimson RED pill (>200%) is '솔플 여유컷'
+    return "솔플 가능";
   }
   // Fallback from ratio alone if pill color could not be classified
   if (ratio !== null) {
-    if (ratio >= 200) return "솔플 여유컷";
-    if (ratio >= 115) return "솔플 가능";
-    if (ratio >= 95) return "솔플 최소컷";
+    if (ratio > 200.5) return "솔플 여유컷";
+    if (ratio >= 110) return "솔플 가능";
+    if (ratio >= 90) return "솔플 최소컷";
     if (ratio >= 25) return "파티격 가능";
     return "파티 최소컷";
   }
@@ -22000,8 +22001,8 @@ function formatCommaIntStr(raw) {
 
 function normalizeKoreanUnitNumber(raw) {
   return String(raw || "")
-    .replace(/[역익먹덕어악약]/g, "억")
-    .replace(/[민안]/g, "만")
+    .replace(/[역익먹덕어악약여옥]/g, "억")
+    .replace(/[민안반한인]/g, "만")
     .replace(/\s+/g, " ")
     .replace(/\s+([조억만])/g, "$1")
     .trim();
@@ -22105,9 +22106,9 @@ function parseScouterLeftStatsText(rawText, apiCp = 0) {
     // Capture Korean unit big numbers: "1조 2345억 678만", "1억 4394만 1729", "8422억 234만", "9778만 1666"
     // Tolerate common low-res Korean OCR confusions (억->역/익/먹/덕, 만->민/안)
     const unitMatch =
-      line.match(/(\d[\d,]*\s*조(?:\s*\d[\d,]*\s*[억역익먹덕어악약])?(?:\s*\d[\d,]*\s*[만민안])?(?:\s*\d{1,4})?)/) ||
-      line.match(/(\d[\d,]*\s*[억역익먹덕어악약](?:\s*\d[\d,]*\s*[만민안])?(?:\s*\d{1,4})?)/) ||
-      line.match(/(\d[\d,]*\s*[만민안](?:\s*\d{1,4})?)/);
+      line.match(/(\d[\d,]*\s*조(?:\s*\d[\d,]*\s*[억역익먹덕어악약여옥])?(?:\s*\d[\d,]*\s*[만민안반한인])?(?:\s*\d{1,4})?)/) ||
+      line.match(/(\d[\d,]*\s*[억역익먹덕어악약여옥](?:\s*\d[\d,]*\s*[만민안반한인])?(?:\s*\d{1,4})?)/) ||
+      line.match(/(\d[\d,]*\s*[만민안반한인](?:\s*\d{1,4})?)/);
     const isDpsLine = /[do0]\s*p\s*[s5]/i.test(line);
     const isCpLine = /전투/.test(line);
     const isNormalLine = /일반|일빈|일밤/.test(line);
@@ -22455,65 +22456,104 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
   const hasCrop = !!(cropRect && cropRect.w >= 100);
   const unit = hasCrop ? cropRect.w : natW;
 
-  // Step 1: Locate exact left stats panel (Red annotation box -> Crop-relative panel -> Full image)
+  // Step 1: Locate exact left stats panel (Red annotation box -> Crop-relative left column -> Guarded full image)
   const redBox = detectRedAnnotationBox(sourceImg);
   let panelRect = null;
   if (redBox) {
     panelRect = redBox;
-  } else if (hasCrop && cropRect.x >= unit * 0.22 && cropRect.y >= unit * 0.20) {
-    const px1 = Math.max(0, Math.round(cropRect.x - unit * 0.60));
-    const px2 = Math.min(natW, Math.round(cropRect.x - unit * 0.11));
-    const py1 = Math.max(0, Math.round(cropRect.y - unit * 0.56));
-    const py2 = Math.min(natH, Math.round(cropRect.y - unit * 0.30));
-    if (px2 - px1 >= 55 && py2 - py1 >= 35) {
+  } else if (hasCrop && cropRect.x >= unit * 0.20) {
+    // Generous left-column window covering 전투력 / DPS / 보스300 / 보스380 regardless of browser scroll/zoom
+    const px1 = Math.max(0, Math.round(cropRect.x - unit * 0.66));
+    const px2 = Math.min(natW, Math.round(cropRect.x - unit * 0.04));
+    const py1 = Math.max(0, Math.round(Math.min(cropRect.y - unit * 0.65, natH * 0.08)));
+    const py2 = Math.min(natH, Math.round(Math.max(cropRect.y - unit * 0.14, py1 + unit * 0.42)));
+    if (px2 - px1 >= 55 && py2 - py1 >= 45) {
       panelRect = { x: px1, y: py1, w: px2 - px1, h: py2 - py1 };
     }
   } else if (!hasCrop) {
+    // CRITICAL GUARD: Never run left-panel extraction on an already-cropped boss grid!
+    // (Prevents boss card hex scores like 47,111 / 48,966 from polluting 보스380 일반/헥사)
+    const gridCheck = detectScouterCards(sourceImg);
+    if (gridCheck && gridCheck.length >= 4) {
+      return null;
+    }
     panelRect = { x: 0, y: 0, w: natW, h: natH };
   }
 
   // Step 2: Dynamic bright-text row/column projection inside panelRect
   if (panelRect && panelRect.w >= 50 && panelRect.h >= 30) {
     const bands = findTextBandsInPanel(sourceImg, panelRect);
-    const up = panelRect.w < 220 ? 6 : panelRect.w < 360 ? 5 : 4;
 
-    // Identify dual-column rows in the lower portion (보스300 | 보스380 with big center gutter)
-    // A dual-column value row has left text in left half, right text in right half, and a clear central gutter (>= 14% panelW)
-    const dualRows = bands.filter(
+    // Locate the 2 consecutive dual-column value rows (일반 58,997 | 일반 58,794 and 헥사 49,733 | 헥사 49,583)
+    const dualCandidates = bands.filter(
       (b) =>
-        b.midY >= panelRect.h * 0.38 &&
-        b.maxGap >= panelRect.w * 0.14 &&
+        b.minX <= panelRect.w * 0.44 &&
+        b.maxGap >= panelRect.w * 0.10 &&
         b.leftClusters.length >= 1 &&
         b.rightClusters.length >= 1 &&
-        b.rightClusters[0].x1 >= panelRect.w * 0.48
+        b.rightClusters[0].x1 >= panelRect.w * 0.44
     );
 
-    // The pill header [보스300] [보스380] has 1 cluster per side; value rows (일반/헥사) sit below it and usually have 2 clusters on right (label + digits)
     let normBand = null;
     let hexaBand = null;
-    const rightMultiDual = dualRows.filter((b) => b.rightClusters.length >= 2);
-    if (rightMultiDual.length >= 2) {
-      normBand = rightMultiDual[rightMultiDual.length - 2];
-      hexaBand = rightMultiDual[rightMultiDual.length - 1];
-    } else if (dualRows.length >= 2) {
-      normBand = dualRows[dualRows.length - 2];
-      hexaBand = dualRows[dualRows.length - 1];
+    // Prefer an adjacent pair where both rows have 2+ right clusters (label + digits) and sit close together vertically
+    const multiDual = dualCandidates.filter((b) => b.rightClusters.length >= 2);
+    for (let i = 0; i < multiDual.length - 1; i++) {
+      const a = multiDual[i];
+      const b = multiDual[i + 1];
+      const vGap = b.y1 - a.y2;
+      if (vGap >= 1 && vGap <= Math.max(18, a.h * 3.2)) {
+        normBand = a;
+        hexaBand = b;
+      }
+    }
+    if (!normBand && dualCandidates.length >= 2) {
+      for (let i = 0; i < dualCandidates.length - 1; i++) {
+        const a = dualCandidates[i];
+        const b = dualCandidates[i + 1];
+        const vGap = b.y1 - a.y2;
+        if (vGap >= 1 && vGap <= Math.max(18, a.h * 3.2)) {
+          normBand = a;
+          hexaBand = b;
+        }
+      }
+      if (!normBand) {
+        normBand = dualCandidates[dualCandidates.length - 2];
+        hexaBand = dualCandidates[dualCandidates.length - 1];
+      }
     }
 
-    // Identify top rows above the 보스300/380 section (전투력 & DPS are always the LAST 2 wide rows right above 보스300/380!)
-    const topCutoffY = normBand ? normBand.y1 - Math.max(8, Math.round(panelRect.h * 0.12)) : panelRect.h * 0.52;
+    // Locate 전투력 & DPS: the 2 wide rows directly above the [보스300] [보스380] pill header!
+    const bossPillCutoffY = normBand
+      ? normBand.y1 - Math.max(10, Math.round(normBand.h * 2.2))
+      : panelRect.h * 0.52;
     const topRows = bands.filter(
-      (b) => b.y2 < topCutoffY && b.spanW >= panelRect.w * 0.34 && b.clusters.length >= 2
+      (b) =>
+        b.y2 < bossPillCutoffY &&
+        b.minX <= panelRect.w * 0.42 &&
+        b.spanW >= panelRect.w * 0.26 &&
+        b.clusters.length >= 2
     );
-    // Take up to the last 3 candidate top rows so stray header/bookmark lines at the top never shift CP/DPS indices!
-    const topCands = topRows.slice(-3);
-    const cpBand = topCands.length >= 2 ? topCands[topCands.length - 2] : topCands[0] || null;
-    const dpsBand = topCands.length >= 2 ? topCands[topCands.length - 1] : null;
+    // Pick the last adjacent pair above the 보스300/380 pills (filters out browser bookmark bars at very top!)
+    let topCands = topRows.slice(-2);
+    if (topRows.length >= 2) {
+      for (let i = topRows.length - 2; i >= 0; i--) {
+        const a = topRows[i];
+        const b = topRows[i + 1];
+        if (b.y1 - a.y2 <= Math.max(18, a.h * 3.0)) {
+          topCands = [a, b];
+          break;
+        }
+      }
+    }
+    const cpBand = topCands.length >= 2 ? topCands[0] : topCands[0] || null;
+    const dpsBand = topCands.length >= 2 ? topCands[1] : null;
 
-    const padY = Math.max(3, Math.round(panelRect.h * 0.035));
+    const padY = Math.max(3, Math.round(panelRect.h * 0.025));
     const padX = Math.max(4, Math.round(panelRect.w * 0.025));
+    const rowScale = (band) => Math.max(5, Math.min(10, Math.round(58 / Math.max(5, band?.h || 8))));
 
-    // --- Pass A: Surgical Single-Line OCR for ALL top candidate rows (strictly classified by label + magnitude!) ---
+    // --- Pass A: Surgical Single-Line OCR for 전투력 & DPS (high-res upscale for 5~8px small fonts!) ---
     if (topCands.length > 0) {
       try {
         const korWorker = await getTesseractWorker("kor+eng");
@@ -22521,16 +22561,18 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
 
         const recognizeSingleTopRow = async (band, rowIdx, totalRows) => {
           if (!band) return null;
+          const up = rowScale(band);
           const sy = Math.max(0, Math.round(panelRect.y + band.y1 - padY));
           const ey = Math.min(natH, Math.round(panelRect.y + band.y2 + padY + 1));
           const sh = Math.max(10, ey - sy);
           const valStartX = band.clusters.length >= 2 ? band.clusters[1].x1 : band.minX;
           const tries = [
-            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 55, span: 128, full: true },
-            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 105, span: 85, full: true },
-            { x1: Math.max(0, Math.round(panelRect.x + valStartX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 95, span: 90, full: false },
+            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 48, span: 128, full: true },
+            { x1: Math.max(0, Math.round(panelRect.x + band.minX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 76, span: 88, full: true },
+            { x1: Math.max(0, Math.round(panelRect.x + valStartX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 68, span: 96, full: false },
+            { x1: Math.max(0, Math.round(panelRect.x + valStartX - padX)), x2: Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1)), lo: 95, span: 82, full: false },
           ];
-          let detectedRole = ""; // 'cp' | 'dps'
+          let detectedRole = "";
           let bestVal = "";
           for (const box of tries) {
             const sw = box.x2 - box.x1;
@@ -22550,7 +22592,6 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
                 ? p.scouter_cp || p.scouter_dps
                 : p.scouter_dps || p.scouter_cp;
             if (rawVal) {
-              // Magnitude overrides ambiguous role!
               if (isLikelyDpsValue(rawVal, apiCp)) detectedRole = "dps";
               else if (isLikelyCpValue(rawVal, apiCp) && !detectedRole) detectedRole = "cp";
 
@@ -22562,7 +22603,6 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
             }
           }
           if (!bestVal) return null;
-          // Tiebreaker by row position ONLY if neither label nor magnitude decided
           if (!detectedRole) {
             if (isLikelyDpsValue(bestVal, apiCp)) detectedRole = "dps";
             else if (isLikelyCpValue(bestVal, apiCp)) detectedRole = "cp";
@@ -22583,31 +22623,53 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
         await korWorker.setParameters({ tessedit_pageseg_mode: "6" });
       } catch (_) {}
 
-      // Digit-only single-line fallback for DPS value cluster if Korean units were garbled
-      if (dpsBand && !parsed.scouter_dps) {
+      // Pure-digit single-line fallback for CP & DPS value clusters if Korean units ('억'/'만') were garbled on low-res captures
+      const readDigitClusterFallback = async (band, kindRole) => {
+        if (!band) return "";
         try {
-          const valStartX = dpsBand.clusters.length >= 2 ? dpsBand.clusters[1].x1 : Math.round(panelRect.w * 0.28);
+          const up = rowScale(band) + 1;
+          const valStartX = band.clusters.length >= 2 ? band.clusters[1].x1 : Math.round(panelRect.w * 0.28);
           const sx = Math.max(0, Math.round(panelRect.x + valStartX - padX));
-          const ex = Math.min(natW, Math.round(panelRect.x + dpsBand.maxX + padX + 1));
-          const sy = Math.max(0, Math.round(panelRect.y + dpsBand.y1 - padY));
-          const ey = Math.min(natH, Math.round(panelRect.y + dpsBand.y2 + padY + 1));
-          if (ex - sx >= 16 && ey - sy >= 8) {
-            const outDpsEng = buildWhiteBgOcrCanvas(sourceImg, sx, sy, ex - sx, ey - sy, up + 1, 55, 128);
-            const engWorker = await getTesseractWorker("eng");
-            await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789 " });
-            const rDpsEng = await engWorker.recognize(outDpsEng);
-            await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.%" });
-            const parts = [...String(rDpsEng?.data?.text || "").matchAll(/\d{2,5}/g)].map((m) => m[0]);
-            let candDps = "";
-            if (parts.length >= 2) candDps = `${parts[0]}억 ${parts[1]}만`;
-            else if (parts.length === 1 && parts[0].length >= 3) candDps = `${parts[0]}억`;
-            if (candDps && isLikelyDpsValue(candDps, apiCp)) parsed.scouter_dps = candDps;
+          const ex = Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1));
+          const sy = Math.max(0, Math.round(panelRect.y + band.y1 - padY));
+          const ey = Math.min(natH, Math.round(panelRect.y + band.y2 + padY + 1));
+          if (ex - sx < 16 || ey - sy < 8) return "";
+          const engWorker = await getTesseractWorker("eng");
+          await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789 " });
+          const outImg = buildWhiteBgOcrCanvas(sourceImg, sx, sy, ex - sx, ey - sy, up, 62, 105);
+          const r = await engWorker.recognize(outImg);
+          await engWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.%" });
+          const parts = [...String(r?.data?.text || "").matchAll(/\d{1,5}/g)].map((m) => m[0]);
+          if (kindRole === "dps") {
+            if (parts.length >= 2 && parts[0].length >= 2) {
+              const cand = `${parts[0]}억 ${parts[1]}만`;
+              if (isLikelyDpsValue(cand, apiCp)) return cand;
+            } else if (parts.length === 1 && parts[0].length >= 3) {
+              const cand = `${parts[0]}억`;
+              if (isLikelyDpsValue(cand, apiCp)) return cand;
+            }
+          } else if (kindRole === "cp") {
+            if (parts.length >= 3 && parts[0].length <= 2 && parts[1].length === 4) {
+              const cand = `${parts[0]}억 ${parts[1]}만 ${parts[2]}`;
+              if (isLikelyCpValue(cand, apiCp)) return cand;
+            } else if (parts.length === 2 && parts[0].length === 4 && parts[1].length === 4) {
+              const cand = repairDroppedEokForCp(`${parts[0]}만 ${parts[1]}`, apiCp);
+              if (isLikelyCpValue(cand, apiCp)) return cand;
+            }
           }
         } catch (_) {}
+        return "";
+      };
+
+      if (cpBand && !parsed.scouter_cp) {
+        parsed.scouter_cp = await readDigitClusterFallback(cpBand, "cp");
+      }
+      if (dpsBand && !parsed.scouter_dps) {
+        parsed.scouter_dps = await readDigitClusterFallback(dpsBand, "dps");
       }
     }
 
-    // --- Pass B: Surgical Single-Line OCR for 보스380 일반 & 헥사 (kor+eng full-line/right-half + eng pure-digit) ---
+    // --- Pass B: Surgical Single-Line OCR for 보스380 일반 & 헥사 ---
     if (normBand || hexaBand) {
       const toInt = (s) => Number(String(s || "").replace(/,/g, "")) || 0;
       const pickBestVal = (arr, minAllowed = 0) => {
@@ -22646,6 +22708,7 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
 
       const readBandBoss380 = async (korWorker, engWorker, band) => {
         if (!band || !band.rightClusters.length) return [];
+        const up = rowScale(band);
         const rc = band.rightClusters;
         let digX1, digX2;
         if (rc.length >= 2) {
@@ -22667,8 +22730,6 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
 
         const found = [];
 
-        // 1) kor+eng PSM 7 on right-half ("일반 66,698" / "헥사 57,951") & full-line ("일반 66,102  일반 66,698")
-        // Gives Tesseract LSTM full sequence context (same worker that accurately reads DPS!)
         if (korWorker) {
           await korWorker.setParameters({ tessedit_pageseg_mode: "7" });
           const rHalfX1 = Math.max(0, Math.round(panelRect.x + rc[0].x1 - padX));
@@ -22677,10 +22738,10 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
           const fullX2 = Math.min(natW, Math.round(panelRect.x + band.maxX + padX + 1));
 
           for (const [bx1, bx2, lo, span, lastOnly] of [
-            [rHalfX1, rHalfX2, 58, 125, false],
-            [rHalfX1, rHalfX2, 102, 85, false],
-            [fullX1, fullX2, 58, 125, true],
-            [fullX1, fullX2, 102, 85, true],
+            [rHalfX1, rHalfX2, 52, 125, false],
+            [rHalfX1, rHalfX2, 78, 88, false],
+            [fullX1, fullX2, 52, 125, true],
+            [fullX1, fullX2, 78, 88, true],
           ]) {
             const bw = bx2 - bx1;
             if (bw < 14) continue;
@@ -22691,15 +22752,14 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
           await korWorker.setParameters({ tessedit_pageseg_mode: "6" });
         }
 
-        // 2) engWorker on isolated pure-digit box ("66,698" / "57,951")
         const sx = Math.max(0, Math.round(panelRect.x + digX1 - 3));
         const ex = Math.min(natW, Math.round(panelRect.x + digX2 + 4));
         const sw = ex - sx;
         if (engWorker && sw >= 10) {
           for (const [psm, wl, lumLo, lumSpan, scaleAdd] of [
-            ["7", "0123456789,.", 60, 122, 1],
-            ["7", "0123456789,.", 105, 80, 2],
-            ["7", "", 95, 85, 2],
+            ["7", "0123456789,.", 54, 120, 1],
+            ["7", "0123456789,.", 78, 84, 2],
+            ["7", "", 72, 92, 2],
           ]) {
             await engWorker.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: wl });
             const out = buildWhiteBgOcrCanvas(sourceImg, sx, sy, sw, sh, up + scaleAdd, lumLo, lumSpan);
@@ -22723,7 +22783,8 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
       const bestHexa = pickBestVal(hexaCands, 10000);
       if (bestHexa) parsed.boss380_hexa = bestHexa;
 
-      const minNorm = bestHexa ? Math.round(toInt(bestHexa) * 0.90) : 10000;
+      // In MapleScouter, 보스380 일반 is always >= 보스380 헥사
+      const minNorm = bestHexa ? Math.round(toInt(bestHexa) * 0.98) : 10000;
       const bestNorm = pickBestVal(normCands, minNorm);
       if (bestNorm) parsed.boss380_normal = bestNorm;
     }
@@ -22733,8 +22794,8 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
       try {
         const korWorker = await getTesseractWorker("kor+eng");
         await korWorker.setParameters({ tessedit_pageseg_mode: "6" });
-        const fbScale = panelRect.w < 260 ? 4 : panelRect.w < 480 ? 3 : 2;
-        const outPanel = buildWhiteBgOcrCanvas(sourceImg, panelRect.x, panelRect.y, panelRect.w, panelRect.h, fbScale, 50, 134);
+        const fbScale = panelRect.w < 240 ? 5 : panelRect.w < 420 ? 4 : 3;
+        const outPanel = buildWhiteBgOcrCanvas(sourceImg, panelRect.x, panelRect.y, panelRect.w, panelRect.h, fbScale, 56, 118);
         const rPanel = await korWorker.recognize(outPanel);
         const pp = parseScouterLeftStatsText(rPanel?.data?.text || "", apiCp);
         if (!parsed.scouter_cp && pp.scouter_cp) parsed.scouter_cp = pp.scouter_cp;
@@ -22745,16 +22806,16 @@ async function extractScouterLeftStats(sourceImg, cropRect, apiCp = 0) {
     }
   }
 
-  // Final Wide Top-Left Fallback if panelRect failed or stats still missing (e.g. unusual zoom/crop)
-  if (!parsed.scouter_dps || !parsed.boss380_normal || !parsed.boss380_hexa) {
+  // Final Wide Top-Left Fallback ONLY when hasCrop (never scan a cropped boss grid!)
+  if (hasCrop && (!parsed.scouter_dps || !parsed.boss380_normal || !parsed.boss380_hexa)) {
     try {
-      const wx2 = hasCrop && cropRect.x >= 120 ? Math.min(natW, Math.round(cropRect.x + 12)) : natW;
-      const wy2 = hasCrop ? Math.min(natH, Math.round(cropRect.y + unit * 0.22)) : natH;
-      if (wx2 >= 60 && wy2 >= 35) {
+      const wx2 = cropRect.x >= 120 ? Math.min(natW, Math.round(cropRect.x - 4)) : 0;
+      const wy2 = Math.min(natH, Math.round(cropRect.y + unit * 0.10));
+      if (wx2 >= 80 && wy2 >= 50) {
         const korWorker = await getTesseractWorker("kor+eng");
         await korWorker.setParameters({ tessedit_pageseg_mode: "6" });
-        const fallbackScale = wx2 < 450 ? 3 : 2;
-        const outWide = buildWhiteBgOcrCanvas(sourceImg, 0, 0, wx2, wy2, fallbackScale, 50, 135);
+        const fallbackScale = wx2 < 450 ? 4 : 3;
+        const outWide = buildWhiteBgOcrCanvas(sourceImg, 0, 0, wx2, wy2, fallbackScale, 54, 120);
         const rWide = await korWorker.recognize(outWide);
         const pw = parseScouterLeftStatsText(rWide?.data?.text || "", apiCp);
         if (!parsed.scouter_cp && pw.scouter_cp) parsed.scouter_cp = pw.scouter_cp;
