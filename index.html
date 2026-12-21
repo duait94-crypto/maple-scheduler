@@ -8223,7 +8223,7 @@ button, input, select {
       <div class="modal-header">
         <div>
           <h3 id="ratioModalTitle">보스 배율 & 캡처 관리</h3>
-          <p class="modal-desc">메이플스카우터 캡처를 붙여넣으면 스케쥴러 등록 보스 기준으로 배율을 자동 측정합니다. ('불가능' 보스 자동 제외 · 캡처 미표시 하위 보스 9999% 솔플 여유컷 자동 반영)</p>
+          <p class="modal-desc">메이플스카우터 캡처를 붙여넣으면 스케쥴러 등록 보스 기준으로 배율을 자동 측정합니다. ('불가능' 보스 자동 제외 · 캡처 미표시 하위 보스 999% 솔플 여유컷 자동 반영)</p>
         </div>
         <button class="btn-close" data-close="ratioModal" aria-label="닫기">&times;</button>
       </div>
@@ -19624,12 +19624,15 @@ function autoFillLowerUncapturedRegisteredBosses({
   const filledKeys = [];
   if (!regBosses?.length || !capturedBosses?.length) return filledKeys;
 
-  // Determine the lowest-tier (easiest) boss present in the capture using MapleScouter order rank
+  // Determine the lowest-tier (easiest) boss present in the capture using MapleScouter order rank & refHp
   let maxCapturedRank = -1;
+  let minCapturedRefHp = Infinity;
   for (const b of capturedBosses) {
     if (!b) continue;
     const rank = getScouterOrderRank(b);
     if (rank > maxCapturedRank) maxCapturedRank = rank;
+    const rhp = getBossRefHp(b);
+    if (rhp > 0 && rhp < minCapturedRefHp) minCapturedRefHp = rhp;
   }
   if (maxCapturedRank < 0) return filledKeys;
 
@@ -19638,12 +19641,15 @@ function autoFillLowerUncapturedRegisteredBosses({
     if (matchedRegKeySet.has(key)) continue;
     if (impossibleKeySet.has(key)) continue;
     const rank = getScouterOrderRank(b);
-    if (rank > maxCapturedRank) {
+    const rhp = getBossRefHp(b);
+    // Fill as 999% if strictly below the lowest captured rank OR has lower HP than the weakest captured boss
+    // (handles bosses >1000% that MapleScouter '내 기준보기' hides even before Hard Lucid!)
+    if (rank > maxCapturedRank || (Number.isFinite(minCapturedRefHp) && rhp > 0 && rhp < minCapturedRefHp)) {
       if (prevSnapshot && !(key in prevSnapshot)) {
         const prevEnt = entries[key];
         prevSnapshot[key] = prevEnt ? { ...prevEnt } : null;
       }
-      entries[key] = { [kind]: 9999, label: "솔플 여유컷" };
+      entries[key] = { [kind]: 999, label: "솔플 여유컷" };
       filledKeys.push(key);
     }
   }
@@ -20317,6 +20323,7 @@ function tryAlignCardsToScouterOrder(cards, allBosses) {
     const errs = dpsSamples.map((d) => Math.abs(Math.log(d / medDps))).sort((a, b) => a - b);
     const medErr = errs[Math.floor(errs.length * 0.5)];
     const p75Err = errs[Math.floor(errs.length * 0.75)];
+    const maxErr = errs[errs.length - 1] || 0;
 
     // Composite alignment cost (lower is better)
     const totalCost =
@@ -20328,20 +20335,159 @@ function tryAlignCardsToScouterOrder(cards, allBosses) {
       learnedAgree * 0.15;
 
     if (!bestAlign || totalCost < bestAlign.totalCost) {
-      bestAlign = { offset, totalCost, medErr, p75Err, modeMatches, modeMismatches };
+      bestAlign = { offset, totalCost, medErr, p75Err, maxErr, modeMatches, modeMismatches };
     }
   }
 
-  // Accept exact sequence alignment if HP consistency and special-mode barcode both pass cleanly!
-  if (!bestAlign) return false;
-  const barcodeRatio = specialCount > 0 ? bestAlign.modeMatches / specialCount : 1;
-  if (bestAlign.medErr > 0.24 || bestAlign.p75Err > 0.42 || barcodeRatio < 0.75) {
-    return false;
+  // Accept exact contiguous sequence alignment ONLY if HP consistency, max outlier, and barcode all pass cleanly!
+  // (If even 1 card has a large HP mismatch like >34%, a boss was skipped by MapleScouter -> use DP subsequence alignment!)
+  if (bestAlign) {
+    const barcodeRatio = specialCount > 0 ? bestAlign.modeMatches / specialCount : 1;
+    if (bestAlign.medErr <= 0.22 && bestAlign.p75Err <= 0.35 && bestAlign.maxErr <= 0.34 && barcodeRatio >= 0.80) {
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const slot = orderedBosses[bestAlign.offset + i];
+        card.bossKey = slot.key;
+        if (card.matchSource !== "learned" && card.matchSource !== "existing") {
+          card.matchSource = "auto";
+        }
+        card.checked = card.ratio !== null && !card.ocrSuspect;
+      }
+      return true;
+    }
   }
 
-  for (let i = 0; i < cards.length; i++) {
+  // Fallback: Order-Preserving Subsequence DP Alignment!
+  // Handles MapleScouter '내 기준보기' where out-of-range bosses (<10% or >1000%, e.g. 림보/하드 윌/챔진힐) are skipped in-place.
+  const N = cards.length;
+  const M = orderedBosses.length;
+  const slotModes = orderedBosses.map((s) =>
+    s.boss.difficulty === "champion" ? "champion" : s.boss.difficulty === "destiny" ? "destiny" : "normal"
+  );
+
+  // Estimate candidate charDps values from strong ratio cards
+  const ratioCards = cards.filter((c) => c.ratio !== null && c.ratio > 0 && !c.ocrSuspect);
+  if (ratioCards.length < 4) return false;
+  const candDpsList = [];
+  const midCard = ratioCards[Math.floor(ratioCards.length * 0.5)];
+  for (let j = 0; j < M; j++) {
+    if (slotModes[j] !== midCard.specialMode) continue;
+    candDpsList.push(midCard.ratio * orderedBosses[j].refHp);
+  }
+  const specialCards = ratioCards.filter((c) => c.specialMode === "champion" || c.specialMode === "destiny").slice(0, 3);
+  for (const sc of specialCards) {
+    for (let j = 0; j < M; j++) {
+      if (slotModes[j] === sc.specialMode) {
+        candDpsList.push(sc.ratio * orderedBosses[j].refHp);
+      }
+    }
+  }
+  // Deduplicate close DPS hypotheses (within 6%)
+  candDpsList.sort((a, b) => a - b);
+  const uniqDps = [];
+  for (const d of candDpsList) {
+    if (!uniqDps.length || d / uniqDps[uniqDps.length - 1] > 1.06) uniqDps.push(d);
+  }
+
+  const INF = 1e9;
+  let bestDp = null;
+
+  for (const testDps of uniqDps) {
+    // dp[i][j] = min cost to align cards[0..i] ending at orderedBosses[j] (strictly increasing j)
+    const dp = Array.from({ length: N }, () => new Float64Array(M).fill(INF));
+    const prevJ = Array.from({ length: N }, () => new Int16Array(M).fill(-1));
+
+    const pairCost = (i, j) => {
+      const card = cards[i];
+      const slot = orderedBosses[j];
+      const sm = slotModes[j];
+      let c = 0;
+      if (card.specialMode !== sm) {
+        c += 2.6;
+      } else if (sm !== "normal") {
+        c -= 0.35;
+      }
+      if (card.specialMode === "normal" && sm === "normal") {
+        c += diffCompatibilityCost(card.detectedDiff, slot.boss.difficulty) * 0.7;
+      }
+      if (card.bossKey && card.bossKey === slot.key) c -= 0.25;
+      if (card.ratio !== null && card.ratio > 0 && !card.ocrSuspect) {
+        const hpErr = Math.abs(Math.log((card.ratio * slot.refHp) / testDps));
+        c += Math.min(hpErr * 3.0, 2.8);
+      }
+      return c;
+    };
+
+    for (let j = 0; j < M; j++) {
+      dp[0][j] = pairCost(0, j);
+    }
+
+    for (let i = 1; i < N; i++) {
+      for (let j = i; j < M; j++) {
+        let bestPrev = INF;
+        let bestK = -1;
+        // Allow skipping up to 10 intermediate bosses between adjacent cards
+        const kStart = Math.max(i - 1, j - 11);
+        for (let k = kStart; k < j; k++) {
+          if (dp[i - 1][k] >= INF) continue;
+          const gap = j - k - 1;
+          const skipPen = gap === 0 ? 0 : 0.08 + gap * 0.02;
+          const val = dp[i - 1][k] + skipPen;
+          if (val < bestPrev) {
+            bestPrev = val;
+            bestK = k;
+          }
+        }
+        if (bestK >= 0) {
+          dp[i][j] = bestPrev + pairCost(i, j);
+          prevJ[i][j] = bestK;
+        }
+      }
+    }
+
+    let endJ = -1;
+    let endCost = INF;
+    for (let j = N - 1; j < M; j++) {
+      if (dp[N - 1][j] < endCost) {
+        endCost = dp[N - 1][j];
+        endJ = j;
+      }
+    }
+    if (endJ >= 0 && (!bestDp || endCost < bestDp.cost)) {
+      const mapping = new Array(N);
+      let curJ = endJ;
+      for (let i = N - 1; i >= 0; i--) {
+        mapping[i] = curJ;
+        curJ = prevJ[i][curJ];
+      }
+      bestDp = { cost: endCost, mapping, testDps };
+    }
+  }
+
+  if (!bestDp) return false;
+  // Validate DP alignment HP consistency
+  const dpDps = [];
+  let dpModeMatches = 0;
+  for (let i = 0; i < N; i++) {
     const card = cards[i];
-    const slot = orderedBosses[bestAlign.offset + i];
+    const slot = orderedBosses[bestDp.mapping[i]];
+    if (card.specialMode === slotModes[bestDp.mapping[i]] && slotModes[bestDp.mapping[i]] !== "normal") {
+      dpModeMatches++;
+    }
+    if (card.ratio !== null && card.ratio > 0 && !card.ocrSuspect) {
+      dpDps.push(card.ratio * slot.refHp);
+    }
+  }
+  dpDps.sort((a, b) => a - b);
+  const dpMed = dpDps[Math.floor(dpDps.length / 2)] || 1;
+  const dpErrs = dpDps.map((d) => Math.abs(Math.log(d / dpMed))).sort((a, b) => a - b);
+  const dpMedErr = dpErrs[Math.floor(dpErrs.length * 0.5)] || 0;
+  const dpBarcodeRatio = specialCount > 0 ? dpModeMatches / specialCount : 1;
+  if (dpMedErr > 0.24 || dpBarcodeRatio < 0.72) return false;
+
+  for (let i = 0; i < N; i++) {
+    const card = cards[i];
+    const slot = orderedBosses[bestDp.mapping[i]];
     card.bossKey = slot.key;
     if (card.matchSource !== "learned" && card.matchSource !== "existing") {
       card.matchSource = "auto";
@@ -20731,12 +20877,17 @@ function autoCropScouterBossGrid(sourceImg) {
     const x0 = Math.max(0, bestX + Math.round(medW * 0.08));
     const x1 = Math.min(w, bestX + Math.round(medW * 0.92));
     let bestSy = -1;
+    const bottomAllow = Math.round(medH * 0.18);
     for (let dy = -5; dy <= 5; dy++) {
       const cy = Math.round(predY) + dy;
-      if (cy < 0 || cy + medH > h) continue;
+      if (cy < 0 || cy + medH > h + bottomAllow) continue;
       let ts = 0, bs = 0;
       for (let o = -3; o <= 0; o++) ts = Math.max(ts, edgeDarkH(cy + o, x0, x1));
-      for (let o = 0; o <= 3; o++) bs = Math.max(bs, edgeDarkH(cy + medH + o, x0, x1));
+      if (cy + medH <= h) {
+        for (let o = 0; o <= 3; o++) bs = Math.max(bs, edgeDarkH(cy + medH + o, x0, x1));
+      } else {
+        bs = 0.5;
+      }
       const sc = ts + bs - Math.abs(dy) * 0.015;
       if (sc > bestSy) {
         bestSy = sc;
@@ -20748,12 +20899,13 @@ function autoCropScouterBossGrid(sourceImg) {
 
   // 3. Strict Boss Card verifier (colorful portrait + colored bottom pill/% + dark vertical gutters)
   const isBossCell = (cx, cy) => {
-    if (cx < 0 || cy < 0 || cx + medW > w || cy + medH > h) return false;
+    const bottomAllow = Math.round(medH * 0.18);
+    if (cx < 0 || cy < 0 || cx + medW > w || cy + medH > h + bottomAllow) return false;
     const px0 = Math.round(cx + medW * 0.14);
     const px1 = Math.round(cx + medW * 0.86);
     const pMid = Math.round((px0 + px1) / 2);
     const py0 = Math.round(cy + medH * 0.07);
-    const py1 = Math.round(cy + medH * 0.43);
+    const py1 = Math.min(h, Math.round(cy + medH * 0.43));
     let pSat = 0, pColor = 0, pTot = 0, pLeft = 0, pRight = 0;
     for (let yy = py0; yy < py1; yy++) {
       const ro = yy * w;
@@ -20767,12 +20919,12 @@ function autoCropScouterBossGrid(sourceImg) {
         pTot++;
       }
     }
-    if (!pTot || pSat / pTot < 0.22 || pLeft < pTot * 0.06 || pRight < pTot * 0.06 || pColor / pTot < 0.14) {
+    if (!pTot || pSat / pTot < 0.13 || pLeft < pTot * 0.04 || pRight < pTot * 0.04 || pColor / pTot < 0.05) {
       return false;
     }
 
-    const by0 = Math.round(cy + medH * 0.50);
-    const by1 = Math.round(cy + medH * 0.96);
+    const by0 = Math.min(h, Math.round(cy + medH * 0.50));
+    const by1 = Math.min(h, Math.round(cy + medH * 0.96));
     let bAct = 0, bColor = 0, bTot = 0;
     for (let yy = by0; yy < by1; yy++) {
       const ro = yy * w;
@@ -20821,8 +20973,8 @@ function autoCropScouterBossGrid(sourceImg) {
     }
     const arr = Array.from(foundMap.values()).map((cell) => ({
       ...cell,
-      x2: cell.x + medW,
-      y2: cell.y + medH,
+      x2: Math.min(w, cell.x + medW),
+      y2: Math.min(h, cell.y + medH),
     }));
     if (arr.length > bestCells.length) bestCells = arr;
   }
@@ -20982,14 +21134,16 @@ function detectScouterCards(img, gridHint = null) {
   while (yMax > yMin && rowAct[yMax] < 0.04) yMax--;
 
   // If there's a thin header/footer bar separated by a clear horizontal gap, trim it
+  // (Skip when gridHint is already provided from autoCropScouterBossGrid so half-empty bottom rows' text is NEVER clipped!)
   const trimHeaderFooter = () => {
+    if (gridHint && gridHint.rows >= 2) return;
     const bands = [];
     let inBand = false, start = yMin;
     for (let y = yMin; y <= yMax; y++) {
       if (rowAct[y] >= 0.08 && !inBand) {
         inBand = true;
         start = y;
-      } else if (rowAct[y] < 0.06 && inBand) {
+      } else if (rowAct[y] < 0.04 && inBand) {
         inBand = false;
         if (y - start >= 6) bands.push({ y1: start, y2: y - 1, h: y - start });
       }
@@ -20997,8 +21151,8 @@ function detectScouterCards(img, gridHint = null) {
     if (inBand && yMax - start >= 6) bands.push({ y1: start, y2: yMax, h: yMax - start + 1 });
     if (bands.length >= 2) {
       const maxBandH = Math.max(...bands.map((b) => b.h));
-      while (bands.length > 1 && bands[0].h < maxBandH * 0.42) bands.shift();
-      while (bands.length > 1 && bands[bands.length - 1].h < maxBandH * 0.42) bands.pop();
+      while (bands.length > 1 && bands[0].h < maxBandH * 0.42 && (bands[1].y1 - bands[0].y2) >= 10) bands.shift();
+      while (bands.length > 1 && bands[bands.length - 1].h < maxBandH * 0.30 && (bands[bands.length - 1].y1 - bands[bands.length - 2].y2) >= 14) bands.pop();
       yMin = bands[0].y1;
       yMax = bands[bands.length - 1].y2;
     }
@@ -21083,9 +21237,11 @@ function detectScouterCards(img, gridHint = null) {
         }
         for (let rIdx = 0; rIdx < rows; rIdx++) {
           // Check both portrait interior (0.25) and exact row midpoint (0.50 catches subharmonic rows=2 on a 4-row grid!)
+          // Weight the last row lower because MapleScouter grids frequently have a half-empty trailing row!
           const p25 = rowDark[Math.round(yMin + (rIdx + 0.25) * cellH)];
           const p50 = maxInWindow(rowDark, yMin + (rIdx + 0.5) * cellH, midRadY, yMin, yMax);
-          midPenalty += Math.max(p25, p50 * 0.9);
+          const rowWeight = rIdx === rows - 1 && rows >= 3 ? 0.35 : 1.0;
+          midPenalty += Math.max(p25, p50 * 0.9) * rowWeight;
         }
         hGapScore = sum / (rows - 1) - (midPenalty / rows) * 0.65;
       } else {
@@ -21123,7 +21279,7 @@ function detectScouterCards(img, gridHint = null) {
       const avgPortrait = portraitDensitySum / validCells;
       const arPrior = Math.exp(-Math.pow((ar - 1.82) / 0.34, 2));
       const hintBonus =
-        gridHint && gridHint.cols === cols && gridHint.rows === rows ? 0.35 : 0;
+        gridHint && gridHint.cols === cols && gridHint.rows === rows ? 0.85 : 0;
       const score = vGapScore * 1.25 + hGapScore * 1.1 + avgPortrait * 0.65 + arPrior * 0.55 + hintBonus;
 
       if (!bestGrid || score > bestGrid.score) {
@@ -22161,7 +22317,7 @@ function isLikelyCpValue(val, apiCp = 0) {
   if (!n) return false;
   if (isLikelyDpsValue(val, apiCp)) return false;
   if (apiCp > 0) {
-    if (n >= apiCp * 0.2 && n <= apiCp * 3.5) return true;
+    if (n >= apiCp * 0.15 && n <= apiCp * 6.0) return true;
     const eokPrefix = Math.floor(apiCp / 1e8);
     if (eokPrefix >= 1 && n < 1e8) {
       const recovered = eokPrefix * 1e8 + n;
@@ -23042,7 +23198,9 @@ async function recognizeCaptureSlot(kind, opts = {}) {
     const autoCropRes = autoCropScouterBossGrid(img);
     let fullSourceForStats = ratioModalState.pendingFullSource || null;
     if (autoCropRes && autoCropRes.cropped && autoCropRes.dataUrl) {
-      fullSourceForStats = { img, rect: autoCropRes.rect, cols: autoCropRes.cols, rows: autoCropRes.rows };
+      if (!fullSourceForStats || !fullSourceForStats.img || (img.naturalWidth >= (fullSourceForStats.img.naturalWidth || 0) * 0.95)) {
+        fullSourceForStats = { img, rect: autoCropRes.rect, cols: autoCropRes.cols, rows: autoCropRes.rows };
+      }
       ratioModalState.pendingFullSource = fullSourceForStats;
       activeSrc = autoCropRes.ocrDataUrl || autoCropRes.dataUrl;
       ratioModalState.draft.solo_image = autoCropRes.dataUrl;
@@ -23116,7 +23274,7 @@ async function recognizeCaptureSlot(kind, opts = {}) {
           const mergedStatNote = aiStatLabels.length ? ` · 스펙(${aiStatLabels.join(" / ")})` : statNote;
           renderRatioBossTable();
           flashRecognizedInputs(updatedKeys, kind);
-          const easyNote = easyFilledKeys.length ? ` · 하위 여유컷(9999%) ${easyFilledKeys.length}개 자동 반영` : "";
+          const easyNote = easyFilledKeys.length ? ` · 하위 여유컷(999%) ${easyFilledKeys.length}개 자동 반영` : "";
           const impNote = excludedImpossible ? ` · 불가능 ${excludedImpossible}개 제외` : "";
           setOcrStatusBar(kind, `AI 자동 입력 완료: 등록 보스 ${matchedRegKeySet.size}개${easyNote}${impNote}${mergedStatNote}`);
           showToast(`등록 보스 ${matchedRegKeySet.size}개 반영${easyNote}${impNote}${mergedStatNote}`, "success");
@@ -23128,9 +23286,12 @@ async function recognizeCaptureSlot(kind, opts = {}) {
     }
 
     // Path 2: Local Grid Detection + Status Pill Classifier + Multi-Pass Consensus OCR + HP-Physics Audit
-    const gridHint = autoCropRes && autoCropRes.cols && autoCropRes.rows
-      ? { cols: autoCropRes.cols, rows: autoCropRes.rows }
-      : null;
+    const gridHint =
+      autoCropRes && autoCropRes.cols && autoCropRes.rows
+        ? { cols: autoCropRes.cols, rows: autoCropRes.rows }
+        : fullSourceForStats && fullSourceForStats.cols && fullSourceForStats.rows
+        ? { cols: fullSourceForStats.cols, rows: fullSourceForStats.rows }
+        : null;
     const cards = detectScouterCards(img, gridHint);
 
     if (cards.length >= 2) {
@@ -23218,7 +23379,7 @@ async function recognizeCaptureSlot(kind, opts = {}) {
       setOcrStatusBar(kind, "보스 체력 비례 배율 정밀 검증 중...", { loading: true });
       const hpRepairedCount = await auditAndRepairRatiosWithBossHp(worker, img, cards, allBosses);
 
-      // Enforce user rules: measure ONLY scheduler-registered bosses, exclude '불가능', auto-fill lower bosses as 9999% 솔플 여유컷
+      // Enforce user rules: measure ONLY scheduler-registered bosses, exclude '불가능', auto-fill lower bosses as 999% 솔플 여유컷
       const regBosses = getRegisteredHighTierBossesForCurrentChar();
       const regKeySet = new Set(regBosses.map((b) => bossKey(b)));
       const bossByKey = new Map(allBosses.map((b) => [bossKey(b), b]));
@@ -23291,7 +23452,7 @@ async function recognizeCaptureSlot(kind, opts = {}) {
         }
       }
 
-      // Auto-fill lower uncaptured scheduler-registered bosses as 9999% 솔플 여유컷
+      // Auto-fill lower uncaptured scheduler-registered bosses as 999% 솔플 여유컷
       const easyFilledKeys = autoFillLowerUncapturedRegisteredBosses({
         regBosses,
         capturedBosses,
@@ -23321,7 +23482,7 @@ async function recognizeCaptureSlot(kind, opts = {}) {
       }
 
       const repairNote = hpRepairedCount > 0 ? ` · 오인식 ${hpRepairedCount}건 보정` : "";
-      const easyNote = easyFilledKeys.length > 0 ? ` · 하위 여유컷(9999%) ${easyFilledKeys.length}개` : "";
+      const easyNote = easyFilledKeys.length > 0 ? ` · 하위 여유컷(999%) ${easyFilledKeys.length}개` : "";
       const impNote = excludedImpossibleCount > 0 ? ` · 불가능 ${excludedImpossibleCount}개 제외` : "";
       const allLearned = matchedRegKeySet.size > 0 && autoGuessedCount === 0 && suspectCount === 0;
       if (allLearned) {
@@ -23664,7 +23825,7 @@ function applyOcrReviewSelections() {
     }
   }
 
-  // Re-apply 9999% 솔플 여유컷 for lower uncaptured scheduler-registered bosses
+  // Re-apply 999% 솔플 여유컷 for lower uncaptured scheduler-registered bosses
   const easyFilledKeys = autoFillLowerUncapturedRegisteredBosses({
     regBosses,
     capturedBosses,
@@ -23686,7 +23847,7 @@ function applyOcrReviewSelections() {
 
   if (updatedKeys.length > 0) {
     flashRecognizedInputs(updatedKeys, ctx.kind);
-    const easyNote = easyFilledKeys.length > 0 ? ` · 하위 여유컷(9999%) ${easyFilledKeys.length}개` : "";
+    const easyNote = easyFilledKeys.length > 0 ? ` · 하위 여유컷(999%) ${easyFilledKeys.length}개` : "";
     setOcrStatusBar(
       ctx.kind,
       `반영 완료: ${matchedRegKeySet.size}개 등록 보스${easyNote} · 초상화 ${learnedCount}개 기억됨`,
