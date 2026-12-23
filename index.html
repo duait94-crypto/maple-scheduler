@@ -4419,8 +4419,28 @@ button, input, select {
 
 .finance-hero-grid {
   display: grid;
-  grid-template-columns: minmax(252px, 1.18fr) repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+.finance-group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  padding: 2px 4px 0;
+  letter-spacing: -0.01em;
+}
+.finance-group-label span.fg-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 2px 8px;
 }
 
 .fin-card {
@@ -4832,16 +4852,13 @@ button, input, select {
   gap: 6px;
 }
 
-@media (max-width: 1420px) {
+@media (max-width: 1020px) {
   .finance-hero-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 1220px) {
-  .finance-hero-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .cal-body-split {
     grid-template-columns: 1fr;
   }
@@ -16284,6 +16301,79 @@ function renderWinterGuideView() {
   });
 }
 
+function renderArcaneCalcView() {
+  const root = document.getElementById("contentRoot");
+  if (!window.ArcaneSymbolCalc || !window.ArcaneSymbolView) {
+    root.innerHTML = `
+      <div class="winter-section-panel">
+        <div class="winter-panel-head"><h3>💠 아케인심볼 6종 균등 분배 계산기</h3></div>
+        <div class="winter-panel-body">
+          <div class="winter-caution-banner">
+            <span>⚠️</span>
+            <div>계산기 모듈 파일(<code>utils/arcaneSymbolCalc.js</code>, <code>components/arcaneSymbolView.js</code>)을 불러오지 못했습니다. 저장소 폴더 또는 웹 배포 주소에서 실행해주세요.</div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+  window.ArcaneSymbolView.mount(root, {
+    getState: () => state.arcaneCalc || window.ArcaneSymbolCalc.createDefaultState(),
+    setState: (nextState, shouldSave) => {
+      state.arcaneCalc = nextState;
+      if (shouldSave) saveExtraStore();
+    },
+    getCharacters: () => state.dashboard?.characters || [],
+    showToast,
+    onAfterChange: (calc) => {
+      const arcBadge = document.getElementById("arcaneCalcBadge");
+      if (arcBadge) {
+        arcBadge.textContent = calc.maxedCountAfter === 6 ? "MAX" : calc.isUniformAdded ? `+${calc.uniformAddedCount}` : `+${calc.usedCoupons}`;
+      }
+    },
+  });
+}
+
+function renderGoldrichView() {
+  const root = document.getElementById("contentRoot");
+  if (!window.GoldrichEngine || !window.GoldrichStore || !window.GoldrichView) {
+    root.innerHTML = `
+      <div class="winter-section-panel">
+        <div class="winter-panel-head"><h3>🏦 골드리치의 비밀금고 대시보드</h3></div>
+        <div class="winter-panel-body">
+          <div class="winter-caution-banner">
+            <span>⚠️</span>
+            <div>골드리치 모듈 파일(<code>utils/goldrichEngine.js</code>, <code>utils/goldrichStore.js</code>, <code>components/goldrichView.js</code>)을 불러오지 못했습니다.</div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+  if (typeof ensureWinterTrackerResets === "function") ensureWinterTrackerResets(false);
+  window.GoldrichView.mount(root, {
+    getState: () => state.goldrich || window.GoldrichStore.createDefaultState(),
+    setState: (nextState, shouldSave) => {
+      state.goldrich = nextState;
+      if (shouldSave) saveExtraStore();
+    },
+    getPiggyChecked: () => Boolean(state.winterTrackers?.goldrichTicketDaily),
+    setPiggyChecked: (checked) => {
+      if (state.winterTrackers) {
+        state.winterTrackers.goldrichTicketDaily = Boolean(checked);
+      }
+    },
+    getTesseractWorker,
+    showToast,
+    onAfterChange: (st, model, activeInfo, usedCount) => {
+      const grBadge = document.getElementById("goldrichNavBadge");
+      if (grBadge) grBadge.textContent = `${usedCount}/15`;
+      const wBadge = document.getElementById("winterGuideBadge");
+      if (wBadge && typeof getWinterChecklistStats === "function") {
+        wBadge.textContent = `${getWinterChecklistStats().totalPct}%`;
+      }
+    },
+  });
+}
+
 function renderInfoView() {
   const root = document.getElementById("contentRoot");
   const okChars = (state.dashboard?.characters || []).filter((c) => c.ok);
@@ -17148,6 +17238,9 @@ function renderRevenueDashboardPanel(okChars, onlyReg) {
   // 5) 선택한 달(12월, 1월, 2월 등) 한달 수익 (클리어 유무 상관없이: 목요일 횟수 × 주간 수익 + 월간 보스)
   const monthFullBossMeso = acct.weeklyMeso * cal.thursdayCount + acct.monthlyBossMeso;
   const monthFullBossCash = calcMesoToKrw(monthFullBossMeso, rate, fee);
+  // 6) 년간 수익 (클리어 유무 상관없이: 52주 × 주간 수익 + 12개월 × 월간 보스)
+  const yearFullBossMeso = acct.weeklyMeso * 52 + acct.monthlyBossMeso * 12;
+  const yearFullBossCash = calcMesoToKrw(yearFullBossMeso, rate, fee);
 
   const monthExpectedCash = calcMesoToKrw(cal.monthExpectedMeso, rate, fee);
   const monthlyCash = calcMesoToKrw(acct.monthlyTotalMeso, rate, fee);
@@ -17398,76 +17491,101 @@ function renderRevenueDashboardPanel(okChars, onlyReg) {
         </div>
       </div>
 
-      <!-- 5 Hero Financial Cards -->
-      <div class="finance-hero-grid" id="assetSummaryGrid" data-weekly-remain-meso="${acct.weeklyRemainMeso}" data-monthly-remain-meso="${cal.monthRemainCrystalMeso}" data-cal-month="${cal.month}">
-        <!-- Card 1: 현재 보유 메소 -->
-        <div class="fin-card" style="--fin-accent: var(--maple-orange);">
-          <div class="fin-card-head">
-            <span>💰 현재 보유 메소</span>
-            <span class="autosave-pill" id="mesoAutoSaveBadge">자동 저장</span>
-          </div>
-          <div class="meso-input-row" style="margin:2px 0;">
-            <input type="number" id="inputCurrentMesoEok" class="meso-holding-input" min="0" step="0.1" value="${currentMesoEok}" placeholder="0" aria-label="현재 보유 메소(억)" />
-            <span class="rate-unit" style="font-size:13px;color:var(--text-primary);">억</span>
-            <button type="button" class="rate-step-btn" data-meso-delta="-10">-10</button>
-            <button type="button" class="rate-step-btn" data-meso-delta="10">+10</button>
-            <button type="button" class="rate-step-btn" data-meso-delta="50">+50</button>
-            <button type="button" class="rate-step-btn" data-meso-delta="100">+100</button>
-          </div>
-          <div class="fin-cash-val" id="assetCurrentCash">${formatKrw(currentMesoCash.net)}</div>
-          <div class="fin-sub" id="assetCurrentKorean">현재 보유: ${currentMesoRaw > 0 ? formatMesoKorean(currentMesoRaw) : "0메소"} · ${rate.toLocaleString()}원/억${feeNote}</div>
+      <!-- 6 Hero Financial Cards (2 Groups x 3 Columns) -->
+      <div id="assetSummaryGrid" data-weekly-remain-meso="${acct.weeklyRemainMeso}" data-monthly-remain-meso="${cal.monthRemainCrystalMeso}" data-cal-month="${cal.month}" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="finance-group-label">
+          <span>💰 보유 메소 · 미클리어 합산 현금 가치</span>
+          <span class="fg-pill">시세 ${rate.toLocaleString()}원/억${feeNote} 실시간 반영</span>
         </div>
+        <div class="finance-hero-grid">
+          <!-- Card 1: 현재 보유 메소 -->
+          <div class="fin-card" style="--fin-accent: var(--maple-orange);">
+            <div class="fin-card-head">
+              <span>💰 현재 보유 메소</span>
+              <span class="autosave-pill" id="mesoAutoSaveBadge">자동 저장</span>
+            </div>
+            <div class="meso-input-row" style="margin:2px 0;">
+              <input type="number" id="inputCurrentMesoEok" class="meso-holding-input" min="0" step="0.1" value="${currentMesoEok}" placeholder="0" aria-label="현재 보유 메소(억)" />
+              <span class="rate-unit" style="font-size:13px;color:var(--text-primary);">억</span>
+              <button type="button" class="rate-step-btn" data-meso-delta="-10">-10</button>
+              <button type="button" class="rate-step-btn" data-meso-delta="10">+10</button>
+              <button type="button" class="rate-step-btn" data-meso-delta="50">+50</button>
+              <button type="button" class="rate-step-btn" data-meso-delta="100">+100</button>
+            </div>
+            <div class="fin-cash-val" id="assetCurrentCash">${formatKrw(currentMesoCash.net)}</div>
+            <div class="fin-sub" id="assetCurrentKorean">현재 보유: ${currentMesoRaw > 0 ? formatMesoKorean(currentMesoRaw) : "0메소"} · ${rate.toLocaleString()}원/억${feeNote}</div>
+          </div>
 
-        <!-- Card 2: 현재 보유 메소 + 이번 주 미클리어 보스 수익 -->
-        <div class="fin-card" style="--fin-accent: var(--accent-sky);">
-          <div class="fin-card-head">
-            <span>⚔️ 보유 + 이번 주 미클리어</span>
-            <span style="color:${remainCrystalCount > 0 ? "#7dd3fc" : "var(--accent-emerald)"};">${remainCrystalCount > 0 ? `잔여 ${remainCrystalCount}개` : "주간 완료 ✓"}</span>
+          <!-- Card 2: 현재 보유 메소 + 이번 주 미클리어 보스 수익 -->
+          <div class="fin-card" style="--fin-accent: var(--accent-sky);">
+            <div class="fin-card-head">
+              <span>⚔️ 보유 + 이번 주 미클리어</span>
+              <span style="color:${remainCrystalCount > 0 ? "#7dd3fc" : "var(--accent-emerald)"};">${remainCrystalCount > 0 ? `잔여 ${remainCrystalCount}개` : "주간 완료 ✓"}</span>
+            </div>
+            <div class="fin-meso-val" id="assetWeeklyCombinedMeso">${formatMesoEokDecimal(holdPlusWeeklyRemainMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(holdPlusWeeklyRemainMeso)})</small></div>
+            <div class="fin-cash-val" id="assetWeeklyCombinedCash">${formatKrw(holdPlusWeeklyRemainCash.net)}</div>
+            <div class="fin-sub" id="assetWeeklyCombinedSub">
+              보유 ${formatMesoEokDecimal(currentMesoRaw)} + 미클리어 ${formatMesoEokDecimal(acct.weeklyRemainMeso)} (${formatKrw(remainCash.net)})
+            </div>
           </div>
-          <div class="fin-meso-val" id="assetWeeklyCombinedMeso">${formatMesoEokDecimal(holdPlusWeeklyRemainMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(holdPlusWeeklyRemainMeso)})</small></div>
-          <div class="fin-cash-val" id="assetWeeklyCombinedCash">${formatKrw(holdPlusWeeklyRemainCash.net)}</div>
-          <div class="fin-sub" id="assetWeeklyCombinedSub">
-            보유 ${formatMesoEokDecimal(currentMesoRaw)} + 미클리어 ${formatMesoEokDecimal(acct.weeklyRemainMeso)} (${formatKrw(remainCash.net)})
-          </div>
-        </div>
 
-        <!-- Card 3: 현재 보유 메소 + 이번 달 미클리어 보스 수익 -->
-        <div class="fin-card featured-total" style="--fin-accent: linear-gradient(90deg,#fbbf24,#34d399);">
-          <div class="fin-card-head">
-            <span style="color:#fef08a;">✨ 보유 + ${cal.month}월 미클리어</span>
-            <span style="color:var(--accent-emerald);">잔여 +${formatMesoEokDecimal(cal.monthRemainCrystalMeso)}</span>
-          </div>
-          <div class="fin-meso-val" id="assetMonthRemainCombinedMeso">${formatMesoEokDecimal(holdPlusMonthRemainMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(holdPlusMonthRemainMeso)})</small></div>
-          <div class="fin-cash-val" id="assetMonthRemainCombinedCash">${formatKrw(holdPlusMonthRemainCash.net)}</div>
-          <div class="fin-sub" id="assetMonthRemainCombinedSub" style="color:var(--text-secondary);">
-            보유 ${formatMesoEokDecimal(currentMesoRaw)} + ${cal.month}월 미클리어 ${formatMesoEokDecimal(cal.monthRemainCrystalMeso)} (${formatKrw(monthRemainCash.net)})
-          </div>
-        </div>
-
-        <!-- Card 4: 주간 수익 (클리어 유무 상관없이) -->
-        <div class="fin-card" style="--fin-accent: var(--accent-violet);">
-          <div class="fin-card-head">
-            <span>💎 주간 수익 (전체)</span>
-            <span style="color:${acct.weeklyCrystalCount > 180 ? "var(--accent-rose)" : "#c4b5fd"};">${acct.weeklyClearedCount}/${acct.weeklyCrystalCount}개 (${clearedPct}%)</span>
-          </div>
-          <div class="fin-meso-val" style="color:#c4b5fd;">${formatMesoEokDecimal(acct.weeklyMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">/ 주</small></div>
-          <div class="fin-cash-val" data-cash-meso="${acct.weeklyMeso}">${formatKrw(weeklyCash.net)}</div>
-          <div class="progress-bar" style="margin-top:2px;"><div class="progress-fill violet" style="width:${clearedPct}%"></div></div>
-          <div class="fin-sub">
-            클리어 무관 주간 합계 · 완료 ${formatMesoEokDecimal(acct.weeklyClearedMeso)} / 미클리어 ${formatMesoEokDecimal(acct.weeklyRemainMeso)}
+          <!-- Card 3: 현재 보유 메소 + 이번 달 미클리어 보스 수익 -->
+          <div class="fin-card featured-total" style="--fin-accent: linear-gradient(90deg,#fbbf24,#34d399);">
+            <div class="fin-card-head">
+              <span style="color:#fef08a;">✨ 보유 + 이번 달(${cal.month}월) 미클리어</span>
+              <span style="color:var(--accent-emerald);">잔여 +${formatMesoEokDecimal(cal.monthRemainCrystalMeso)}</span>
+            </div>
+            <div class="fin-meso-val" id="assetMonthRemainCombinedMeso">${formatMesoEokDecimal(holdPlusMonthRemainMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(holdPlusMonthRemainMeso)})</small></div>
+            <div class="fin-cash-val" id="assetMonthRemainCombinedCash">${formatKrw(holdPlusMonthRemainCash.net)}</div>
+            <div class="fin-sub" id="assetMonthRemainCombinedSub" style="color:var(--text-secondary);">
+              보유 ${formatMesoEokDecimal(currentMesoRaw)} + ${cal.month}월 미클리어 ${formatMesoEokDecimal(cal.monthRemainCrystalMeso)} (${formatKrw(monthRemainCash.net)})
+            </div>
           </div>
         </div>
 
-        <!-- Card 5: 이번달(선택월) 한달 수익 (클리어 유무 상관없이) -->
-        <div class="fin-card" style="--fin-accent: var(--accent-emerald);">
-          <div class="fin-card-head">
-            <span>📆 ${cal.year}년 ${cal.month}월 한달 수익</span>
-            <span style="color:#6ee7b7;">목요일 ${cal.thursdayCount}회</span>
+        <div class="finance-group-label" style="margin-top:2px;">
+          <span>📈 기간별 예상 수익 (주간 · 월간 · 년간)</span>
+          <span class="fg-pill">클리어 무관 등록 보스 전체 기준</span>
+        </div>
+        <div class="finance-hero-grid">
+          <!-- Card 4: 주간 수익 -->
+          <div class="fin-card" style="--fin-accent: var(--accent-violet);">
+            <div class="fin-card-head">
+              <span>💎 주간 수익</span>
+              <span style="color:${acct.weeklyCrystalCount > 180 ? "var(--accent-rose)" : "#c4b5fd"};">${acct.weeklyClearedCount}/${acct.weeklyCrystalCount}개 (${clearedPct}%)</span>
+            </div>
+            <div class="fin-meso-val" style="color:#c4b5fd;">${formatMesoEokDecimal(acct.weeklyMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">/ 주</small></div>
+            <div class="fin-cash-val" data-cash-meso="${acct.weeklyMeso}">${formatKrw(weeklyCash.net)}</div>
+            <div class="progress-bar" style="margin-top:2px;"><div class="progress-fill violet" style="width:${clearedPct}%"></div></div>
+            <div class="fin-sub">
+              완료 ${formatMesoEokDecimal(acct.weeklyClearedMeso)} / 미클리어 ${formatMesoEokDecimal(acct.weeklyRemainMeso)}
+            </div>
           </div>
-          <div class="fin-meso-val">${formatMesoEokDecimal(monthFullBossMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(monthFullBossMeso)})</small></div>
-          <div class="fin-cash-val" data-cash-meso="${monthFullBossMeso}">${formatKrw(monthFullBossCash.net)}</div>
-          <div class="fin-sub">
-            클리어 무관 · 주간 ${formatMesoEokDecimal(acct.weeklyMeso)}×${cal.thursdayCount}${acct.monthlyBossMeso > 0 ? ` + 월간 ${formatMesoEokDecimal(acct.monthlyBossMeso)}` : ""}${cal.monthDropsMeso > 0 ? ` · 득템 +${formatMesoEokDecimal(cal.monthDropsMeso)}` : ""}
+
+          <!-- Card 5: 월간 수익 -->
+          <div class="fin-card" style="--fin-accent: var(--accent-emerald);">
+            <div class="fin-card-head">
+              <span>📆 월간 수익 (${cal.year}년 ${cal.month}월)</span>
+              <span style="color:#6ee7b7;">목요일 ${cal.thursdayCount}회</span>
+            </div>
+            <div class="fin-meso-val">${formatMesoEokDecimal(monthFullBossMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(monthFullBossMeso)})</small></div>
+            <div class="fin-cash-val" data-cash-meso="${monthFullBossMeso}">${formatKrw(monthFullBossCash.net)}</div>
+            <div class="fin-sub">
+              주간 ${formatMesoEokDecimal(acct.weeklyMeso)}×${cal.thursdayCount}${acct.monthlyBossMeso > 0 ? ` + 월간 ${formatMesoEokDecimal(acct.monthlyBossMeso)}` : ""}${cal.monthDropsMeso > 0 ? ` · 득템 +${formatMesoEokDecimal(cal.monthDropsMeso)}` : ""}
+            </div>
+          </div>
+
+          <!-- Card 6: 년간 수익 -->
+          <div class="fin-card" style="--fin-accent: linear-gradient(90deg,#38bdf8,#a78bfa);">
+            <div class="fin-card-head">
+              <span>🏆 년간 수익 (52주 + 12개월)</span>
+              <span style="color:#93c5fd;">연간 환산</span>
+            </div>
+            <div class="fin-meso-val" style="color:#93c5fd;">${formatMesoEokDecimal(yearFullBossMeso)} <small style="font-size:11px;font-weight:600;color:var(--text-secondary);">(${formatMesoKorean(yearFullBossMeso)})</small></div>
+            <div class="fin-cash-val" data-cash-meso="${yearFullBossMeso}">${formatKrw(yearFullBossCash.net)}</div>
+            <div class="fin-sub">
+              주간 ${formatMesoEokDecimal(acct.weeklyMeso)}×52주${acct.monthlyBossMeso > 0 ? ` + 월간 ${formatMesoEokDecimal(acct.monthlyBossMeso)}×12개월` : ""}
+            </div>
           </div>
         </div>
       </div>
