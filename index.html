@@ -7514,6 +7514,41 @@ button, input, select {
     min-height: 82px;
   }
 }
+
+/* Merged Character Summary + Boss Ratio Card (All Viewports) */
+.ratio-merged-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 2px;
+}
+.ratio-merged-metrics .metric-box {
+  padding: 6px 8px;
+  border-radius: 9px;
+}
+.ratio-merged-metrics .metric-head {
+  font-size: 10.5px;
+}
+.ratio-merged-metrics .metric-val {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.ratio-merged-rev {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 11.2px;
+  color: var(--text-secondary);
+}
+.ratio-merged-rev strong {
+  color: #fde68a;
+}
 </style>
 </head>
 <body>
@@ -17414,9 +17449,8 @@ function renderOverview() {
     <div class="overview-anchor-bar">
       <div class="overview-anchor-pills">
         <button type="button" class="anchor-pill" data-jump-sec="revenueDashboardPanel">📅 월간 수익 · 캘린더</button>
-        <button type="button" class="anchor-pill" data-jump-sec="secOverviewChars">👥 캐릭터 요약</button>
+        <button type="button" class="anchor-pill" data-jump-sec="secOverviewRatios">⚔️ 캐릭터 · 보스 배율</button>
         <button type="button" class="anchor-pill" data-jump-sec="secOverviewExp">📈 경험치 추이</button>
-        <button type="button" class="anchor-pill" data-jump-sec="secOverviewRatios">⚔️ 보스 배율</button>
         <button type="button" class="anchor-pill" data-jump-sec="secOverviewMatrix">📋 통합 현황표</button>
       </div>
       <span class="hint-text">보유 메소 + 예상 월 수익이 실시간 자동 합산됩니다</span>
@@ -17455,39 +17489,29 @@ function renderOverview() {
     <!-- Renewed Monthly Revenue Calendar & Cash Calculator Hub -->
     ${renderRevenueDashboardPanel(okChars, onlyReg)}
 
-    <!-- Character Summary Cards -->
-    <div class="section-header" id="secOverviewChars">
-      <div>
-        <h3>캐릭터별 요약 카드</h3>
-        <span class="section-sub">카드를 클릭하면 해당 캐릭터의 개별 대시보드로 이동합니다.</span>
-      </div>
-      <button class="btn-secondary btn-sm" id="btnOverviewAddChar">+ 캐릭터 선택 / 추가</button>
-    </div>
-
-    <section class="char-cards-grid">
-      ${chars.map((c) => renderOverviewCharCard(c, onlyReg)).join("")}
-    </section>
-
-    <!-- Character EXP Growth Trend Section -->
-    <div id="secOverviewExp">${renderExpOverviewSection(okChars)}</div>
-
-    <!-- Top Boss Ratio & Capture Status Panel -->
-    <section class="ratio-status-section" id="secOverviewRatios">
-      <div class="section-header">
+    <!-- Merged Character Summary & Top Boss Ratio Status Panel -->
+    <section class="ratio-status-section" id="secOverviewRatios" style="margin-top:6px;">
+      <div class="section-header" id="secOverviewChars">
         <div>
-          <h3>캐릭터별 상위 보스 배율 상태창</h3>
-          <span class="section-sub">메이플스카우터 배율 확인 링크 · 솔플 기준 캡처 및 숫자 배율이 수정 전까지 유지됩니다.</span>
+          <h3>캐릭터별 요약 · 상위 보스 배율 상태창</h3>
+          <span class="section-sub">캐릭터 클릭 시 개별 대시보드 이동 · 스카우터 스펙·숙제·수익·상위 보스 배율을 한눈에 관리합니다.</span>
         </div>
-        <div class="mode-segmented" role="tablist" aria-label="보스 배율 표시 기준">
-          <button class="mode-btn ${ratioMode === "top3" ? "active" : ""}" data-rmode="top3">상위 TOP 3</button>
-          <button class="mode-btn ${ratioMode === "top5" ? "active" : ""}" data-rmode="top5">상위 TOP 5</button>
-          <button class="mode-btn ${ratioMode === "pinned5" ? "active" : ""}" data-rmode="pinned5">지정 5개 보스</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="mode-segmented" role="tablist" aria-label="보스 배율 표시 기준">
+            <button class="mode-btn ${ratioMode === "top3" ? "active" : ""}" data-rmode="top3">상위 TOP 3</button>
+            <button class="mode-btn ${ratioMode === "top5" ? "active" : ""}" data-rmode="top5">상위 TOP 5</button>
+            <button class="mode-btn ${ratioMode === "pinned5" ? "active" : ""}" data-rmode="pinned5">지정 5개 보스</button>
+          </div>
+          <button class="btn-secondary btn-sm" id="btnOverviewAddChar">+ 캐릭터 선택 / 추가</button>
         </div>
       </div>
       <div class="ratio-cards-grid">
-        ${okChars.map((c) => renderBossRatioStatusCard(c, ratioMode)).join("")}
+        ${chars.map((c) => renderBossRatioStatusCard(c, ratioMode, onlyReg)).join("")}
       </div>
     </section>
+
+    <!-- Character EXP Growth Trend Section -->
+    <div id="secOverviewExp" style="margin-top:20px;">${renderExpOverviewSection(okChars)}</div>
 
     <!-- Integrated Matrix -->
     <div class="section-header" id="secOverviewMatrix" style="margin-top:26px;">
@@ -17893,10 +17917,32 @@ function renderOverviewCharCard(c, onlyReg) {
     </article>`;
 }
 
-function renderBossRatioStatusCard(c, mode) {
-  const name = c.character_name;
+function renderBossRatioStatusCard(c, mode, onlyReg = true) {
+  const name = c.character_name || c.query_name;
+  if (!c.ok) {
+    return `
+      <article class="ratio-status-card">
+        <div class="ratio-card-head">
+          <div class="ratio-card-char">
+            <div class="char-avatar-sm" style="width:36px;height:36px;">!</div>
+            <div>
+              <strong style="font-size:14px;">${escapeHtml(name)}</strong>
+              <div class="error-banner" style="margin-top:6px;padding:6px 8px;">${escapeHtml(c.error?.message || "조회 실패")}</div>
+            </div>
+          </div>
+        </div>
+      </article>`;
+  }
+
   const p = c.profile;
   const rec = getCharacterRatioRecord(name);
+  const s = summarizeCharacter(c, onlyReg);
+  const rev = calculateCharacterRevenue(c, onlyReg);
+  const wCash = calcMesoToKrw(rev.weeklyMeso);
+  const mCash = calcMesoToKrw(rev.monthlyTotalMeso);
+  const dPct = pct(s.dailyDone, s.dailyTotal);
+  const wPct = pct(s.weeklyDone, s.weeklyTotal);
+  const bPct = pct(s.bossWeeklyClearCount, s.bossWeeklyLimit);
   const { items, isCustomPinned } = getDisplayBossesForRatioPanel(c, mode, rec);
 
   const modeBadge =
@@ -17946,23 +17992,27 @@ function renderBossRatioStatusCard(c, mode) {
   return `
     <article class="ratio-status-card">
       <div class="ratio-card-head">
-        <div class="ratio-card-char" data-char="${escapeHtml(name)}">
-          <div class="char-avatar-sm" style="width:36px;height:36px;">
+        <div class="ratio-card-char" data-char="${escapeHtml(name)}" title="클릭하여 ${escapeHtml(name)} 개별 대시보드로 이동">
+          <div class="char-avatar-sm" style="width:40px;height:40px;">
             ${p.character_image ? `<img src="${escapeHtml(p.character_image)}" alt="" />` : ""}
           </div>
           <div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${escapeHtml(name)}</strong>
+              <span class="world-chip" style="font-size:10px;">${escapeHtml(p.world_name)}</span>
+              ${p.character_guild_name ? `<span class="world-chip" style="font-size:10px;">${escapeHtml(p.character_guild_name)}</span>` : ""}
               <span class="world-chip" style="font-size:10px;">${modeBadge}</span>
-              ${rec.scouter_score ? `<span class="scouter-pill">환산 ${escapeHtml(rec.scouter_score)}</span>` : ""}
             </div>
-            <div style="font-size:11px;color:var(--text-muted);">
-              ${rec.updated_at ? `배율 갱신 ${formatShortDate(rec.updated_at)}` : "캡처 또는 숫자 배율을 저장해보세요"}
+            <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">
+              Lv.${p.character_level} (${p.character_exp_rate}%) · ${escapeHtml(p.character_class)}
+            </div>
+            <div style="font-size:10.5px;color:var(--text-muted);margin-top:1px;">
+              ${rec.updated_at ? `배율 갱신 ${formatShortDate(rec.updated_at)}` : "캡처 또는 숫자 배율을 저장해보세요"}${rec.scouter_score ? ` · 환산 ${escapeHtml(rec.scouter_score)}` : ""}
             </div>
           </div>
         </div>
         <div class="ratio-card-actions">
-          <a class="btn-scouter btn-xs" href="${escapeHtml(getMapleScouterUrl(name))}" target="_blank" rel="noopener noreferrer">배율 확인하기 &#8599;</a>
+          <a class="btn-scouter btn-xs" href="${escapeHtml(getMapleScouterUrl(name))}" target="_blank" rel="noopener noreferrer">배율 확인 &#8599;</a>
           <button class="btn-secondary btn-xs" type="button" data-open-ratio="${escapeHtml(name)}">캡처·설정</button>
         </div>
       </div>
@@ -17986,6 +18036,29 @@ function renderBossRatioStatusCard(c, mode) {
             <span class="cs-val ${rec.boss380_hexa ? "" : "is-empty"}">${escapeHtml(rec.boss380_hexa || "미입력")}</span>
           </div>
         </div>
+      </div>
+
+      <div class="ratio-merged-metrics">
+        <div class="metric-box">
+          <div class="metric-head"><span>일일 숙제</span><span>${dPct}%</span></div>
+          <div class="metric-val">${s.dailyDone} / ${s.dailyTotal}</div>
+          <div class="metric-bar"><div class="progress-fill sky" style="width:${dPct}%"></div></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-head"><span>주간 숙제</span><span>${wPct}%</span></div>
+          <div class="metric-val">${s.weeklyDone} / ${s.weeklyTotal}</div>
+          <div class="metric-bar"><div class="progress-fill emerald" style="width:${wPct}%"></div></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-head"><span>주간 보스</span><span>${bPct}%</span></div>
+          <div class="metric-val">${s.bossWeeklyClearCount} / ${s.bossWeeklyLimit}</div>
+          <div class="metric-bar"><div class="progress-fill violet" style="width:${bPct}%"></div></div>
+        </div>
+      </div>
+
+      <div class="ratio-merged-rev">
+        <span>💎 주간 <strong>${formatMesoEokDecimal(rev.weeklyMeso)}</strong> (<span class="char-rev-cash" data-cash-meso="${rev.weeklyMeso}">${formatKrw(wCash.net)}</span>)</span>
+        <span>월간 <strong>${formatMesoEokDecimal(rev.monthlyTotalMeso)}</strong> (<span class="char-rev-cash" data-cash-meso="${rev.monthlyTotalMeso}">${formatKrw(mCash.net)}</span>)</span>
       </div>
 
       <div class="ratio-boss-list">${rowsHtml}</div>
